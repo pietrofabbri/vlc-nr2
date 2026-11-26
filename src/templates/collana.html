@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro.html" import scheda_breve %}
+{% from "macro.html" import scheda_breve with context %}
 {% set c = collana %}
 {% block titolo %}Collana {{ c.nome }} · Volta la carta edizioni{% endblock %}
 {% block descrizione %}{{ c.descrizione[:150] }}{% endblock %}

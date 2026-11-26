@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" data-sito="{{ sito.slug }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,20 +12,19 @@
 </head>
 <body>
 <a class="salta" href="#contenuto">Vai al contenuto</a>
-{% if staging %}<div class="staging"><p>Versione di prova del nuovo sito di Volta la carta edizioni. Il sito attuale non è cambiato.</p></div>{% endif %}
+{% if staging %}<div class="staging"><p>Ambiente di prova dei siti di Volta la carta: niente di quello che vede qui è ancora pubblico. <a href="{{ portale }}index.html">Tutti i siti in prova</a></p></div>{% endif %}
 <header class="testata">
   {% include "megamenu.html" %}
   <div class="testata__in">
     <a class="marchio" href="{{ radice }}index.html">
-      <span class="marchio__nome">Volta la carta</span>
-      <span class="marchio__firma">edizioni · Ferrara</span>
+      <span class="marchio__nome">{{ "Volta la carta" if sito.slug == "edizioni" else sito.marchio }}</span>
+      <span class="marchio__firma">{{ sito.firma }}</span>
     </a>
+    {% if sito.menu %}
     <nav class="menu" aria-label="Principale">
-      <a href="{{ radice }}libri.html"{% if pagina in ('libri', 'libro') %} aria-current="page"{% endif %}>Libri</a>
-      <a href="{{ radice }}pubblica.html"{% if pagina == 'pubblica' %} aria-current="page"{% endif %}>Pubblichi con noi</a>
-      <a href="{{ radice }}chi-siamo.html"{% if pagina == 'chi-siamo' %} aria-current="page"{% endif %}>Chi siamo</a>
-      <a href="{{ radice }}contatti.html"{% if pagina == 'contatti' %} aria-current="page"{% endif %}>Contatti</a>
+      {% for v in sito.menu %}<a href="{{ radice }}{{ v.url }}"{% if pagina in v.pagine %} aria-current="page"{% endif %}>{{ v.nome }}</a>{% endfor %}
     </nav>
+    {% endif %}
   </div>
 </header>
 
@@ -36,7 +35,7 @@
 <footer class="piede">
   <div class="piede__in">
     <div>
-      <p class="piede__marchio">Volta la carta edizioni</p>
+      <p class="piede__marchio">{{ sito.marchio }}</p>
       <p>{{ dati.bottega.ragione_sociale }}<br>{{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}<br>P.IVA {{ dati.bottega.piva }}</p>
     </div>
     <div>
@@ -44,13 +43,13 @@
     </div>
     <nav aria-label="I siti di Volta la carta">
       <p class="piede__titolo">I siti di Volta la carta</p>
-      {% for s in dati.siti.siti %}<a href="{% if s.questo %}{{ radice }}index.html{% else %}{{ s.url }}{% endif %}">{{ s.marchio }}</a>{% endfor %}
+      {% for s in dati.siti.siti if vai(s) %}<a href="{{ vai(s) }}"{% if s.slug == sito.slug %} aria-current="true"{% endif %}>{{ s.marchio }}</a>{% endfor %}
     </nav>
+    {% if sito.piede %}
     <nav aria-label="Informazioni">
-      <a href="{{ radice }}come-ordinare.html">Come ordinare</a>
-      <a href="{{ radice }}pubblica.html">Pubblichi con noi</a>
-      <a href="{{ radice }}contatti.html">Contatti</a>
+      {% for v in sito.piede %}<a href="{{ radice }}{{ v.url }}">{{ v.nome }}</a>{% endfor %}
     </nav>
+    {% endif %}
   </div>
 </footer>
 <a href="#contenuto" class="torna-su" hidden aria-label="Torna su">↑</a>

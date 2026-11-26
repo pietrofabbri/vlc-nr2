@@ -1,0 +1,9 @@
+{
+ "fonte": "Drive, 03 Carte e materiali e Catalogo-Listino 2026",
+ "gruppi": [
+  {"nome": "Carte fatte a mano", "testo": "Pura cellulosa, essiccata naturalmente su telaio, senza sostanze tossiche e acid free.", "voci": ["Carta nepalese lokta, liscia e decorata", "Carta indiana", "Carta tailandese", "Carte di gelso"]},
+  {"nome": "Carte pregiate", "testo": "Per biglietti, riproduzioni e rifiniture.", "voci": ["Carta d'Amalfi, con componente di cotone", "Carta Fabriano", "Carta perlata Stardream", "Carte decorate"]},
+  {"nome": "Tessuti", "testo": "Per copertine di album, libri firma e volumi su misura.", "voci": ["Seta", "Tela"]},
+  {"nome": "Pelli", "testo": "Per i lavori di pregio.", "voci": ["Pelli", "Similpelle"]}
+ ]
+}

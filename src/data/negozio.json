@@ -1,0 +1,10 @@
+{
+ "fonte": "Catalogo-Listino Volta la carta 2026 (Drive, 01 Cataloghi e listini). I prezzi del listino sono per i rivenditori e non si mostrano al pubblico.",
+ "gruppi": [
+  {"nome": "Segnalibri", "voci": ["Segnalibri perlati in carta Stardream", "Segnalibri in carta fatta a mano", "Segnalibri magnetici"]},
+  {"nome": "Cartoline e riproduzioni", "voci": ["Cartoline perlate", "Riproduzioni su carta fatta a mano, in due formati", "Riproduzioni su carta d'Amalfi, in due formati"]},
+  {"nome": "Magneti", "voci": ["Magneti in metallo rigido, anche con finitura soft touch o effetto sabbiato"]},
+  {"nome": "Biglietti", "voci": ["Biglietti in carta Fabriano con busta", "Biglietti in carta d'Amalfi con busta", "Biglietti piegati a origami in carta nepalese decorata, con busta e fiocchetto"]},
+  {"nome": "Quaderni e blocchetti", "voci": ["Quaderni con copertina in cartoncino, anche con alette", "Quaderni in carta nepalese decorata", "Blocchetti per appunti, anche in carta nepalese"]}
+ ]
+}

@@ -1,20 +1,217 @@
 {
- "nota": "I siti di Volta la carta. Quando un sito passa al suo dominio, si cambia solo «url» qui. «questo»: true indica il sito di questa repo (link relativi). «stato»: attivo | in arrivo.",
+ "nota": "I siti di Volta la carta. In prova vivono qui, ognuno nella sua cartella («cartella»), tranne le tesi che stanno nella repo rt2 («prova»). Quando un sito avrà il suo dominio si scrive in «url» (con la barra finale) e tutti i collegamenti tra i siti puntano lì. «email» è l'indirizzo che il sito mostra al clic.",
  "siti": [
   {
    "slug": "edizioni",
    "nome": "Casa editrice",
    "marchio": "Volta la carta edizioni",
+   "firma": "edizioni · Ferrara",
    "per": "Lettori, docenti, dottori di ricerca, dipartimenti, librerie",
    "descrizione": "Libri di pedagogia, scienze dell'educazione e manuali universitari. Pubblicare con noi.",
+   "cartella": "edizioni/",
    "url": "",
-   "questo": true,
-   "stato": "attivo",
+   "email": "edizioni@voltalacarta.it",
+   "menu": [
+    {
+     "nome": "Libri",
+     "url": "libri.html",
+     "pagine": [
+      "libri",
+      "libro",
+      "collana"
+     ]
+    },
+    {
+     "nome": "Pubblichi con noi",
+     "url": "pubblica.html",
+     "pagine": [
+      "pubblica"
+     ]
+    },
+    {
+     "nome": "Chi siamo",
+     "url": "chi-siamo.html",
+     "pagine": [
+      "chi-siamo"
+     ]
+    },
+    {
+     "nome": "Contatti",
+     "url": "contatti.html",
+     "pagine": [
+      "contatti"
+     ]
+    }
+   ],
+   "piede": [
+    {
+     "nome": "Come ordinare",
+     "url": "come-ordinare.html"
+    },
+    {
+     "nome": "Pubblichi con noi",
+     "url": "pubblica.html"
+    },
+    {
+     "nome": "Contatti",
+     "url": "contatti.html"
+    }
+   ],
    "voci": [
-    {"nome": "Tutti i libri", "url": "libri.html"},
-    {"nome": "Le collane", "url": "index.html#collane"},
-    {"nome": "Pubblichi con noi", "url": "pubblica.html"},
-    {"nome": "Come ordinare", "url": "come-ordinare.html"}
+    {
+     "nome": "Tutti i libri",
+     "url": "libri.html"
+    },
+    {
+     "nome": "Le collane",
+     "url": "index.html#collane"
+    },
+    {
+     "nome": "Pubblichi con noi",
+     "url": "pubblica.html"
+    }
+   ]
+  },
+  {
+   "slug": "bottega",
+   "nome": "Legatoria e bottega",
+   "marchio": "Volta la carta",
+   "firma": "legatoria e bottega · Ferrara",
+   "per": "Privati, famiglie, turisti, negozi e bookshop",
+   "descrizione": "Lavori su misura in carta e pelle, album e quaderni fatti a mano, ricordi di Ferrara, copisteria.",
+   "cartella": "bottega/",
+   "url": "",
+   "email": "voltalacarta@libero.it",
+   "menu": [
+    {
+     "nome": "Su misura",
+     "url": "su-misura.html",
+     "pagine": [
+      "su-misura"
+     ]
+    },
+    {
+     "nome": "Negozio",
+     "url": "negozio.html",
+     "pagine": [
+      "negozio"
+     ]
+    },
+    {
+     "nome": "Carte e materiali",
+     "url": "materiali.html",
+     "pagine": [
+      "materiali"
+     ]
+    },
+    {
+     "nome": "Contatti",
+     "url": "contatti.html",
+     "pagine": [
+      "contatti"
+     ]
+    }
+   ],
+   "piede": [
+    {
+     "nome": "Come ordinare",
+     "url": "come-ordinare.html"
+    },
+    {
+     "nome": "Per negozi e bookshop",
+     "url": "rivenditori.html"
+    },
+    {
+     "nome": "Copisteria",
+     "url": "copisteria.html"
+    },
+    {
+     "nome": "Contatti",
+     "url": "contatti.html"
+    }
+   ],
+   "voci": [
+    {
+     "nome": "Su misura",
+     "url": "su-misura.html"
+    },
+    {
+     "nome": "Negozio",
+     "url": "negozio.html"
+    },
+    {
+     "nome": "Per negozi e bookshop",
+     "url": "rivenditori.html"
+    }
+   ]
+  },
+  {
+   "slug": "istituzioni",
+   "nome": "Enti e istituzioni",
+   "marchio": "Volta la carta per le istituzioni",
+   "firma": "enti, università, aziende · Ferrara",
+   "per": "Enti pubblici, università, dipartimenti, fondazioni, aziende",
+   "descrizione": "Pubblicazioni, stampa, volumi di pregio e doni ufficiali. Abilitati al MePA.",
+   "cartella": "istituzioni/",
+   "url": "",
+   "email": "voltalacarta@libero.it",
+   "menu": [
+    {
+     "nome": "Servizi",
+     "url": "servizi.html",
+     "pagine": [
+      "servizi"
+     ]
+    },
+    {
+     "nome": "Pubblica amministrazione",
+     "url": "pubblica-amministrazione.html",
+     "pagine": [
+      "pubblica-amministrazione"
+     ]
+    },
+    {
+     "nome": "Preventivo",
+     "url": "preventivo.html",
+     "pagine": [
+      "preventivo"
+     ]
+    },
+    {
+     "nome": "Contatti",
+     "url": "contatti.html",
+     "pagine": [
+      "contatti"
+     ]
+    }
+   ],
+   "piede": [
+    {
+     "nome": "Servizi",
+     "url": "servizi.html"
+    },
+    {
+     "nome": "Pubblica amministrazione e MePA",
+     "url": "pubblica-amministrazione.html"
+    },
+    {
+     "nome": "Chieda un preventivo",
+     "url": "preventivo.html"
+    }
+   ],
+   "voci": [
+    {
+     "nome": "Servizi",
+     "url": "servizi.html"
+    },
+    {
+     "nome": "MePA",
+     "url": "pubblica-amministrazione.html"
+    },
+    {
+     "nome": "Preventivo",
+     "url": "preventivo.html"
+    }
    ]
   },
   {
@@ -23,27 +220,15 @@
    "marchio": "rilegaretesi.it",
    "per": "Laureandi e laureate",
    "descrizione": "Stampa e rilegatura della tesi: carichi il PDF, scegli la copertina, vedi prezzo e data di spedizione.",
-   "url": "https://rilegaretesi.it/",
-   "stato": "attivo",
+   "cartella": "",
+   "prova": "https://voltalacarta.github.io/rt2/",
+   "url": "",
    "voci": [
-    {"nome": "Rilega la tua tesi", "url": "https://rilegaretesi.it/"}
-   ]
-  },
-  {
-   "slug": "bottega",
-   "nome": "Legatoria e bottega",
-   "marchio": "Volta la carta, via Voltapaletto",
-   "per": "Privati, enti, aziende, turisti, rivenditori",
-   "descrizione": "Lavori su misura e di pregio, album, quaderni in carta fatta a mano, ricordi di Ferrara, copisteria.",
-   "url": "https://voltalacarta.it/",
-   "stato": "in arrivo",
-   "voci": [
-    {"nome": "Il sito attuale", "url": "https://voltalacarta.it/"}
+    {
+     "nome": "Configura la tesi",
+     "url": "configura.html"
+    }
    ]
   }
- ],
- "generali": [
-  {"nome": "Chi siamo", "url": "chi-siamo.html"},
-  {"nome": "Contatti e orari", "url": "contatti.html"}
  ]
 }

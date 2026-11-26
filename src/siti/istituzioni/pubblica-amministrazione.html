@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titolo %}Per la pubblica amministrazione: MePA e fattura elettronica · Volta la carta{% endblock %}
+{% block descrizione %}Volta la carta è abilitata al MePA dal {{ dati.bottega.mepa }} per libri e pubblicazioni e per servizi di stampa e grafica. Fattura elettronica alla pubblica amministrazione.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <p class="occhiello">Pubblica amministrazione</p>
+  <h1>Acquistare da noi è semplice anche per la PA</h1>
+  <p class="sezione__intro">Siamo abilitati al mercato elettronico della pubblica amministrazione (MePA) dal {{ dati.bottega.mepa }}.</p>
+  <h2>Su MePA</h2>
+  <p>Ci trova nelle categorie:</p>
+  <ul>
+    <li><strong>Libri e pubblicazioni</strong></li>
+    <li><strong>Servizi di stampa e grafica</strong></li>
+  </ul>
+  <p>Possiamo rispondere a una richiesta di offerta o a una trattativa diretta: ci indichi il lavoro e le prepariamo il preventivo da usare per l'affidamento.</p>
+  <h2>Cosa ci serve per partire</h2>
+  <ul>
+    <li>La descrizione del lavoro: tipo, quantità, formato, scadenza</li>
+    <li>Il nome dell'ufficio e del referente</li>
+    <li>Codice univoco ufficio per la fattura elettronica</li>
+    <li>CIG ed eventuale CUP, quando previsti</li>
+  </ul>
+  <p>Partita IVA {{ dati.bottega.piva }} · {{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}.</p>
+  <p><a class="bottone" href="preventivo.html">Chieda un preventivo</a></p>
+</div>
+{% endblock %}

@@ -24,7 +24,8 @@ Nuovo sito della casa editrice Volta la carta, via Voltapaletto 25, Ferrara. Sol
 
 | Cosa | Dove |
 | --- | --- |
-| Pagine | `src/pages/*.html`, modelli Jinja che estendono `src/templates/base.html` |
+| Pagine di ogni sito | `src/siti/<edizioni·bottega·istituzioni>/*.html`, modelli Jinja che estendono `src/templates/base.html` |
+| Portale di prova e pagina 404 | `src/templates/portale.html`, `src/templates/404.html` |
 | Scheda di ogni libro | `src/templates/libro.html`, una pagina per ISBN in `dist/libri/` |
 | Catalogo dei libri | `src/data/libri.csv` |
 | Collane e dati della sede | `src/data/*.json` |
@@ -35,4 +36,4 @@ Nuovo sito della casa editrice Volta la carta, via Voltapaletto 25, Ferrara. Sol
 
 - Apri la repo in un Codespace: *Code* → *Codespaces* → *Create codespace on main*.
 - Una decisione nuova: `python3 strumenti/nuova-decisione.py "Titolo"`, poi compila il file.
-- Ogni push su `main` pubblica il sito di prova su GitHub Pages. Il sito attuale voltalacarta.it non viene toccato.
+- Ogni push su `main` pubblica l'ambiente di prova su GitHub Pages: portale nella radice, poi `edizioni/`, `bottega/`, `istituzioni/`.

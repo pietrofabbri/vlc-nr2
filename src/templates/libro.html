@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro.html" import copertina, scheda_breve, pronta %}
+{% from "macro.html" import copertina, scheda_breve, pronta with context %}
 {% set b = libro %}
 {% block titolo %}{{ b.titolo }}{% if b.autori %} · {{ b.autori }}{% endif %} · Volta la carta edizioni{% endblock %}
 {% block descrizione %}{{ b.titolo }}{% if b.autori %}, di {{ b.autori }}{% endif %}{% if b.collana %}, collana {{ b.collana.nome }}{% endif %}. ISBN {{ b.isbn }}. Volta la carta edizioni, Ferrara.{% endblock %}

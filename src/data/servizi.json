@@ -1,0 +1,24 @@
+{
+ "fonte": "Servizi di Volta la carta (second brain: info-pubbliche/01-azienda, elenco attrezzature su Drive). Niente referenze in evidenza (scelta del titolare).",
+ "servizi": [
+  {"id": "pubblicazioni", "nome": "Pubblicazioni e atti", "breve": "Atti di convegno, collane, cataloghi di mostre e pubblicazioni con ISBN.",
+   "testo": "La nostra casa editrice cura, impagina, stampa e rilega: il volume ha il suo ISBN, entra nei cataloghi e, se serve, è pronto per il giorno dell'evento.",
+   "voci": ["Atti di convegno e collane per dipartimenti", "Cataloghi di mostre e pubblicazioni istituzionali", "Volumi con ISBN e deposito legale"],
+   "collegamento": {"sito": "edizioni", "pagina": "pubblica.html", "nome": "Come pubblichiamo con la casa editrice"}},
+  {"id": "stampa", "nome": "Stampa e materiali per eventi", "breve": "Stampa digitale a colori e in bianco e nero, anche in poche copie.",
+   "testo": "Stampiamo nel nostro laboratorio, quindi possiamo produrre anche piccole quantità e ristampare quando serve.",
+   "voci": ["Inviti, programmi e locandine", "Dispense e documenti rilegati", "Biglietti da visita e cataloghi", "Plastificazioni"]},
+  {"id": "pregio", "nome": "Volumi di pregio e doni ufficiali", "breve": "Libri firma, volumi rilegati a mano, doni per ospiti e ricorrenze.",
+   "testo": "Rilegati a mano in pelle, tela o carte fatte a mano, con titoli in oro a caldo.",
+   "voci": ["Libri firma per eventi, mostre e cerimonie", "Volumi rilegati in pelle o tela", "Copie speciali di una pubblicazione da donare"]},
+  {"id": "archivi", "nome": "Archivi e documenti in libro", "breve": "Documenti, fotografie e memorie d'archivio trasformati in un volume.",
+   "testo": "Per comuni, parrocchie, fondazioni e associazioni: raccogliamo, ordiniamo e curiamo il materiale con chi lo conosce, poi lo stampiamo e lo rileghiamo.",
+   "voci": ["Trascrizione e cura del materiale", "Impaginazione con fotografie", "Stampa, rilegatura ed eventuale ISBN"]},
+  {"id": "gadget", "nome": "Gadget personalizzati", "breve": "Segnalibri, cartoline, magneti e quaderni con il vostro logo o le vostre immagini.",
+   "testo": "Oggetti di carta prodotti e confezionati da noi, per eventi, bookshop e omaggi.",
+   "voci": ["Segnalibri e cartoline", "Magneti", "Quaderni e blocchetti con copertina personalizzata"]},
+  {"id": "rilegature", "nome": "Rilegature di documenti", "breve": "Registri, raccolte e documenti rilegati, anche con finiture di pregio.",
+   "testo": "Rilegature a brossura, a spirale o rigide, per uffici e archivi.",
+   "voci": ["Raccolte di documenti e registri", "Rilegature commerciali con varie finiture", "Copertine con titolo e logo"]}
+ ]
+}

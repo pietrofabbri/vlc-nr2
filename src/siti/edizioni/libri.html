@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro.html" import scheda_breve %}
+{% from "macro.html" import scheda_breve with context %}
 {% block titolo %}Libri · Volta la carta edizioni{% endblock %}
 {% block descrizione %}Il catalogo di Volta la carta edizioni: {{ dati.libri|length }} libri di pedagogia, scienze dell'educazione, manuali universitari e storia locale. Si richiedono per email.{% endblock %}
 {% block contenuto %}

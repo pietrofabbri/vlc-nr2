@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Genera il sito statico di Volta la carta edizioni in dist/.
+"""Genera l'ambiente di prova dei siti di Volta la carta in dist/.
 
     python3 strumenti/build.py            # staging (noindex)
     python3 strumenti/build.py --produzione
 
-Pagine in src/pages/*.html (template Jinja che estendono src/templates/base.html),
-una scheda per ogni libro in dist/libri/<isbn>.html,
+dist/index.html è il portale di prova; ogni sito sta in dist/<cartella>/ con le sue pagine
+(src/siti/<slug>/*.html, modelli Jinja che estendono src/templates/base.html) e una sua copia degli
+assets, così potrà spostarsi da solo sul suo dominio. La casa editrice ha anche una scheda per
+ogni libro (libri/<isbn>.html) e una pagina per collana (collane/<slug>.html).
 dati in src/data/ (libri.csv, collane.json, bottega.json), file statici in src/assets/.
 """
 
@@ -41,13 +43,13 @@ def offusca(testo: str) -> str:
     return base64.b64encode(testo[::-1].encode("utf-8")).decode("ascii")
 
 
-def rivela(bottega: dict, tipo: str, etichetta: str = "", oggetto: str = "", testo: str = "", classe: str = "rivela") -> Markup:
+def rivela(recapiti: dict, tipo: str, etichetta: str = "", oggetto: str = "", testo: str = "", classe: str = "rivela") -> Markup:
     """Telefono o email nascosti ai robot: un pulsante li mostra al clic (assets/js/contatti.js).
     Con `oggetto` il clic apre direttamente l'email già compilata."""
     if tipo == "tel":
-        valore, scritta = bottega["telefono"], etichetta or "mostra il numero"
+        valore, scritta = recapiti["telefono"], etichetta or "mostra il numero"
     else:
-        valore, scritta = bottega["email"], etichetta or "mostra l'email"
+        valore, scritta = recapiti["email"], etichetta or "mostra l'email"
     extra = ""
     if oggetto:
         extra += f' data-oggetto="{escape(oggetto)}"'
@@ -96,50 +98,83 @@ def main() -> None:
         c["libri"] = [b for b in libri if b["collana"] is c]
     dati = {"bottega": bottega, "collane": collane, "siti": siti, "libri": libri,
             "anni": sorted({b["anno"] for b in libri if b["anno"]})}
+    for f in sorted((SRC / "data").glob("*.json")):  # dati dei singoli siti (negozio, materiali, servizi…)
+        dati.setdefault(f.stem, leggi(f.name))
 
     if DIST.exists():
         shutil.rmtree(DIST)
-    shutil.copytree(SRC / "assets", DIST / "assets")
+    DIST.mkdir()
 
     env = Environment(
-        loader=FileSystemLoader([SRC / "templates", SRC / "pages"]),
+        loader=FileSystemLoader([SRC / "templates", SRC / "siti"]),
         autoescape=select_autoescape(["html"]),
         trim_blocks=True,
         lstrip_blocks=True,
     )
     env.filters["euro"] = euro
     env.filters["url"] = lambda s: quote(s, safe="")
-    env.globals["rivela"] = lambda tipo, etichetta="", oggetto="", testo="", classe="rivela": rivela(bottega, tipo, etichetta, oggetto, testo, classe)
-    env.globals["cifrato"] = offusca(bottega["email"])  # per i moduli che preparano l'email (richiesta.js)
-    contesto = {"dati": dati, "staging": not a.produzione}
+    staging = not a.produzione
+    conti = []
 
-    n = 0
-    for pagina in sorted((SRC / "pages").glob("*.html")):
-        html = env.get_template(pagina.name).render(pagina=pagina.stem, radice="", **contesto)
-        (DIST / pagina.name).write_text(html, encoding="utf-8")
-        n += 1
-    (DIST / "libri").mkdir()
-    scheda = env.get_template("libro.html")
-    for b in libri:
-        altri = [x for x in (b["collana"]["libri"] if b["collana"] else []) if x is not b][:4]
-        html = scheda.render(pagina="libro", radice="../", libro=b, altri=altri, **contesto)
-        (DIST / "libri" / f"{b['isbn']}.html").write_text(html, encoding="utf-8")
+    def contesto(sito: dict, radice: str) -> dict:
+        """Variabili di ogni pagina: il sito, i recapiti e vai() per i collegamenti tra i siti."""
+        recapiti = {"telefono": bottega["telefono"], "email": sito.get("email") or bottega["email"]}
+        portale = radice + ("../" if sito.get("cartella") else "")
 
-    (DIST / "collane").mkdir()
-    pagina_collana = env.get_template("collana.html")
-    for c in collane:
-        html = pagina_collana.render(pagina="collana", radice="../", collana=c, **contesto)
-        (DIST / "collane" / f"{c['slug']}.html").write_text(html, encoding="utf-8")
+        def vai(s: dict, percorso: str = "") -> str:
+            if s.get("url"):  # dominio definitivo
+                return s["url"] + percorso
+            if not staging:
+                return ""
+            if s.get("cartella"):  # sito di prova in questa repo
+                if s["slug"] == sito.get("slug"):
+                    return radice + (percorso or "index.html")
+                return portale + s["cartella"] + (percorso or "index.html")
+            if s.get("prova"):  # sito di prova in un'altra repo
+                return s["prova"] + percorso
+            return ""
 
-    # Pagina 404: GitHub Pages la mostra a qualunque profondità, quindi usa percorsi assoluti.
+        return {"dati": dati, "staging": staging, "sito": sito, "radice": radice, "portale": portale, "vai": vai,
+                "rivela": lambda tipo, etichetta="", oggetto="", testo="", classe="rivela": rivela(recapiti, tipo, etichetta, oggetto, testo, classe),
+                "cifrato": offusca(recapiti["email"])}
+
+    for sito in siti["siti"]:
+        cartella = SRC / "siti" / sito["slug"]
+        if not sito.get("cartella") or not cartella.exists():
+            continue
+        out = DIST / sito["cartella"]
+        shutil.copytree(SRC / "assets", out / "assets")
+        n = 0
+        for pagina in sorted(cartella.glob("*.html")):
+            html = env.get_template(f"{sito['slug']}/{pagina.name}").render(pagina=pagina.stem, **contesto(sito, ""))
+            (out / pagina.name).write_text(html, encoding="utf-8")
+            n += 1
+        if sito["slug"] == "edizioni":
+            (out / "libri").mkdir()
+            scheda = env.get_template("libro.html")
+            for b in libri:
+                altri = [x for x in (b["collana"]["libri"] if b["collana"] else []) if x is not b][:4]
+                (out / "libri" / f"{b['isbn']}.html").write_text(
+                    scheda.render(pagina="libro", libro=b, altri=altri, **contesto(sito, "../")), encoding="utf-8")
+            (out / "collane").mkdir()
+            pagina_collana = env.get_template("collana.html")
+            for c in collane:
+                (out / "collane" / f"{c['slug']}.html").write_text(
+                    pagina_collana.render(pagina="collana", collana=c, **contesto(sito, "../")), encoding="utf-8")
+        conti.append(f"{sito['slug']} {n} pagine")
+
+    # Portale di prova (dist/index.html) e pagina 404 con percorsi assoluti
+    portale = {"slug": "portale", "marchio": "Volta la carta", "firma": "i siti · ambiente di prova",
+               "cartella": "", "email": bottega["email"], "menu": [], "piede": []}
+    shutil.copytree(SRC / "assets", DIST / "assets")
+    (DIST / "index.html").write_text(env.get_template("portale.html").render(pagina="portale", **contesto(portale, "")), encoding="utf-8")
     base = os.environ.get("SITO_BASE", "/")
-    html = env.get_template("404.html").render(pagina="404", radice=base, **contesto)
-    (DIST / "404.html").write_text(html, encoding="utf-8")
+    (DIST / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(portale, base)), encoding="utf-8")
 
-    robots = "User-agent: *\nDisallow: /\n" if contesto["staging"] else "User-agent: *\nAllow: /\n"
+    robots = "User-agent: *\nDisallow: /\n" if staging else "User-agent: *\nAllow: /\n"
     (DIST / "robots.txt").write_text(robots, encoding="utf-8")
     (DIST / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"Sito generato in {DIST} ({n} pagine, {len(libri)} schede di libri, {len(collane)} collane)")
+    print(f"Ambiente generato in {DIST}: portale, " + ", ".join(conti) + f"; {len(libri)} libri, {len(collane)} collane")
 
 
 if __name__ == "__main__":

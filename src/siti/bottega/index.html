@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titolo %}Volta la carta · legatoria artigiana e bottega a Ferrara{% endblock %}
+{% block descrizione %}Legatoria artigiana in via Voltapaletto a Ferrara dal {{ dati.bottega.dal }}: album, quaderni e libri firma su misura in carte fatte a mano e pelle, ricordi di Ferrara, copisteria.{% endblock %}
+{% block contenuto %}
+<section class="apertura">
+  <p class="occhiello">Via Voltapaletto 25, Ferrara · dal {{ dati.bottega.dal }}</p>
+  <h1>Carta, pelle e colla, lavorate a mano</h1>
+  <p class="apertura__sotto">Una legatoria nel centro di Ferrara: album, quaderni e libri firma fatti su misura con carte di tutto il mondo, e una bottega piena di cose belle di carta.</p>
+  <div class="azioni">
+    <a class="bottone" href="su-misura.html">Lavori su misura</a>
+    <a class="bottone bottone--chiaro" href="negozio.html">Il negozio</a>
+  </div>
+  <ul class="fatti">
+    <li>Tutto fatto nel nostro laboratorio</li>
+    <li>Carte fatte a mano e acid free</li>
+    <li>Ritiro in bottega o spedizione</li>
+  </ul>
+</section>
+
+<section class="sezione">
+  <h2>Cosa facciamo</h2>
+  <div class="aree">
+    <a class="area area--link" href="su-misura.html"><h3>Su misura</h3><p>Album per foto, libri firma, quaderni, agende e cornici, nelle misure, carte e colori che sceglie lei.</p><span class="area__link collegamento">Vedi i lavori</span></a>
+    <a class="area area--link" href="negozio.html"><h3>Negozio</h3><p>Segnalibri, cartoline, magneti, biglietti e quaderni: ricordi di Ferrara e regali di carta.</p><span class="area__link collegamento">Entra nel negozio</span></a>
+    <a class="area area--link" href="materiali.html"><h3>Carte e materiali</h3><p>Carte nepalesi, indiane, tailandesi, di gelso e d'Amalfi; seta, tela e pelle.</p><span class="area__link collegamento">Scopri i materiali</span></a>
+  </div>
+</section>
+
+<section class="sezione">
+  <h2>Come funziona un lavoro su misura</h2>
+  <ol class="passi" style="max-width:44rem">
+    <li><strong>Ci racconta cosa le serve</strong>: per un evento, un regalo, un ricordo. Bastano misure indicative e una data.</li>
+    <li><strong>Sceglie carte e colori</strong> in bottega, oppure da foto che le mandiamo.</li>
+    <li><strong>Le mandiamo un preventivo</strong> con prezzo e tempi.</li>
+    <li><strong>Lo realizziamo a mano</strong> e lo ritira in bottega, o glielo spediamo.</li>
+  </ol>
+  <p><a class="bottone" href="su-misura.html#preventivo">Chieda un preventivo</a></p>
+</section>
+
+<section class="sezione">
+  <div class="aree aree--due">
+    <div class="area"><h3>Per negozi e bookshop</h3><p>Segnalibri, cartoline, magneti e quaderni da rivendere, anche con le vostre immagini.</p><a class="collegamento area__link" href="rivenditori.html">Listino per rivenditori</a></div>
+    <div class="area"><h3>Copisteria</h3><p>Stampe e fotocopie a colori e in bianco e nero, dispense, rilegature, plastificazioni.</p><a class="collegamento area__link" href="copisteria.html">I servizi di copisteria</a></div>
+  </div>
+</section>
+{% endblock %}

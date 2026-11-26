@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titolo %}Copisteria a Ferrara: stampe, fotocopie, rilegature · Volta la carta{% endblock %}
+{% block descrizione %}Stampe e fotocopie a colori e in bianco e nero, dispense, rilegature a brossura e a spirale, plastificazioni e biglietti da visita in via Voltapaletto a Ferrara.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <p class="occhiello">In bottega</p>
+  <h1>Copisteria</h1>
+  <p class="sezione__intro">Le stampe di tutti i giorni, fatte con la cura di una legatoria.</p>
+  <ul>
+    <li><strong>Stampe e fotocopie</strong> a colori e in bianco e nero</li>
+    <li><strong>Dispense</strong> e documenti rilegati</li>
+    <li><strong>Rilegature</strong> a brossura, con spirale metallica, a punto metallico</li>
+    <li><strong>Plastificazioni</strong> di documenti e copertine</li>
+    <li><strong>Scansioni</strong> e piccola impaginazione</li>
+    <li><strong>Biglietti da visita</strong> e cataloghi</li>
+  </ul>
+  {% set tesi = dati.siti.siti|selectattr("slug", "equalto", "tesi")|first %}
+  {% if vai(tesi) %}<p class="avviso">Per le <strong>tesi di laurea</strong> c'è un sito apposta: <a class="collegamento" href="{{ vai(tesi) }}">{{ tesi.marchio }}</a>.</p>{% endif %}
+  <p>Per lavori grandi o urgenti, chiami prima: <a class="collegamento" href="contatti.html">contatti e orari</a>.</p>
+</div>
+{% endblock %}

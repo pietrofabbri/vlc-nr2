@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titolo %}Carte e materiali: carte fatte a mano, seta, pelle · Volta la carta, Ferrara{% endblock %}
+{% block descrizione %}Le carte e i materiali della legatoria Volta la carta: carta nepalese lokta, indiana, tailandese, di gelso, d'Amalfi, Fabriano; seta, tela e pelle.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media">
+  <p class="occhiello">Il campionario</p>
+  <h1>Carte e materiali</h1>
+  <p class="sezione__intro">Scegliamo materie prime che vengono il più possibile da filiere sostenibili e rispettose del lavoro di chi le produce. Il campionario completo si vede e si tocca in bottega.</p>
+  <div class="prodotti">
+  {% for g in dati.materiali.gruppi %}
+    <section class="prodotto"><h2>{{ g.nome }}</h2><p>{{ g.testo }}</p><ul>{% for v in g.voci %}<li>{{ v }}</li>{% endfor %}</ul></section>
+  {% endfor %}
+  </div>
+  <p class="avviso">Vuole vedere un materiale prima di scegliere? Venga in bottega, oppure <a class="collegamento" href="su-misura.html#preventivo">ci scriva</a>: le mandiamo le foto delle carte adatte al suo lavoro.</p>
+</div>
+{% endblock %}

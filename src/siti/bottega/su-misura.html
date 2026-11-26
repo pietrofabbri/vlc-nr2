@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
+{% block titolo %}Lavori su misura: album, libri firma, quaderni · Volta la carta, Ferrara{% endblock %}
+{% block descrizione %}Album fotografici, libri firma per matrimoni ed eventi, quaderni, agende e cornici fatti a mano su misura nella legatoria di via Voltapaletto a Ferrara.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media">
+  <p class="occhiello">Legatoria su misura</p>
+  <h1>Fatto a mano, su misura</h1>
+  <p class="sezione__intro">Ogni pezzo nasce in laboratorio: sceglie lei formato, carte, colori e scritte. <a class="collegamento" href="#preventivo">Chieda un preventivo</a></p>
+
+  <div class="offerte">
+    <a class="offerta" href="#preventivo" data-tipo="Album fotografico"><h3>Album fotografici</h3><p>In carta decorata, con finestra o con un decoro applicato in copertina. Per matrimoni, nascite, comunioni, anniversari, viaggi.</p><span>Chieda per un album →</span></a>
+    <a class="offerta" href="#preventivo" data-tipo="Libro firma"><h3>Libri firma</h3><p>Per matrimoni, eventi, mostre e cerimonie: rilegati a mano, con il nome o la data in copertina.</p><span>Chieda per un libro firma →</span></a>
+    <a class="offerta" href="#preventivo" data-tipo="Quaderno o agenda"><h3>Quaderni e agende</h3><p>In carta fatta a mano, decorata, lokta o fiorentina: ricettari, quaderni di viaggio, della musica, per i primi mesi di un neonato.</p><span>Chieda per un quaderno →</span></a>
+    <a class="offerta" href="#preventivo" data-tipo="Cornice o quadretto"><h3>Cornici e quadretti</h3><p>Rivestiti in carta o tessuto, per foto, diplomi e ricordi.</p><span>Chieda per una cornice →</span></a>
+    <a class="offerta" href="#preventivo" data-tipo="Biglietti o partecipazioni"><h3>Biglietti e partecipazioni</h3><p>In carta d'Amalfi, Fabriano o nepalese, anche piegati a origami, con busta.</p><span>Chieda per i biglietti →</span></a>
+    <a class="offerta" href="#preventivo" data-tipo="Lavoro di pregio"><h3>Lavori di pregio</h3><p>Volumi rilegati in pelle o con materiali speciali, per un regalo importante o una ricorrenza.</p><span>Chieda per un lavoro di pregio →</span></a>
+  </div>
+
+  <p>Carte, tessuti e pelli che usiamo: <a class="collegamento" href="materiali.html">carte e materiali</a>.</p>
+
+  <form class="richiesta" id="preventivo" data-richiesta data-v="{{ cifrato }}" data-oggetto="Richiesta di preventivo: lavoro su misura"
+        data-intro="Buongiorno, vorrei un preventivo per un lavoro su misura.">
+    <h2 class="richiesta__h">Chieda un preventivo</h2>
+    <p class="richiesta__aiuto">Compili quello che sa già: prepariamo l'email, lei la invia e le rispondiamo con prezzo e tempi. Può allegare foto o esempi.</p>
+    <div class="richiesta__campi">
+      <label>Cosa le serve
+        <select name="tipo" data-etichetta="Lavoro" required>
+          <option value="">Scelga</option><option>Album fotografico</option><option>Libro firma</option><option>Quaderno o agenda</option><option>Cornice o quadretto</option><option>Biglietti o partecipazioni</option><option>Lavoro di pregio</option><option>Altro</option>
+        </select>
+      </label>
+      <label>Quanti pezzi
+        <input type="number" name="pezzi" min="1" value="1" inputmode="numeric" data-etichetta="Pezzi">
+      </label>
+      <label>Per quale occasione <span class="facoltativo">(facoltativo)</span>
+        <input type="text" name="occasione" placeholder="Matrimonio, nascita, regalo…" data-etichetta="Occasione">
+      </label>
+      <label>Entro quando le serve
+        <input type="text" name="data" placeholder="Per esempio: entro il 15 maggio" data-etichetta="Data">
+      </label>
+      <label class="richiesta__largo"><span>Misure, colori, scritte <span class="facoltativo">(facoltativi)</span></span>
+        <textarea name="dettagli" rows="3" data-etichetta="Dettagli"></textarea>
+      </label>
+      <label>Nome e cognome
+        <input type="text" name="nome" autocomplete="name" data-etichetta="Nome" required>
+      </label>
+    </div>
+    <button type="submit" class="bottone">Prepari l'email</button>
+    {{ pronta() }}
+  </form>
+</div>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

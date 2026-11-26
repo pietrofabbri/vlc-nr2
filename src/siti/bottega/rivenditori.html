@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
+{% block titolo %}Per negozi, bookshop e musei · listino Volta la carta{% endblock %}
+{% block descrizione %}Segnalibri, cartoline, magneti, riproduzioni su carta fatta a mano, biglietti e quaderni per negozi, librerie, bookshop di musei: catalogo e listino 2026 su richiesta.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media">
+  <p class="occhiello">Per rivenditori</p>
+  <h1>Per negozi, bookshop e musei</h1>
+  <p class="sezione__intro">Prodotti di carta pronti da vendere, confezionati in buste trasparenti con patella adesiva, e personalizzabili con le vostre immagini: una veduta, un'opera, il vostro logo.</p>
+  <div class="prodotti">
+  {% for g in dati.negozio.gruppi %}
+    <section class="prodotto"><h2>{{ g.nome }}</h2><ul>{% for v in g.voci %}<li>{{ v }}</li>{% endfor %}</ul></section>
+  {% endfor %}
+  </div>
+
+  <form class="richiesta" id="listino" data-richiesta data-v="{{ cifrato }}" data-oggetto="Richiesta del catalogo-listino 2026"
+        data-intro="Buongiorno, vorrei ricevere il catalogo-listino 2026 per rivenditori.">
+    <h2 class="richiesta__h">Chieda il catalogo-listino 2026</h2>
+    <p class="richiesta__aiuto">Codici, formati e prezzi per rivenditori. Prepariamo l'email, lei la invia.</p>
+    <div class="richiesta__campi">
+      <label>Negozio o ente<input type="text" name="ente" autocomplete="organization" data-etichetta="Negozio o ente" required></label>
+      <label>Città<input type="text" name="citta" autocomplete="address-level2" data-etichetta="Città"></label>
+      <label>Referente<input type="text" name="nome" autocomplete="name" data-etichetta="Referente" required></label>
+      <label>Partita IVA <span class="facoltativo">(facoltativa)</span><input type="text" name="piva" data-etichetta="Partita IVA"></label>
+      <label class="richiesta__largo"><span>Cosa le interessa <span class="facoltativo">(facoltativo)</span></span><textarea name="note" rows="2" placeholder="Per esempio: segnalibri e magneti con le immagini del museo" data-etichetta="Interessi"></textarea></label>
+    </div>
+    <button type="submit" class="bottone">Prepari l'email</button>
+    {{ pronta() }}
+  </form>
+</div>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

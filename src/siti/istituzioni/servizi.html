@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titolo %}Servizi per enti, università e aziende · Volta la carta{% endblock %}
+{% block descrizione %}Pubblicazioni con ISBN e atti di convegno, stampa e materiali per eventi, volumi di pregio e doni ufficiali, archivi in libro, gadget personalizzati, rilegature di documenti.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media">
+  <p class="occhiello">Servizi</p>
+  <h1>Cosa facciamo per enti e aziende</h1>
+  <p class="sezione__intro">Ogni lavoro parte da un preventivo su misura. <a class="collegamento" href="preventivo.html">Chieda un preventivo</a></p>
+  {% for s in dati.servizi.servizi %}
+  <section class="servizio" id="{{ s.id }}">
+    <h2>{{ s.nome }}</h2>
+    <p>{{ s.testo }}</p>
+    <ul>{% for v in s.voci %}<li>{{ v }}</li>{% endfor %}</ul>
+    {% if s.collegamento %}{% set dest = dati.siti.siti|selectattr("slug", "equalto", s.collegamento.sito)|first %}{% if vai(dest) %}<p><a class="collegamento" href="{{ vai(dest, s.collegamento.pagina) }}">{{ s.collegamento.nome }}</a></p>{% endif %}{% endif %}
+    <p><a class="bottone bottone--piccolo bottone--chiaro" href="preventivo.html?tipo={{ s.nome|url }}">Preventivo per questo servizio</a></p>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -18,6 +18,7 @@ Una decisione = un file numerato, creato con `python3 strumenti/nuova-decisione.
 | [0001](0001-nuovo-sito-separato-stessa-tecnica-di-rt2-staging-su-github.md) | Nuovo sito separato, stessa tecnica di rt2, staging su GitHub Pages | accettato | 2026-11-06 |
 | [0002](0002-libri-e-negozio-senza-carrello-ordini-per-email.md) | Libri e negozio senza carrello: ordini per email | accettato | 2026-11-06 |
 | [0003](0003-solo-casa-editrice-le-altre-attivita-su-domini-propri.md) | Solo casa editrice; le altre attività su domini propri | accettato | 2026-11-08 |
+| [0004](0004-ambiente-di-prova-con-piu-siti-nella-stessa-repo.md) | Ambiente di prova con più siti nella stessa repo | accettato | 2026-11-26 |
 
 <!-- indice:fine -->
 

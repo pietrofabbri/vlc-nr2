@@ -32,12 +32,16 @@
     });
   });
 
-  // «Inizi da qui» in Pubblichi con noi: sceglie il tipo nel modulo
+  // Proposte cliccabili («Inizi da qui», «Chieda per…»): scelgono il tipo nel modulo di destinazione
   document.querySelectorAll(".offerta[data-tipo]").forEach(function (a) {
     a.addEventListener("click", function () {
-      var tipo = document.querySelector('#proposta select[name="tipo"]');
-      if (tipo) tipo.value = a.dataset.tipo;
-      setTimeout(function () { var n = document.querySelector('#proposta input[name="nome"]'); if (n) n.focus({ preventScroll: true }); }, 400);
+      var form = document.querySelector(a.getAttribute("href"));
+      var tipo = form && form.querySelector('select[name="tipo"]');
+      if (tipo) {
+        for (var i = 0; i < tipo.options.length; i++) if (tipo.options[i].text === a.dataset.tipo) tipo.selectedIndex = i;
+        tipo.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      setTimeout(function () { var n = form && form.querySelector("input:not([type=hidden]), select, textarea"); if (n) n.focus({ preventScroll: true }); }, 400);
     });
   });
 

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titolo %}Contatti · Volta la carta per le istituzioni, via Voltapaletto 25, Ferrara{% endblock %}
+{% block descrizione %}Volta la carta, via Voltapaletto 25, 44121 Ferrara. Orari: {{ dati.bottega.orari }}. Per enti pubblici, università e aziende.{% endblock %}
+{% block contenuto %}
+{% set indirizzo = dati.bottega.indirizzo ~ ", " ~ dati.bottega.cap_citta %}
+<div class="pagina pagina--media">
+  <h1>Contatti</h1>
+  <p class="sezione__intro">Per enti pubblici, università, fondazioni e aziende.</p>
+  <div class="contatti">
+    <section class="contatto">
+      <h2>Scriva</h2>
+      <p>La strada più comoda: le rispondiamo per email con tutti i dettagli.</p>
+      <p>{{ rivela("mail", "Mostra l'email", "", "", "bottone") }}</p>
+      <p class="contatto__piccolo">Per un preventivo c'è un modulo che prepara l'email: <a href="preventivo.html">chieda un preventivo</a>.</p>
+    </section>
+    <section class="contatto">
+      <h2>Chiami</h2>
+      <p>Negli orari della sede.</p>
+      <p>{{ rivela("tel", "Mostra il numero", "", "", "bottone bottone--chiaro") }}</p>
+    </section>
+    <section class="contatto">
+      <h2>Venga in sede</h2>
+      <p>{{ indirizzo }}<br>Nel centro storico, vicino all'università.</p>
+      <p><a class="bottone bottone--chiaro" href="https://www.google.com/maps/search/?api=1&query={{ ('Volta la carta, ' ~ indirizzo)|url }}" target="_blank" rel="noopener">Apri nelle mappe</a></p>
+      <p class="contatto__piccolo">Orari: {{ dati.bottega.orari }}. Su appuntamento le mostriamo campioni e lavori già fatti.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

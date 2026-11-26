@@ -1,6 +1,6 @@
 # Claude · regole di questa repo
 
-Sito di Volta la carta edizioni: solo la casa editrice. Legatoria, negozio e altre attività avranno domini propri (decisione 0003). Progetto di voltalacarta; regole generali in `voltalacarta/documentazione`, scelte del titolare nel second brain (`scelte-titolare-2026-11`).
+Ambiente di prova dei siti di Volta la carta (decisione 0004): portale + casa editrice (`edizioni`), legatoria e bottega (`bottega`), enti e istituzioni (`istituzioni`), ognuno in `src/siti/<slug>/` e pubblicato in `dist/<slug>/`. Le tesi sono in prova nella repo rt2. Ogni sito andrà poi sul suo dominio (decisione 0003). Progetto di voltalacarta; regole generali in `voltalacarta/documentazione`, scelte del titolare nel second brain (`scelte-titolare-2026-11`).
 
 ## Spendere pochi token
 
@@ -10,12 +10,14 @@ Sito di Volta la carta edizioni: solo la casa editrice. Legatoria, negozio e alt
 
 ## Regole del sito
 
-- Si dà del **lei**. Le tesi stanno su rilegaretesi.it, che dà del tu.
-- **Niente carrello**: i libri si ordinano per email (decisione 0002).
+- Si dà del **lei** in tutti e tre i siti. Le tesi (rt2) danno del tu.
+- Non citare i siti attuali: si collegano solo i siti di prova (`vai()` in `build.py`).
+- **Niente carrello**: libri, negozio e preventivi passano da moduli che preparano l'email (decisione 0002).
 - Telefono ed email mai in chiaro: si usa `rivela(...)` nei template.
 - Fuori dall'Unione europea dazi e tasse sono a carico di chi riceve: va detto dove si parla di spedizioni.
-- Niente pagine su legatoria, negozio o tesi: vanno sui loro siti.
-- Selettore «I siti di Volta la carta» in cima a ogni pagina: dati in `src/data/siti.json`. Quando un sito passa al suo dominio si cambia solo `url` lì.
+- Ogni attività sta nel suo sito: niente pagine della bottega nel sito della casa editrice e viceversa.
+- Selettore «I siti di Volta la carta» in cima a ogni pagina: dati in `src/data/siti.json` (menu, piè di pagina, email di ogni sito). Quando un sito passa al suo dominio si scrive `url` lì.
+- Dati dei siti: `negozio.json` e `materiali.json` (bottega), `servizi.json` (istituzioni).
 - Catalogo dei libri in `src/data/libri.csv` (copia dal second brain), collane in `src/data/collane.json`.
 - Anteprima: `python3 strumenti/build.py`, poi apri `dist/index.html` con un server locale.
 

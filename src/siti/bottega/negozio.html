@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
+{% block titolo %}Negozio: segnalibri, cartoline, magneti e quaderni · Volta la carta, Ferrara{% endblock %}
+{% block descrizione %}Segnalibri, cartoline, riproduzioni su carta fatta a mano, magneti, biglietti e quaderni: in bottega in via Voltapaletto a Ferrara o su ordinazione per email.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media">
+  <p class="occhiello">La bottega di via Voltapaletto</p>
+  <h1>Il negozio</h1>
+  <p class="sezione__intro">Piccole cose di carta, molte rifinite e confezionate da noi: per un ricordo di Ferrara o un regalo. Le trova in bottega, oppure le ordina per email.</p>
+  <div class="prodotti">
+  {% for g in dati.negozio.gruppi %}
+    <section class="prodotto"><h2>{{ g.nome }}</h2><ul>{% for v in g.voci %}<li>{{ v }}</li>{% endfor %}</ul></section>
+  {% endfor %}
+  </div>
+  <p class="avviso">Molti articoli si possono <strong>personalizzare</strong> con un nome, una data, un logo o una sua immagine. Per quantità da regalare o rivendere: <a class="collegamento" href="rivenditori.html">per negozi e bookshop</a>.</p>
+
+  <form class="richiesta" id="ordine" data-richiesta data-v="{{ cifrato }}" data-oggetto="Richiesta dal negozio"
+        data-intro="Buongiorno, vorrei ricevere questi articoli del negozio.">
+    <h2 class="richiesta__h">Ordini da casa</h2>
+    <p class="richiesta__aiuto">Ci scriva cosa le interessa: le rispondiamo con disponibilità, prezzo, spedizione e come pagare.</p>
+    <div class="richiesta__campi">
+      <label class="richiesta__largo">Cosa le interessa e quanti pezzi
+        <textarea name="articoli" rows="3" placeholder="Per esempio: 10 segnalibri perlati, 5 cartoline" data-etichetta="Articoli" required></textarea>
+      </label>
+    </div>
+    <fieldset class="richiesta__scelta">
+      <legend>Come lo riceve</legend>
+      <label><input type="radio" name="consegna" value="Ritiro in bottega" data-etichetta="Consegna" checked> Ritiro gratuito in bottega</label>
+      <label><input type="radio" name="consegna" value="Spedizione" data-etichetta="Consegna"> Spedizione</label>
+    </fieldset>
+    <div class="richiesta__campi">
+      <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Nome" required></label>
+      <div data-se="consegna=Spedizione" hidden>
+        <label>Indirizzo di spedizione<textarea name="indirizzo" rows="3" autocomplete="street-address" placeholder="Via, numero, CAP, città, Paese" data-etichetta="Indirizzo di spedizione" data-obbligatorio="si"></textarea></label>
+      </div>
+    </div>
+    <button type="submit" class="bottone">Prepari l'email</button>
+    {{ pronta() }}
+  </form>
+  <p><strong>Fuori dall'Unione europea</strong> (per esempio Svizzera, Regno Unito, Stati Uniti) dazi, IVA di importazione e spese di sdoganamento sono a carico di chi riceve e si pagano alla consegna: non sono compresi nel nostro prezzo. <a class="collegamento" href="come-ordinare.html">Come ordinare</a></p>
+</div>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

@@ -129,8 +129,8 @@ p { margin: 0 0 1em; }
 
 /* Negozio e passi */
 .prodotti { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem; list-style: none; padding: 0; }
-.prodotti li { background: var(--surface); border: 1px solid var(--line); padding: 1.1rem 1.2rem; }
-.prodotti p { color: var(--muted); margin: .3rem 0 0; font-size: .95rem; }
+.prodotti > li { background: var(--surface); border: 1px solid var(--line); padding: 1.1rem 1.2rem; }
+.prodotti > li p { color: var(--muted); margin: .3rem 0 0; font-size: .95rem; }
 .passi { counter-reset: passo; list-style: none; padding: 0 !important; }
 .passi li { counter-increment: passo; position: relative; padding-left: 2.6rem; margin-bottom: 1rem; }
 .passi li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 650; display: grid; place-items: center; font-size: .9rem; }
@@ -236,7 +236,8 @@ p { margin: 0 0 1em; }
   max-height: calc(100vh - 3rem); overflow-y: auto;
 }
 .siti__in { max-width: var(--largo); margin: 0 auto; padding: 1.5rem 20px 1.25rem; }
-.siti__colonne { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.siti__colonne { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.sito--fuori { opacity: .75; }
 .sito { border: 1px solid var(--line); background: var(--surface); padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .35rem; }
 .sito--questo { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
 .sito__tipo { margin: 0; font-size: .75rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
@@ -342,3 +343,40 @@ a:hover { text-decoration-thickness: 2px; }
   .scheda .libro__copertina span { font-size: .95rem; }
   .scheda__titolo { font-size: 1.75rem; }
 }
+
+/* Portale di prova */
+.staging a { color: inherit; }
+.portale { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.portale__sito { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--tinta, var(--accent)); padding: 1.3rem; display: flex; flex-direction: column; gap: .4rem; }
+.portale__sito h2 { font-size: 1.55rem; margin: 0; }
+.portale__sito h2 a { text-decoration: none; }
+.portale__sito p { margin: 0; color: var(--muted); }
+.portale__sito p:last-child { margin-top: auto; padding-top: .6rem; }
+[data-sito="edizioni"] { --tinta: #1F4D45; }
+[data-sito="bottega"] { --tinta: #8A4B2A; }
+[data-sito="istituzioni"] { --tinta: #26466D; }
+[data-sito="tesi"] { --tinta: #6B1E2A; }
+.sito { border-top: 3px solid var(--tinta, var(--line)); }
+
+/* Ogni sito il suo accento */
+html[data-sito="bottega"] { --accent: #8A4B2A; --accent-hover: #6E3B20; --paper: #F5EFE4; --surface: #FBF7F0; }
+html[data-sito="istituzioni"] { --accent: #26466D; --accent-hover: #1B3452; --paper: #F1F2F2; --surface: #FAFAFA; --line: #CCD1D6; }
+@media (prefers-color-scheme: dark) {
+  html[data-sito="bottega"]:not([data-theme="light"]) { --accent: #E0A47E; --accent-hover: #ECBC9C; --on-accent: #1A1714; --paper: #1A1714; --surface: #24201B; }
+  html[data-sito="istituzioni"]:not([data-theme="light"]) { --accent: #9DBDE6; --accent-hover: #B9D0EE; --on-accent: #15181C; --paper: #15181C; --surface: #1D2228; --line: #353C45; }
+}
+
+/* Bottega e istituzioni */
+.area--link { text-decoration: none; transition: border-color .15s; }
+.area--link:hover { border-color: var(--accent); }
+.aree--due { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prodotti { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.prodotto { background: var(--surface); border: 1px solid var(--line); padding: 1.1rem 1.2rem; }
+.pagina .prodotto h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
+.prodotto p { color: var(--muted); font-size: .95rem; margin: 0 0 .4rem; }
+.prodotto ul { margin: 0; padding-left: 1.1rem; }
+.offerte { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.servizio { border-top: 1px solid var(--line); padding: 1.5rem 0 .5rem; scroll-margin-top: 1rem; }
+.pagina .servizio h2 { margin-top: 0; }
+@media (max-width: 760px) { .aree--due { grid-template-columns: 1fr; } }
+.prodotto li { margin-bottom: .25rem; }

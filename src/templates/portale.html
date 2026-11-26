@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titolo %}I siti di Volta la carta · ambiente di prova{% endblock %}
+{% block descrizione %}Ambiente di prova dei siti di Volta la carta: casa editrice, legatoria e bottega, enti e istituzioni, tesi di laurea.{% endblock %}
+{% block contenuto %}
+<section class="apertura">
+  <p class="occhiello">Volta la carta · Ferrara · dal {{ dati.bottega.dal }}</p>
+  <h1>Una bottega, quattro siti</h1>
+  <p class="apertura__sotto">Ogni attività ha il suo sito, pensato per chi la cerca. Qui si provano tutti; quando saranno pronti, ognuno andrà sul suo dominio.</p>
+</section>
+<section class="sezione">
+  <div class="portale">
+  {% for s in dati.siti.siti %}
+    <article class="portale__sito{% if not vai(s) %} sito--fuori{% endif %}" data-sito="{{ s.slug }}">
+      <p class="sito__tipo">{{ s.nome }}</p>
+      <h2>{% if vai(s) %}<a href="{{ vai(s) }}">{{ s.marchio }}</a>{% else %}{{ s.marchio }}{% endif %}</h2>
+      <p>{{ s.descrizione }}</p>
+      <p class="sito__per">Per: {{ s.per }}</p>
+      {% if vai(s) %}<p><a class="bottone bottone--piccolo" href="{{ vai(s) }}">Apri il sito</a></p>{% endif %}
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endblock %}

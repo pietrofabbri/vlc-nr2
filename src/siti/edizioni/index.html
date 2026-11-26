@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro.html" import scheda_breve %}
+{% from "macro.html" import scheda_breve with context %}
 {% block titolo %}Volta la carta edizioni · casa editrice universitaria a Ferrara{% endblock %}
 {% block descrizione %}Casa editrice di Ferrara: {{ dati.libri|length }} libri in {{ dati.collane|length }} collane di pedagogia, scienze dell'educazione e manualistica universitaria. Libri curati, stampati e rilegati nella nostra legatoria.{% endblock %}
 {% block contenuto %}

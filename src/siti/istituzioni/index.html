@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titolo %}Volta la carta per enti, università e aziende · Ferrara{% endblock %}
+{% block descrizione %}Pubblicazioni con ISBN, atti, cataloghi, stampa, volumi di pregio e doni ufficiali per enti pubblici, università e aziende. Abilitati al MePA. Via Voltapaletto 25, Ferrara.{% endblock %}
+{% block contenuto %}
+<section class="apertura">
+  <p class="occhiello">Per enti pubblici, università, fondazioni e aziende</p>
+  <h1>Pubblicare, stampare, rilegare: tutto in un solo laboratorio</h1>
+  <p class="apertura__sotto">Casa editrice, tipografia digitale e legatoria artigiana nella stessa sede, a Ferrara. Un solo interlocutore dalla bozza alla copia consegnata.</p>
+  <div class="azioni">
+    <a class="bottone" href="preventivo.html">Chieda un preventivo</a>
+    <a class="bottone bottone--chiaro" href="servizi.html">I servizi</a>
+  </div>
+  <ul class="fatti">
+    <li>Abilitati al MePA dal {{ dati.bottega.mepa }}</li>
+    <li>Pubblicazioni con ISBN</li>
+    <li>In attività dal {{ dati.bottega.dal }}</li>
+  </ul>
+</section>
+
+<section class="sezione">
+  <h2>Cosa facciamo per voi</h2>
+  <div class="aree">
+  {% for s in dati.servizi.servizi[:6] %}
+    <a class="area area--link" href="servizi.html#{{ s.id }}"><h3>{{ s.nome }}</h3><p>{{ s.breve }}</p><span class="area__link collegamento">Dettagli</span></a>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="sezione">
+  <h2>Perché lavorare con noi</h2>
+  <div class="aree">
+    <div class="area"><h3>Un solo laboratorio</h3><p>Stampa, rilegatura e cura editoriale avvengono qui: niente passaggi tra fornitori, tempi più certi.</p></div>
+    <div class="area"><h3>Anche poche copie</h3><p>Con la stampa digitale si produce quello che serve, e si ristampa quando finisce.</p></div>
+    <div class="area"><h3>Acquisti in regola</h3><p>Abilitati al mercato elettronico della pubblica amministrazione e alla fattura elettronica.</p></div>
+  </div>
+</section>
+
+<section class="sezione">
+  <h2>Come si lavora</h2>
+  <ol class="passi" style="max-width:44rem">
+    <li><strong>Ci descrive il lavoro</strong>: tipo, quantità, formato, scadenza.</li>
+    <li><strong>Le mandiamo un preventivo</strong> con tempi e condizioni, anche per un affidamento su MePA.</li>
+    <li><strong>Prepariamo bozze o campioni</strong> da approvare.</li>
+    <li><strong>Produciamo e consegniamo</strong>, in sede o all'indirizzo che ci indica, con fattura elettronica.</li>
+  </ol>
+  <p><a class="bottone" href="preventivo.html">Chieda un preventivo</a></p>
+</section>
+{% endblock %}
