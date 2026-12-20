@@ -2,7 +2,7 @@
 
 <!-- Generato da strumenti/indici.py: le modifiche qui dentro vengono sovrascritte. -->
 
-7 documenti. Una riga per file: `percorso · titolo · stato · sintesi`.
+8 documenti. Una riga per file: `percorso · titolo · stato · sintesi`.
 Per cercare: `grep -i "parola" INDICE.md`, poi apri solo i file trovati.
 
 ## (radice)
@@ -16,4 +16,5 @@ Per cercare: `grep -i "parola" INDICE.md`, poi apri solo i file trovati.
 - docs/decisioni/0002-libri-e-negozio-senza-carrello-ordini-per-email.md · Libri e negozio senza carrello: ordini per email · accettato · Niente carrello: chi vuole un libro o un oggetto scrive per email con il messaggio già compilato; il titolare risponde con totale, spedizione e pagame
 - docs/decisioni/0003-solo-casa-editrice-le-altre-attivita-su-domini-propri.md · Solo casa editrice; le altre attività su domini propri · accettato · Questo sito è solo della casa editrice; legatoria, negozio e altre attività che ha senso staccare avranno domini e siti propri, collegati tra loro.
 - docs/decisioni/0004-ambiente-di-prova-con-piu-siti-nella-stessa-repo.md · Ambiente di prova con più siti nella stessa repo · accettato · Portale di prova con casa editrice, legatoria e bottega, enti e istituzioni in cartelle separate; le tesi restano in rt2; collegamenti solo tra siti d
+- docs/decisioni/0005-domini-temporanei-su-cloudflare-pages-per-i-tre-siti.md · Domini temporanei su Cloudflare Pages per i tre siti · accettato · Tesi, casa editrice ed enti si provano ciascuno su un proprio indirizzo pages.dev, pubblicato dalle Action; GitHub Pages resta l'ambiente di prova com
 - docs/decisioni/README.md · Decisioni del progetto · attivo · Una decisione = un file numerato, creato con python3 strumenti/nuova-decisione.py "Titolo".
