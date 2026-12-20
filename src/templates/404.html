@@ -6,7 +6,7 @@
   <p class="occhiello">Errore 404</p>
   <h1>Questa pagina non c'è</h1>
   <p class="sezione__intro">Forse l'indirizzo è cambiato. Cerchi un libro nel catalogo, oppure scelga il sito che le serve.</p>
-  <form class="cerca-home" action="{{ radice }}edizioni/libri.html" role="search">
+  <form class="cerca-home" action="{{ vai(dati.siti.siti|selectattr('slug', 'equalto', 'edizioni')|first, 'libri.html') or radice ~ 'edizioni/libri.html' }}" role="search">
     <label for="q" class="visivo-nascosto">Cerchi un libro</label>
     <input type="search" id="q" name="q" placeholder="Titolo, autore o ISBN">
     <button type="submit" class="bottone">Cerca</button>

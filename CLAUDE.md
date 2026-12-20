@@ -20,6 +20,7 @@ Ambiente di prova dei siti di Volta la carta (decisione 0004): portale + casa ed
 - Dati dei siti: `negozio.json` e `materiali.json` (bottega), `servizi.json` (istituzioni).
 - Catalogo dei libri in `src/data/libri.csv` (copia dal second brain), collane in `src/data/collane.json`.
 - Anteprima: `python3 strumenti/build.py`, poi apri `dist/index.html` con un server locale.
+- Domini temporanei (decisione 0005): casa editrice ed enti su Cloudflare Pages, indirizzi nel campo `anteprima` di `siti.json`, build con `--anteprima`; li pubblica l'Action a ogni push su `main`.
 
 ## Regole della repo
 

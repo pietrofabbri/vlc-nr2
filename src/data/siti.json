@@ -1,5 +1,6 @@
 {
- "nota": "I siti di Volta la carta. In prova vivono qui, ognuno nella sua cartella («cartella»), tranne le tesi che stanno nella repo rt2 («prova»). Quando un sito avrà il suo dominio si scrive in «url» (con la barra finale) e tutti i collegamenti tra i siti puntano lì. «email» è l'indirizzo che il sito mostra al clic.",
+ "nota": "I siti di Volta la carta. In prova vivono qui, ognuno nella sua cartella («cartella»), tranne le tesi che stanno nella repo rt2 («prova»). Quando un sito avrà il suo dominio si scrive in «url» (con la barra finale) e tutti i collegamenti tra i siti puntano lì. «email» è l'indirizzo che il sito mostra al clic. «anteprima» è il dominio temporaneo su Cloudflare Pages (build con --anteprima); «prova_portale» è l'ambiente di prova completo su GitHub Pages.",
+ "prova_portale": "https://pietrofabbri.github.io/vlc-nr2/",
  "siti": [
   {
    "slug": "edizioni",
@@ -10,6 +11,7 @@
    "descrizione": "Libri di pedagogia, scienze dell'educazione e manuali universitari. Pubblicare con noi.",
    "cartella": "edizioni/",
    "url": "",
+   "anteprima": "https://voltalacarta-edizioni.pages.dev/",
    "email": "edizioni@voltalacarta.it",
    "menu": [
     {
@@ -154,6 +156,7 @@
    "descrizione": "Pubblicazioni, stampa, volumi di pregio e doni ufficiali. Abilitati al MePA.",
    "cartella": "istituzioni/",
    "url": "",
+   "anteprima": "https://voltalacarta-enti.pages.dev/",
    "email": "voltalacarta@libero.it",
    "menu": [
     {
@@ -223,6 +226,7 @@
    "cartella": "",
    "prova": "https://voltalacarta.github.io/rt2/",
    "url": "",
+   "anteprima": "https://voltalacarta-tesi.pages.dev/",
    "voci": [
     {
      "nome": "Configura la tesi",
