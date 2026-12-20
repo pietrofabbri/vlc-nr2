@@ -3,6 +3,11 @@
 
     python3 strumenti/build.py            # staging (noindex)
     python3 strumenti/build.py --produzione
+    python3 strumenti/build.py --anteprima   # un sito per cartella, collegati ai domini temporanei
+
+Con --anteprima ogni sito di dist/<cartella>/ è pronto per il suo dominio temporaneo
+(«anteprima» in siti.json, su Cloudflare Pages): i collegamenti verso gli altri siti puntano
+ai loro domini temporanei, o all'ambiente di prova su GitHub Pages («prova_portale») se non ne hanno.
 
 dist/index.html è il portale di prova; ogni sito sta in dist/<cartella>/ con le sue pagine
 (src/siti/<slug>/*.html, modelli Jinja che estendono src/templates/base.html) e una sua copia degli
@@ -87,6 +92,7 @@ def carica_libri(collane: list[dict]) -> list[dict]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--produzione", action="store_true")
+    ap.add_argument("--anteprima", action="store_true", help="siti separati per i domini temporanei")
     a = ap.parse_args()
 
     leggi = lambda n: json.loads((SRC / "data" / n).read_text(encoding="utf-8"))  # noqa: E731
@@ -120,12 +126,19 @@ def main() -> None:
         """Variabili di ogni pagina: il sito, i recapiti e vai() per i collegamenti tra i siti."""
         recapiti = {"telefono": bottega["telefono"], "email": sito.get("email") or bottega["email"]}
         portale = radice + ("../" if sito.get("cartella") else "")
+        if a.anteprima:  # il portale resta sull'ambiente di prova di GitHub Pages
+            portale = siti.get("prova_portale", "")
 
         def vai(s: dict, percorso: str = "") -> str:
             if s.get("url"):  # dominio definitivo
                 return s["url"] + percorso
             if not staging:
                 return ""
+            if a.anteprima and s["slug"] != sito.get("slug"):
+                if s.get("anteprima"):  # dominio temporaneo
+                    return s["anteprima"] + percorso
+                if s.get("cartella"):
+                    return portale + s["cartella"] + (percorso or "index.html")
             if s.get("cartella"):  # sito di prova in questa repo
                 if s["slug"] == sito.get("slug"):
                     return radice + (percorso or "index.html")
@@ -161,6 +174,9 @@ def main() -> None:
             for c in collane:
                 (out / "collane" / f"{c['slug']}.html").write_text(
                     pagina_collana.render(pagina="collana", collana=c, **contesto(sito, "../")), encoding="utf-8")
+        if a.anteprima:  # pagina 404 propria, con percorsi assoluti
+            (out / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(sito, "/")), encoding="utf-8")
+            (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
         conti.append(f"{sito['slug']} {n} pagine")
 
     # Portale di prova (dist/index.html) e pagina 404 con percorsi assoluti
