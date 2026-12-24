@@ -14,7 +14,8 @@ dist/index.html è il portale di prova; ogni sito sta in dist/<cartella>/ con le
 assets, così potrà spostarsi da solo sul suo dominio. La casa editrice ha anche una scheda per
 ogni libro (libri/<isbn>.html) e una pagina per collana (collane/<slug>.html).
 Il sito per enti e aziende ha una scheda per ogni lavoro (servizi/<slug>.html), una pagina per tipo
-di ente (per/<slug>.html), i PDF in documenti/ (strumenti/documenti.py), la ricerca e l'uso senza rete.
+di ente (per/<slug>.html), i PDF in documenti/ (strumenti/documenti.py), la ricerca e l'uso senza rete,
+e il pannello del titolare in pannello/ (src/pannello, con il suo servizio _worker.js per Cloudflare).
 dati in src/data/ (libri.csv, collane.json, bottega.json), file statici in src/assets/.
 """
 
@@ -23,6 +24,7 @@ from __future__ import annotations
 import argparse
 import base64
 import csv
+import datetime as dt
 import hashlib
 import json
 import os
@@ -49,6 +51,21 @@ def euro(valore: float) -> str:
     if float(valore).is_integer():
         return f"{int(valore)} €"
     return f"{valore:.2f}".replace(".", ",") + " €"
+
+
+MESI = "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()
+
+
+def giorno(data: str) -> str:
+    """2027-11-05 -> '5 novembre'."""
+    d = dt.date.fromisoformat(data)
+    return f"{d.day}{'º' if d.day == 1 else ''} {MESI[d.month - 1]}"
+
+
+def scritta_su(colore: str) -> str:
+    """Oro sulle copertine scure, marrone su quelle chiare."""
+    r, g, b = (int(colore[i:i + 2], 16) for i in (1, 3, 5))
+    return "#4A3520" if (r * 299 + g * 587 + b * 114) / 1000 > 150 else "#F0DDAA"
 
 
 def offusca(testo: str) -> str:
@@ -122,16 +139,85 @@ def fascia_prezzo(prodotto: dict, tempo: str, staging: bool) -> str:
     return f"da {euro(f['da'])}" + (f" a {euro(f['a'])}" if f.get("a") is not None else "")
 
 
+GIORNI = {"lun": "lunedì", "mar": "martedì", "mer": "mercoledì", "gio": "giovedì", "ven": "venerdì", "sab": "sabato", "dom": "domenica"}
+GIORNI_SCHEMA = dict(zip(GIORNI, ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")))
+# Modificabili dal pannello: sono i soli file che _worker.js accetta
+DATI_PANNELLO = ("forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso")
+
+
+def orari_in_parole(orari: dict) -> str:
+    """{'lun': ['09:00-12:30', '15:00-18:30'], …} -> 'dal lunedì al venerdì, 9-12,30 e 15-18,30'."""
+    ora = lambda x: re.sub(r"^0", "", x).replace(":00", "").replace(":", ",")  # noqa: E731
+    gruppi: list[list] = []
+    for g in GIORNI:
+        if gruppi and gruppi[-1][1] == orari[g]:
+            gruppi[-1][0].append(g)
+        else:
+            gruppi.append([[g], orari[g]])
+    parti = []
+    for giorni, fasce in gruppi:
+        if not fasce:
+            continue
+        primo, ultimo = GIORNI[giorni[0]], GIORNI[giorni[-1]]
+        nome = primo if len(giorni) == 1 else f"{primo} e {ultimo}" if len(giorni) == 2 else f"dal {primo} al {ultimo}"
+        parti.append(f"{nome}, " + " e ".join("-".join(ora(x) for x in f.split("-")) for f in fasce))
+    return "; ".join(parti) or "su appuntamento"
+
+
+def completa_testi(nodo, valori: dict):
+    """Sostituisce {ordine_minimo}, {mepa}… nei testi scritti dal pannello. Le altre graffe restano come sono."""
+    if isinstance(nodo, str):
+        return re.sub(r"\{(\w+)\}", lambda m: str(valori.get(m[1], m[0])), nodo)
+    if isinstance(nodo, list):
+        return [completa_testi(x, valori) for x in nodo]
+    if isinstance(nodo, dict):
+        return {k: completa_testi(v, valori) for k, v in nodo.items()}
+    return nodo
+
+
+def prepara_forniture(dati: dict) -> None:
+    """Dati del sito enti e aziende: testi completati, servizi nascosti e documenti scaduti tolti."""
+    b, forn = dati["bottega"], dati["forniture"]
+    b["orari_schema"] = [f"{GIORNI_SCHEMA[g]} {f}" for g, fasce in b["orari"].items() for f in fasce]
+    b["orari"] = orari_in_parole(b["orari"])
+    valori = {"ordine_minimo": euro(forn["ordine_minimo"]), "risposta": forn["risposta"], "dal": b["dal"], "mepa": b["mepa"], "piva": b["piva"]}
+    for nome in ("forniture", "testi", "enti", "avviso", "lavori"):
+        dati[nome] = completa_testi(dati[nome], valori)
+    dati["forniture"]["prodotti"] = [p for p in dati["forniture"]["prodotti"] if not p["nascosto"]]
+    oggi = dt.date.today().isoformat()
+    for d in dati["documenti"]["documenti"]:
+        if d["scadenza"] and d["scadenza"] < oggi:
+            d["file"] = ""
+
+
+def file_caricati(dati: dict) -> set[str]:
+    """Foto e documenti citati nei dati: gli altri caricamenti restano nella repo ma non vanno sul sito."""
+    con_foto = [*dati["forniture"]["prodotti"], *dati["lavori"]["lavori"], dati["testi"]["chi_siamo"]]
+    return {f"foto/{x['file']}" for v in con_foto for x in v["foto"]} | {
+        d["file"].removeprefix("assets/") for d in dati["documenti"]["documenti"] if d["file"]}
+
+
+def pubblica_pannello(out: Path, originali: dict) -> None:
+    """Il pannello parte dai dati salvati nella repo; senza il servizio _worker.js funziona in prova, con questi."""
+    pannello = SRC / "pannello"
+    shutil.copytree(pannello, out / "pannello", ignore=shutil.ignore_patterns("_worker.js"))
+    originali["bottega"] = {k: v for k, v in originali["bottega"].items() if k not in ("telefono", "email")}  # mai in chiaro
+    originali["lavori"] = {**originali["lavori"], "lavori": [x if x["autorizzato"] else {**x, "nome": ""} for x in originali["lavori"]["lavori"]]}
+    (out / "pannello" / "dati.js").write_text(f"window.DATI = {json.dumps(originali, ensure_ascii=False)};\n", encoding="utf-8")
+    shutil.copy(pannello / "_worker.js", out / "_worker.js")
+    (out / "_routes.json").write_text('{"version": 1, "include": ["/api/*"], "exclude": []}\n', encoding="utf-8")
+    (out / "_headers").write_text(
+        "/pannello/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: DENY\n  Referrer-Policy: same-origin\n"
+        "  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'\n",
+        encoding="utf-8")
+
+
 def unisci_forniture(dati: dict) -> None:
     """Collega a ogni prodotto i suoi prezzi e i lavori eseguiti; a ogni ente i suoi prodotti e lavori."""
     prezzi = {p["slug"]: p for p in dati["prezzi"]["prodotti"]}
     prodotti, lavori = dati["forniture"]["prodotti"], dati["lavori"]["lavori"]
-    slug = {p["slug"] for p in prodotti}
-    ignoti = (set(prezzi) | {x["prodotto"] for x in lavori}) - slug
-    if ignoti:
-        raise SystemExit(f"prezzi.json o lavori.json citano prodotti che non esistono: {', '.join(sorted(ignoti))}")
     for p in prodotti:
-        p["prezzi"] = prezzi.get(p["slug"], {})
+        p["prezzi"] = prezzi.get(p["slug"]) or {"codice": "", "da": None}
         p["lavori"] = [x for x in lavori if x["prodotto"] == p["slug"]]
     for e in dati["enti"]["enti"]:
         e["prodotti"] = [p for p in prodotti if e["slug"] in p["enti"]]
@@ -186,7 +272,10 @@ def main() -> None:
     for f in sorted((SRC / "data").glob("*.json")):  # dati dei singoli siti (negozio, materiali, servizi…)
         dati.setdefault(f.stem, leggi(f.name))
 
+    originali = {n: leggi(f"{n}.json") for n in DATI_PANNELLO}
+    prepara_forniture(dati)
     unisci_forniture(dati)
+    caricati = file_caricati(dati)
 
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -199,6 +288,8 @@ def main() -> None:
         lstrip_blocks=True,
     )
     env.filters["euro"] = euro
+    env.filters["giorno"] = giorno
+    env.filters["scritta"] = scritta_su
     env.filters["url"] = lambda s: quote(s, safe="")
     staging = not a.produzione
     conti = []
@@ -241,6 +332,9 @@ def main() -> None:
             continue
         out = DIST / sito["cartella"]
         shutil.copytree(SRC / "assets", out / "assets")
+        for f in [*(out / "assets" / "foto").iterdir(), *(out / "assets" / "documenti").iterdir()]:
+            if sito["slug"] != "istituzioni" or f"{f.parent.name}/{f.name}" not in caricati:
+                f.unlink()
         n = 0
         for pagina in sorted(cartella.glob("*.html")):
             html = env.get_template(f"{sito['slug']}/{pagina.name}").render(pagina=pagina.stem, percorso=pagina.name, **contesto(sito, ""))
@@ -267,6 +361,7 @@ def main() -> None:
                         pagina=modello[:-5], percorso=f"{sotto}/{v['slug']}.html", **{chiave: v}, **contesto(sito, "../")), encoding="utf-8")
             indirizzo = sito.get("url") or sito["anteprima"]
             rifinisci_enti(out, dati, indirizzo if staging else sito.get("url", ""), staging)
+            pubblica_pannello(out, originali)
         if a.anteprima:  # pagina 404 propria, con percorsi assoluti
             (out / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(sito, "/")), encoding="utf-8")
             (out / "robots.txt").write_text(robots(True), encoding="utf-8")

@@ -11,7 +11,7 @@
   <div class="azioni"><a class="bottone" href="../preventivo.html">Chieda un preventivo</a><a class="bottone bottone--chiaro" href="../acquisti-pa.html">Come acquistare</a></div>
   <h2>I lavori più adatti</h2>
   <ul class="forniture">{% for p in ente.prodotti %}{{ scheda(p) }}{% endfor %}</ul>
-  <div class="avviso"><p>{{ ente.consiglio }}</p></div>
+  {% if ente.consiglio %}<div class="avviso"><p>{{ ente.consiglio }}</p></div>{% endif %}
   {% if ente.lavori or staging %}<h2>Un lavoro eseguito</h2>{{ lavori_o_segnaposto(ente.lavori[:3]) }}{% endif %}
   <h2>Acquisti sul MePA</h2>
   {{ mepa_light() }}

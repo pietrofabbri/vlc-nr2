@@ -1,4 +1,4 @@
 {
- "nota": "Lavori eseguiti: solo lavori veri. «ente» è il tipo di ente (biblioteche, archivi, comuni, universita, musei, aziende). «nome» resta vuoto finché l'ente non ha firmato l'autorizzazione. «foto» è un file in src/assets/lavori/. Ogni lavoro aggiunto compare da solo nella pagina Lavori eseguiti, nella scheda del prodotto e nella pagina del tipo di ente.",
+ "nota": "Lavori eseguiti: solo lavori veri. «ente» è il tipo di cliente. «nome» si mostra solo se «autorizzato» è true (autorizzazione scritta). Le foto stanno in src/assets/foto/. Ogni lavoro compare da solo nella pagina Lavori eseguiti, nella scheda del servizio e nella pagina del tipo di ente.",
  "lavori": []
 }

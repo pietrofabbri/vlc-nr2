@@ -25,6 +25,7 @@ async function dallaCopia(richiesta) {
 }
 
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin || /\/(pannello|api)\//.test(url.pathname)) return;
   e.respondWith(fetch(e.request).catch(() => dallaCopia(e.request)));
 });

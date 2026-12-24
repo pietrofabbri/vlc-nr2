@@ -49,9 +49,18 @@ jobs:
         run: python strumenti/build.py --anteprima
       - name: Pubblica su Cloudflare Pages (domini temporanei)
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          PANNELLO_PASSWORD: ${{ secrets.PANNELLO_PASSWORD }}
+          PANNELLO_GITHUB_TOKEN: ${{ secrets.PANNELLO_GITHUB_TOKEN }}
         run: |
+          segreti() {  # progetto: passa al pannello del titolare la password e il token, se ci sono (decisione 0007)
+            for n in PANNELLO_PASSWORD PANNELLO_GITHUB_TOKEN; do
+              if [ -n "${!n}" ]; then printf %s "${!n}" | npx --yes wrangler@3 pages secret put "$n" --project-name "$1"; fi
+            done
+          }
           pubblica() {  # cartella, progetto: crea il progetto se manca, poi carica la cartella
             npx --yes wrangler@3 pages project create "$2" --production-branch main >/dev/null 2>&1 || true
+            if [ "$2" = voltalacarta-enti ]; then segreti "$2"; fi
             npx --yes wrangler@3 pages deploy "$1" --project-name "$2" --branch main --commit-dirty=true
           }
           pubblica dist/edizioni voltalacarta-edizioni

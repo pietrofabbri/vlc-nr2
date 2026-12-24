@@ -1,5 +1,5 @@
 {
- "nota": "Documenti per gli uffici acquisti. «file»: PDF nella cartella documenti/ del sito (i primi tre li genera strumenti/documenti.py). Senza file il documento si chiede per email. «fiscali»: dati ancora da completare.",
+ "nota": "Documenti per gli uffici acquisti. «generato»: il PDF lo crea strumenti/documenti.py. Gli altri si caricano dal pannello in src/assets/documenti/; senza file, o dopo la scadenza, il documento si chiede per email. «fiscali»: dati fissi ancora da completare.",
  "fiscali": {
   "codice_destinatario": "",
   "rea": "",
@@ -10,37 +10,58 @@
   {
    "nome": "Come acquistarci sul MePA",
    "testo": "Un foglio da allegare alla pratica: categorie, passaggi e dati della bottega.",
-   "file": "documenti/come-acquistarci-sul-mepa.pdf"
+   "file": "documenti/come-acquistarci-sul-mepa.pdf",
+   "id": "foglio-mepa",
+   "generato": true,
+   "scadenza": ""
   },
   {
    "nome": "Scheda fornitore",
    "testo": "Ragione sociale, partita IVA, sede e dati per la fattura elettronica.",
-   "file": "documenti/scheda-fornitore.pdf"
+   "file": "documenti/scheda-fornitore.pdf",
+   "id": "scheda-fornitore",
+   "generato": true,
+   "scadenza": ""
   },
   {
    "nome": "Listino con codici MePA",
    "testo": "Tutti i lavori con nome, codice e fasce di prezzo.",
-   "file": "documenti/listino.pdf"
+   "file": "documenti/listino.pdf",
+   "id": "listino",
+   "generato": true,
+   "scadenza": ""
   },
   {
    "nome": "Dichiarazione sul conto corrente dedicato",
    "testo": "Per la tracciabilità dei pagamenti.",
-   "file": ""
+   "file": "",
+   "id": "conto-dedicato",
+   "generato": false,
+   "scadenza": ""
   },
   {
    "nome": "Dichiarazioni per gli affidamenti diretti",
    "testo": "Possesso dei requisiti, firmate digitalmente dal legale rappresentante.",
-   "file": ""
+   "file": "",
+   "id": "dichiarazioni",
+   "generato": false,
+   "scadenza": ""
   },
   {
    "nome": "Regolarità contributiva (DURC)",
    "testo": "L'ultimo certificato in corso di validità.",
-   "file": ""
+   "file": "",
+   "id": "durc",
+   "generato": false,
+   "scadenza": ""
   },
   {
    "nome": "Iscrizione al Registro delle imprese",
    "testo": "Visura della Camera di commercio, con i codici ATECO.",
-   "file": ""
+   "file": "",
+   "id": "visura",
+   "generato": false,
+   "scadenza": ""
   }
  ]
 }

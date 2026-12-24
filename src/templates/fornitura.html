@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import mepa_light, rotazione, foto, da_prezzo, lavori_o_segnaposto, domande, strutturati, inoltra with context %}
+{% from "macro-enti.html" import mepa_light, rotazione, foto, immagine, da_prezzo, lavori_o_segnaposto, domande, strutturati, inoltra with context %}
 {% set p = prodotto %}
 {% set titolo = p.titolo or p.nome %}
 {% block titolo %}{{ titolo }}{% if p.mepa %}, anche sul MePA{% endif %} · Volta la carta, Ferrara{% endblock %}
@@ -18,11 +18,11 @@
 
   <div class="scheda-lavoro">
     <div>
-      <h2>Che cosa comprende</h2>
-      <ul>{% for v in p.voci %}<li>{{ v }}</li>{% endfor %}</ul>
+      {% if p.voci %}<h2>Che cosa comprende</h2>
+      <ul>{% for v in p.voci %}<li>{{ v }}</li>{% endfor %}</ul>{% endif %}
     </div>
     <div>
-      {{ foto() }}
+      {% if p.foto %}<div class="galleria">{% for f in p.foto %}{{ immagine(f, p.nome) }}{% endfor %}</div>{% else %}{{ foto() }}{% endif %}
       <dl class="dati">
         <dt>Prezzo</dt><dd><strong>{{ da_prezzo(p) }}</strong>{% if p.prezzi.da is not none %} {{ dati.prezzi.unita }}{% endif %}</dd>
         {% if p.mepa %}<dt>Nome sul MePA</dt><dd>{{ p.nome }}</dd>
@@ -36,7 +36,7 @@
   <h2>Tre tempi di consegna</h2>
   <div class="tempi">
     {% for t in dati.forniture.tempi %}
-    {% set f = p.prezzi[t.id] %}
+    {% set f = p.prezzi[t.id] or {} %}
     <section class="tempo">
       <h3>{{ t.nome }}</h3>
       <p class="tempo__prezzo">{{ fascia(p, t.id) or "Su preventivo" }}</p>
@@ -57,7 +57,7 @@
 
   {{ inoltra(p) }}
 
-  <h2>Domande frequenti</h2>
-  {{ domande(p.faq) }}
+  {% if p.faq %}<h2>Domande frequenti</h2>
+  {{ domande(p.faq) }}{% endif %}
 </div>
 {% endblock %}

@@ -1,5 +1,5 @@
 {
- "fonte": "Prodotti scelti dal titolare per il catalogo MePA (17 dicembre 2026) e scelte per il sito enti e aziende (23 dicembre 2026). I prezzi, i codici e i giorni stanno in prezzi.json.",
+ "fonte": "Prodotti scelti dal titolare per il catalogo MePA (17 dicembre 2026) e scelte per il sito enti e aziende (23 dicembre 2026). I prezzi, i codici e i giorni stanno in prezzi.json. Si modificano dal pannello (src/pannello).",
  "ordine_minimo": 200,
  "risposta": "due giorni lavorativi",
  "tempi": [
@@ -37,7 +37,6 @@
    ],
    "domande": [
     {
-     "nome": "formato",
      "etichetta": "Formato",
      "opzioni": [
       "A4",
@@ -47,7 +46,6 @@
      ]
     },
     {
-     "nome": "materiale",
      "etichetta": "Materiale",
      "opzioni": [
       "Tela",
@@ -57,7 +55,6 @@
      ]
     },
     {
-     "nome": "titolo",
      "etichetta": "Titolo sul dorso",
      "opzioni": [
       "Come le annate precedenti",
@@ -66,15 +63,21 @@
     }
    ],
    "faq": [
-    [
-     "Potete seguire lo stile delle annate già rilegate?",
-     "Sì. Ci mandi una foto del dorso o un volume di riferimento: riprendiamo colore, caratteri e posizione del titolo."
-    ],
-    [
-     "Che cosa vi serve per il preventivo?",
-     "Il numero di volumi, il formato delle riviste e lo spessore medio di un'annata."
-    ]
-   ]
+    {
+     "domanda": "Potete seguire lo stile delle annate già rilegate?",
+     "risposta": "Sì. Ci mandi una foto del dorso o un volume di riferimento: riprendiamo colore, caratteri e posizione del titolo."
+    },
+    {
+     "domanda": "Che cosa vi serve per il preventivo?",
+     "risposta": "Il numero di volumi, il formato delle riviste e lo spessore medio di un'annata."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "aziende": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "rilegatura-libri",
@@ -94,7 +97,6 @@
    ],
    "domande": [
     {
-     "nome": "lavoro",
      "etichetta": "Lavoro",
      "opzioni": [
       "Copertina nuova a un libro usato",
@@ -103,7 +105,6 @@
      ]
     },
     {
-     "nome": "materiale",
      "etichetta": "Materiale",
      "opzioni": [
       "Tela",
@@ -114,15 +115,21 @@
     }
    ],
    "faq": [
-    [
-     "Rilegate anche volumi rovinati?",
-     "Ci mandi qualche foto: le diciamo che cosa si può fare e con quale risultato, prima del preventivo."
-    ],
-    [
-     "Fate restauro di libri antichi?",
-     "Per i volumi antichi o tutelati ci scriva prima con le foto: valutiamo caso per caso se il lavoro è adatto al nostro laboratorio."
-    ]
-   ]
+    {
+     "domanda": "Rilegate anche volumi rovinati?",
+     "risposta": "Ci mandi qualche foto: le diciamo che cosa si può fare e con quale risultato, prima del preventivo."
+    },
+    {
+     "domanda": "Fate restauro di libri antichi?",
+     "risposta": "Per i volumi antichi o tutelati ci scriva prima con le foto: valutiamo caso per caso se il lavoro è adatto al nostro laboratorio."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "aziende": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "registro-pagine-numerate",
@@ -141,7 +148,6 @@
    ],
    "domande": [
     {
-     "nome": "pagine",
      "etichetta": "Pagine",
      "opzioni": [
       "100",
@@ -151,7 +157,6 @@
      ]
     },
     {
-     "nome": "tracciato",
      "etichetta": "Tracciato",
      "opzioni": [
       "Righe",
@@ -160,7 +165,6 @@
      ]
     },
     {
-     "nome": "materiale",
      "etichetta": "Materiale",
      "opzioni": [
       "Tela",
@@ -171,15 +175,21 @@
     }
    ],
    "faq": [
-    [
-     "Potete ripetere un registro che usiamo già?",
-     "Sì. Ci mandi la foto o la scansione di una pagina: riprendiamo colonne e intestazione."
-    ],
-    [
-     "Le pagine sono numerate in stampa?",
-     "Sì, la numerazione è stampata su ogni pagina, dalla prima all'ultima."
-    ]
-   ]
+    {
+     "domanda": "Potete ripetere un registro che usiamo già?",
+     "risposta": "Sì. Ci mandi la foto o la scansione di una pagina: riprendiamo colonne e intestazione."
+    },
+    {
+     "domanda": "Le pagine sono numerate in stampa?",
+     "risposta": "Sì, la numerazione è stampata su ogni pagina, dalla prima all'ultima."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "aziende": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "rilegatura-delibere",
@@ -197,7 +207,6 @@
    ],
    "domande": [
     {
-     "nome": "atti",
      "etichetta": "Atti",
      "opzioni": [
       "Già stampati",
@@ -206,7 +215,6 @@
      ]
     },
     {
-     "nome": "materiale",
      "etichetta": "Materiale",
      "opzioni": [
       "Tela",
@@ -217,15 +225,21 @@
     }
    ],
    "faq": [
-    [
-     "Potete stampare anche gli atti?",
-     "Sì. Se gli atti sono in PDF li stampiamo e li rileghiamo nello stesso lavoro."
-    ],
-    [
-     "Che cosa scrivete sul dorso?",
-     "Quello che usa il suo ente: di solito organo, anno e numeri del primo e dell'ultimo atto."
-    ]
-   ]
+    {
+     "domanda": "Potete stampare anche gli atti?",
+     "risposta": "Sì. Se gli atti sono in PDF li stampiamo e li rileghiamo nello stesso lavoro."
+    },
+    {
+     "domanda": "Che cosa scrivete sul dorso?",
+     "risposta": "Quello che usa il suo ente: di solito organo, anno e numeri del primo e dell'ultimo atto."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "aziende": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "doni-istituzionali",
@@ -248,7 +262,6 @@
    ],
    "domande": [
     {
-     "nome": "oggetto",
      "etichetta": "Oggetto",
      "opzioni": [
       "Libro firma",
@@ -259,7 +272,6 @@
      ]
     },
     {
-     "nome": "personalizzazione",
      "etichetta": "Personalizzazione",
      "opzioni": [
       "Stemma o logo",
@@ -268,7 +280,6 @@
      ]
     },
     {
-     "nome": "materiale",
      "etichetta": "Materiale",
      "opzioni": [
       "Tela",
@@ -279,15 +290,19 @@
     }
    ],
    "faq": [
-    [
-     "Si possono ordinare pochi pezzi?",
-     "Sì. L'ordine minimo è di 200 €, salvo casi particolari che valutiamo insieme."
-    ],
-    [
-     "Che cosa vi serve per lo stemma o il logo?",
-     "Il file in formato vettoriale, se c'è. Altrimenti l'immagine più grande che avete: controlliamo noi se è adatta."
-    ]
-   ]
+    {
+     "domanda": "Si possono ordinare pochi pezzi?",
+     "risposta": "Sì. L'ordine minimo è di {ordine_minimo}, salvo casi particolari che valutiamo insieme."
+    },
+    {
+     "domanda": "Che cosa vi serve per lo stemma o il logo?",
+     "risposta": "Il file in formato vettoriale, se c'è. Altrimenti l'immagine più grande che avete: controlliamo noi se è adatta."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false
   },
   {
    "slug": "quaderno-laboratorio",
@@ -306,7 +321,6 @@
    ],
    "domande": [
     {
-     "nome": "formato",
      "etichetta": "Formato",
      "opzioni": [
       "A4",
@@ -315,7 +329,6 @@
      ]
     },
     {
-     "nome": "interno",
      "etichetta": "Pagine interne",
      "opzioni": [
       "Righe",
@@ -325,15 +338,20 @@
     }
    ],
    "faq": [
-    [
-     "Possiamo usare il nostro tracciato?",
-     "Sì. Ci mandi un PDF o anche solo uno schizzo: prepariamo una bozza da approvare."
-    ],
-    [
-     "Si possono riordinare uguali?",
-     "Sì. Ci indichi il lavoro precedente nella richiesta: ripartiamo da quello."
-    ]
-   ]
+    {
+     "domanda": "Possiamo usare il nostro tracciato?",
+     "risposta": "Sì. Ci mandi un PDF o anche solo uno schizzo: prepariamo una bozza da approvare."
+    },
+    {
+     "domanda": "Si possono riordinare uguali?",
+     "risposta": "Sì. Ci indichi il lavoro precedente nella richiesta: ripartiamo da quello."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "attestati-pergamene",
@@ -353,7 +371,6 @@
    ],
    "domande": [
     {
-     "nome": "nomi",
      "etichetta": "Nomi",
      "opzioni": [
       "Da inserire da un elenco",
@@ -362,7 +379,6 @@
      ]
     },
     {
-     "nome": "cartella",
      "etichetta": "Cartella",
      "opzioni": [
       "Con cartella rigida",
@@ -371,15 +387,20 @@
     }
    ],
    "faq": [
-    [
-     "Potete inserire i nomi al posto nostro?",
-     "Sì. Ci mandi un elenco Excel con i nomi: li stampiamo su ogni attestato e le inviamo una bozza."
-    ],
-    [
-     "Preparate voi la grafica?",
-     "Sì, oppure usiamo la sua. In entrambi i casi approva una bozza prima della stampa."
-    ]
-   ]
+    {
+     "domanda": "Potete inserire i nomi al posto nostro?",
+     "risposta": "Sì. Ci mandi un elenco Excel con i nomi: li stampiamo su ogni attestato e le inviamo una bozza."
+    },
+    {
+     "domanda": "Preparate voi la grafica?",
+     "risposta": "Sì, oppure usiamo la sua. In entrambi i casi approva una bozza prima della stampa."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "atti-convegno",
@@ -399,7 +420,6 @@
    ],
    "domande": [
     {
-     "nome": "testi",
      "etichetta": "Testi",
      "opzioni": [
       "Già impaginati",
@@ -407,7 +427,6 @@
      ]
     },
     {
-     "nome": "isbn",
      "etichetta": "ISBN",
      "opzioni": [
       "Sì",
@@ -417,15 +436,20 @@
     }
    ],
    "faq": [
-    [
-     "Il volume può avere un ISBN?",
-     "Sì. Volta la carta è anche casa editrice: il volume entra nei cataloghi e segue il deposito legale."
-    ],
-    [
-     "Quante copie bisogna stampare?",
-     "Quelle che servono. Con la stampa digitale si parte da poche copie e si ristampa in seguito."
-    ]
-   ]
+    {
+     "domanda": "Il volume può avere un ISBN?",
+     "risposta": "Sì. Volta la carta è anche casa editrice: il volume entra nei cataloghi e segue il deposito legale."
+    },
+    {
+     "domanda": "Quante copie bisogna stampare?",
+     "risposta": "Quelle che servono. Con la stampa digitale si parte da poche copie e si ristampa in seguito."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "consegna-urgente",
@@ -449,7 +473,6 @@
    ],
    "domande": [
     {
-     "nome": "parziale",
      "etichetta": "Consegna parziale",
      "opzioni": [
       "Va bene",
@@ -458,11 +481,15 @@
     }
    ],
    "faq": [
-    [
-     "E se la data non è possibile?",
-     "Glielo diciamo subito, con la prima data che possiamo rispettare e la quantità che possiamo consegnare prima."
-    ]
-   ]
+    {
+     "domanda": "E se la data non è possibile?",
+     "risposta": "Glielo diciamo subito, con la prima data che possiamo rispettare e la quantità che possiamo consegnare prima."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "titolo": ""
   },
   {
    "slug": "libri-sociali",
@@ -478,7 +505,6 @@
    ],
    "domande": [
     {
-     "nome": "libro",
      "etichetta": "Libro",
      "opzioni": [
       "Soci",
@@ -488,7 +514,6 @@
      ]
     },
     {
-     "nome": "pagine",
      "etichetta": "Pagine",
      "opzioni": [
       "100",
@@ -498,11 +523,17 @@
     }
    ],
    "faq": [
-    [
-     "Vi occupate della vidimazione?",
-     "No. Prepariamo il libro con le pagine numerate e intestate; la vidimazione, quando è prevista, si chiede al Registro delle imprese o a un notaio."
-    ]
-   ]
+    {
+     "domanda": "Vi occupate della vidimazione?",
+     "risposta": "No. Prepariamo il libro con le pagine numerate e intestate; la vidimazione, quando è prevista, si chiede al Registro delle imprese o a un notaio."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "mepa": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "cataloghi-libri-aziendali",
@@ -520,7 +551,6 @@
    ],
    "domande": [
     {
-     "nome": "file",
      "etichetta": "File",
      "opzioni": [
       "Pronti per la stampa",
@@ -528,7 +558,6 @@
      ]
     },
     {
-     "nome": "copertina",
      "etichetta": "Copertina",
      "opzioni": [
       "Morbida",
@@ -538,11 +567,17 @@
     }
    ],
    "faq": [
-    [
-     "Potete occuparvi anche dell'impaginazione?",
-     "Sì. Ci manda testi e immagini, noi prepariamo le bozze da approvare."
-    ]
-   ]
+    {
+     "domanda": "Potete occuparvi anche dell'impaginazione?",
+     "risposta": "Sì. Ci manda testi e immagini, noi prepariamo le bozze da approvare."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "mepa": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "quaderni-agende-diari",
@@ -562,7 +597,6 @@
    ],
    "domande": [
     {
-     "nome": "oggetto",
      "etichetta": "Oggetto",
      "opzioni": [
       "Quaderno o taccuino",
@@ -571,7 +605,6 @@
      ]
     },
     {
-     "nome": "formato",
      "etichetta": "Formato",
      "opzioni": [
       "A4",
@@ -581,11 +614,16 @@
     }
    ],
    "faq": [
-    [
-     "Qual è l'ordine minimo?",
-     "L'ordine minimo è di 200 €, salvo casi particolari che valutiamo insieme."
-    ]
-   ]
+    {
+     "domanda": "Qual è l'ordine minimo?",
+     "risposta": "L'ordine minimo è di {ordine_minimo}, salvo casi particolari che valutiamo insieme."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "mepa": false,
+   "senza_tempi": false,
+   "titolo": ""
   },
   {
    "slug": "album-fotografie",
@@ -605,7 +643,6 @@
    ],
    "domande": [
     {
-     "nome": "pagine",
      "etichetta": "Pagine",
      "opzioni": [
       "Da incollare",
@@ -614,7 +651,6 @@
      ]
     },
     {
-     "nome": "materiale",
      "etichetta": "Materiale",
      "opzioni": [
       "Tela",
@@ -625,11 +661,16 @@
     }
    ],
    "faq": [
-    [
-     "Potete stampare anche le fotografie?",
-     "Sì: ci manda i file e prepariamo un album con le pagine già stampate."
-    ]
-   ]
+    {
+     "domanda": "Potete stampare anche le fotografie?",
+     "risposta": "Sì: ci manda i file e prepariamo un album con le pagine già stampate."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "mepa": false,
+   "senza_tempi": false,
+   "titolo": ""
   }
  ]
 }

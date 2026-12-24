@@ -5,8 +5,8 @@
 {% block head %}{{ strutturati("Volta la carta per enti e aziende") }}{% endblock %}
 {% block contenuto %}
 <section class="apertura">
-  <h1>Stampa, legatoria e pubblicazioni in un solo laboratorio</h1>
-  <p class="apertura__sotto">Rileghiamo, stampiamo e pubblichiamo per aziende ed enti pubblici, nella nostra bottega di Ferrara. Dal {{ dati.bottega.dal }}.</p>
+  <h1>{{ dati.testi.home.titolo }}</h1>
+  <p class="apertura__sotto">{{ dati.testi.home.sotto }}</p>
   <div class="azioni"><a class="bottone" href="preventivo.html">Chieda un preventivo</a><a class="bottone bottone--chiaro" href="servizi.html">Veda i servizi</a></div>
   <nav class="vie" aria-label="Tre modi per acquistare">
     <a class="via" href="acquisti-pa.html#mepa"><strong>Sul MePA</strong><span>Siamo abilitati dal {{ dati.bottega.mepa }}</span></a>
@@ -19,12 +19,12 @@
   <div class="due">
     <section>
       <h2>Per le aziende</h2>
-      <p>Registri e libri sociali, cataloghi, atti di convegno, quaderni personalizzati e doni in pochi esemplari.</p>
+      <p>{{ dati.testi.home.aziende }}</p>
       <p><a class="collegamento" href="aziende.html">Servizi per le aziende</a></p>
     </section>
     <section>
       <h2>Per gli enti pubblici</h2>
-      <p>Rilegatura di delibere e riviste, registri, attestati e doni ufficiali, con tutto quello che serve all'ufficio acquisti.</p>
+      <p>{{ dati.testi.home.enti }}</p>
       <p><a class="collegamento" href="acquisti-pa.html">Come vuole acquistare?</a></p>
     </section>
   </div>
@@ -34,7 +34,7 @@
 <section class="sezione">
   <h2>Alcuni dei nostri lavori</h2>
   <ul class="forniture forniture--tre">
-  {% for p in dati.forniture.prodotti if p.slug in ("rilegatura-delibere", "rilegatura-riviste", "doni-istituzionali", "atti-convegno", "libri-sociali", "quaderni-agende-diari") %}{{ scheda(p) }}{% endfor %}
+  {% for p in dati.forniture.prodotti if p.slug in dati.testi.home.in_evidenza %}{{ scheda(p) }}{% endfor %}
   </ul>
   <p><a class="collegamento" href="servizi.html">Tutti i servizi</a></p>
 </section>

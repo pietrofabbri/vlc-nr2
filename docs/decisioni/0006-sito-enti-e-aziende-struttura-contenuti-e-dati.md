@@ -31,10 +31,10 @@ I dati mancanti si vedono in prova tra parentesi quadre e non compaiono nel sito
 | Dato | Dove si scrive |
 | --- | --- |
 | Prezzi, giorni e codici MePA | `src/data/prezzi.json` |
-| Lavori eseguiti e foto | `src/data/lavori.json`, `src/assets/lavori/` |
+| Lavori eseguiti e foto | `src/data/lavori.json`, `src/assets/foto/` |
 | Codice destinatario, PEC, REA, ATECO, documenti firmati | `src/data/documenti.json` |
 
-`.pages.yml` prepara l'editor web (Pages CMS) per prezzi e lavori.
+Prezzi, foto, lavori, documenti e testi si cambiano dal pannello (decisione 0007).
 
 ## Alternative considerate
 

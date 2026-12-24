@@ -1,0 +1,122 @@
+{
+ "nota": "Testi delle pagine del sito enti e aziende, modificabili dal pannello. Tra graffe i dati che si aggiornano da soli: {ordine_minimo}, {risposta}, {dal}, {mepa}, {piva}.",
+ "home": {
+  "titolo": "Stampa, legatoria e pubblicazioni in un solo laboratorio",
+  "sotto": "Rileghiamo, stampiamo e pubblichiamo per aziende ed enti pubblici, nella nostra bottega di Ferrara. Dal {dal}.",
+  "aziende": "Registri e libri sociali, cataloghi, atti di convegno, quaderni personalizzati e doni in pochi esemplari.",
+  "enti": "Rilegatura di delibere e riviste, registri, attestati e doni ufficiali, con tutto quello che serve all'ufficio acquisti.",
+  "in_evidenza": [
+   "rilegatura-delibere",
+   "rilegatura-riviste",
+   "doni-istituzionali",
+   "atti-convegno",
+   "libri-sociali",
+   "quaderni-agende-diari"
+  ]
+ },
+ "aziende": {
+  "intro": "Realizziamo libri sociali, cataloghi, quaderni personalizzati e doni istituzionali anche in pochi esemplari. L'ordine minimo è di {ordine_minimo}, salvo casi particolari che valutiamo insieme.",
+  "faq": [
+   {
+    "domanda": "Qual è l'ordine minimo?",
+    "risposta": "L'ordine minimo è di {ordine_minimo}, salvo casi particolari che valutiamo insieme."
+   },
+   {
+    "domanda": "Fate doni aziendali su misura?",
+    "risposta": "Sì, per clienti, collaboratori e ricorrenze. Sono pezzi su misura, con una quantità minima che concordiamo in base al lavoro."
+   },
+   {
+    "domanda": "Spedite in tutta Italia?",
+    "risposta": "Sì. Costi e tempi di spedizione sono nel preventivo. Fuori dall'Unione europea dazi e tasse sono a carico di chi riceve."
+   }
+  ]
+ },
+ "pa": {
+  "faq": [
+   {
+    "domanda": "Siete sul MePA?",
+    "risposta": "Sì, dal {mepa}, nelle categorie Libri e pubblicazioni e Servizi di stampa e grafica. Ci trova con la partita IVA {piva}."
+   },
+   {
+    "domanda": "Emettete fattura elettronica?",
+    "risposta": "Sì, con codice univoco dell'ufficio, CIG ed eventuale CUP."
+   },
+   {
+    "domanda": "Servono subito CIG e codice univoco?",
+    "risposta": "No. Per il preventivo bastano la descrizione del lavoro e la quantità. Gli altri dati servono dopo, per l'ordine e la fattura."
+   },
+   {
+    "domanda": "E se il lavoro è urgente?",
+    "risposta": "Ci dica la data: le proponiamo la prima possibile e, se aiuta, una prima consegna parziale."
+   }
+  ],
+  "fine_anno": {
+   "preventivo": "",
+   "ordine": "",
+   "consegna": ""
+  }
+ },
+ "chi_siamo": {
+  "titolo": "Una bottega aperta, dal {dal}",
+  "intro": "Volta la carta è legatoria artigiana, stampa digitale e casa editrice nella stessa sede, in via Voltapaletto 25 a Ferrara.",
+  "foto": [],
+  "punti": [
+   {
+    "titolo": "Un solo interlocutore.",
+    "testo": "Chi stampa, chi rilega e chi cura i testi lavorano insieme."
+   },
+   {
+    "titolo": "Anche poche copie.",
+    "testo": "La stampa digitale permette di produrre quello che serve e di ristampare in seguito."
+   },
+   {
+    "titolo": "Lavori adatti a durare.",
+    "testo": "Tela, pelle e carte fatte a mano senza acidi, scelte in base all'uso."
+   },
+   {
+    "titolo": "Pratiche in ordine.",
+    "testo": "Siamo sul MePA dal {mepa} e prepariamo i documenti per l'affidamento."
+   }
+  ]
+ },
+ "configuratore": {
+  "materiali": [
+   "Tela",
+   "Similpelle",
+   "Pelle",
+   "Seta",
+   "Carta fatta a mano"
+  ],
+  "formati": [
+   "A4",
+   "A5",
+   "A6"
+  ],
+  "colori": [
+   {
+    "nome": "Blu",
+    "colore": "#26466D"
+   },
+   {
+    "nome": "Bordeaux",
+    "colore": "#6B1E2A"
+   },
+   {
+    "nome": "Verde",
+    "colore": "#1F4D45"
+   },
+   {
+    "nome": "Cuoio",
+    "colore": "#8A4B2A"
+   },
+   {
+    "nome": "Nero",
+    "colore": "#24262A"
+   },
+   {
+    "nome": "Naturale",
+    "colore": "#D9CBB0"
+   }
+  ]
+ }
+}

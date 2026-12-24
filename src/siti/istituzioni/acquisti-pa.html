@@ -1,10 +1,6 @@
 {% extends "base.html" %}
 {% from "macro-enti.html" import mepa_light, rotazione, domande, strutturati with context %}
-{% set faq = [
-  ["Siete sul MePA?", "Sì, dal " ~ dati.bottega.mepa ~ ", nelle categorie Libri e pubblicazioni e Servizi di stampa e grafica. Ci trova con la partita IVA " ~ dati.bottega.piva ~ "."],
-  ["Emettete fattura elettronica?", "Sì, con codice univoco dell'ufficio, CIG ed eventuale CUP."],
-  ["Servono subito CIG e codice univoco?", "No. Per il preventivo bastano la descrizione del lavoro e la quantità. Gli altri dati servono dopo, per l'ordine e la fattura."],
-  ["E se il lavoro è urgente?", "Ci dica la data: le proponiamo la prima possibile e, se aiuta, una prima consegna parziale."]] %}
+{% set faq = dati.testi.pa.faq %}
 {% block titolo %}Legatoria MePA: come acquistare per la pubblica amministrazione · Volta la carta{% endblock %}
 {% block descrizione %}Legatoria e stampa sul MePA dal {{ dati.bottega.mepa }}: ordine diretto, trattativa diretta, MEPA Light sotto i 5.000 €, documenti e modelli pronti per l'ufficio acquisti.{% endblock %}
 {% block head %}{{ strutturati("Acquisti per la PA", [["Acquisti per la PA", "acquisti-pa.html"]], faq) }}{% endblock %}
@@ -45,13 +41,14 @@
 
   <h2 id="fine-anno">Lavori da chiudere entro l'anno</h2>
   <p>A dicembre gli uffici chiudono gli impegni di spesa e i laboratori hanno più richieste. Per ricevere lavoro e fattura entro il 31 dicembre conviene partire in autunno.</p>
-  {% if staging %}<div class="tempi">
-    <section class="tempo"><h3>Richiesta di preventivo</h3><p>{{ manca("entro il …") }}</p></section>
-    <section class="tempo"><h3>Ordine</h3><p>{{ manca("entro il …") }}</p></section>
-    <section class="tempo"><h3>Consegna e fattura</h3><p>{{ manca("entro il …") }}</p></section>
+  {% set fa = dati.testi.pa.fine_anno %}
+  {% if staging or (fa.preventivo and fa.ordine and fa.consegna) %}<div class="tempi">
+    {% for nome, data in [["Richiesta di preventivo", fa.preventivo], ["Ordine", fa.ordine], ["Consegna e fattura", fa.consegna]] %}
+    <section class="tempo"><h3>{{ nome }}</h3><p>{% if data %}entro il {{ data|giorno }}{% else %}{{ manca("entro il …") }}{% endif %}</p></section>
+    {% endfor %}
   </div>{% endif %}
 
-  <h2>Domande frequenti</h2>
-  {{ domande(faq) }}
+  {% if faq %}<h2>Domande frequenti</h2>
+  {{ domande(faq) }}{% endif %}
 </div>
 {% endblock %}

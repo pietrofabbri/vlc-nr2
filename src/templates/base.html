@@ -31,6 +31,9 @@
   </div>
 </header>
 
+{% if sito.slug == "istituzioni" and dati.avviso.attivo %}
+<div class="chiusura" role="status" data-dal="{{ dati.avviso.dal }}" data-al="{{ dati.avviso.al }}"{% if dati.avviso.dal or dati.avviso.al %} hidden{% endif %}><p>{{ dati.avviso.testo }}</p></div>
+{% endif %}
 <main id="contenuto">
 {% block contenuto %}{% endblock %}
 </main>

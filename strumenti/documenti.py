@@ -6,6 +6,7 @@ repo: mai in chiaro): il PDF rimanda alla pagina dei contatti.
 
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -53,7 +54,7 @@ def genera(cartella: Path, dati: dict, base: str, staging: bool, fascia) -> None
     cartella.mkdir(parents=True, exist_ok=True)
     b, forn, fiscali = dati["bottega"], dati["forniture"], dati["documenti"]["fiscali"]
     mepa = [p for p in forn["prodotti"] if p.get("mepa")]
-    link = lambda pagina, testo: f'<a href="{base}{pagina}" color="#26466D"><u>{testo}</u></a>'  # noqa: E731
+    link = lambda pagina, testo: f'<a href="{base}{pagina}" color="#26466D"><u>{escape(testo)}</u></a>'  # noqa: E731
     contatti = Paragraph(f"Telefono, email e modulo di richiesta: {link('contatti.html', base + 'contatti.html')}", TESTO)
 
     _pdf(cartella / "come-acquistarci-sul-mepa.pdf", "Come acquistarci sul MePA", [
@@ -67,7 +68,7 @@ def genera(cartella: Path, dati: dict, base: str, staging: bool, fascia) -> None
         Paragraph("Sotto i 5.000 euro, IVA esclusa", H2),
         Paragraph("L'ente può usare anche MEPA Light: sceglie il fornitore e gli invia la proposta; il legale rappresentante della bottega la conferma online.", TESTO),
         Paragraph("I lavori che può chiederci", H2),
-        Paragraph(", ".join(p["nome"] for p in mepa) + ".", TESTO),
+        Paragraph(escape(", ".join(p["nome"] for p in mepa)) + ".", TESTO),
         Paragraph("Documenti e contatti", H2),
         Paragraph(f"Scheda fornitore, listino e dichiarazioni: {link('acquisti-pa.html', base + 'acquisti-pa.html')}", TESTO),
         contatti,
@@ -80,14 +81,14 @@ def genera(cartella: Path, dati: dict, base: str, staging: bool, fascia) -> None
              ["MePA", f"Abilitata dal {b['mepa']}: Libri e pubblicazioni; Servizi di stampa e grafica"],
              ["In attività dal", str(b["dal"])], ["Orari", b["orari"]]]
     _pdf(cartella / "scheda-fornitore.pdf", "Scheda fornitore", [
-        _tabella([[f"<b>{k}</b>", v] for k, v in righe if v], [50, 120]), Spacer(1, 8), contatti], b)
+        _tabella([[f"<b>{k}</b>", escape(v)] for k, v in righe if v], [50, 120]), Spacer(1, 8), contatti], b)
 
-    intest = ["<b>Lavoro</b>", "<b>Codice MePA</b>"] + [f"<b>{t['nome']}</b>" for t in forn["tempi"]]
+    intest = ["<b>Lavoro</b>", "<b>Codice MePA</b>"] + [f"<b>{escape(t['nome'])}</b>" for t in forn["tempi"]]
     corpo = []
     for p in forn["prodotti"]:
         codice = p["prezzi"].get("codice") or (mancante if p.get("mepa") else "")
         prezzi = [""] * 3 if p.get("senza_tempi") else [str(fascia(p, t["id"])) for t in forn["tempi"]]
-        corpo.append([link(f"servizi/{p['slug']}.html", p["nome"]), codice or "-", *(x or "su preventivo" for x in prezzi)])
+        corpo.append([link(f"servizi/{p['slug']}.html", p["nome"]), escape(codice) or "-", *(x or "su preventivo" for x in prezzi)])
     _pdf(cartella / "listino.pdf", "Listino", [
         Paragraph("Fasce di prezzo indicative, IVA esclusa: l'importo esatto è nel preventivo. "
                   f"Ordine minimo {forn['ordine_minimo']} euro, salvo casi particolari.", TESTO),

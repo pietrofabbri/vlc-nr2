@@ -1,0 +1,522 @@
+// Pannello del titolare per il sito enti e aziende.
+// Con il servizio /api (vedi _worker.js) legge e pubblica i dati della repo; senza, funziona in prova con dati.js.
+// Le modifiche restano in bozza nel browser (IndexedDB) finché non si preme «Pubblichi».
+(function () {
+  "use strict";
+  var GIORNI = [["lun", "Lunedì"], ["mar", "Martedì"], ["mer", "Mercoledì"], ["gio", "Giovedì"], ["ven", "Venerdì"], ["sab", "Sabato"], ["dom", "Domenica"]];
+  var ENTI = [["biblioteche", "Biblioteche"], ["archivi", "Archivi"], ["comuni", "Comuni"], ["universita", "Università"], ["musei", "Musei"]];
+  var TEMPI = [["programmata", "Programmata"], ["normale", "Normale"], ["urgente", "Urgente"]];
+  var MENU = [["inizio", "Inizio"], ["servizi", "Servizi e prezzi"], ["lavori", "Lavori eseguiti"], ["documenti", "Documenti"], ["testi", "Testi delle pagine"], ["orari", "Orari di apertura"], ["versioni", "Versioni"]];
+  var API = "../api/";
+
+  var S = { orig: null, dati: null, base: "", file: {}, prova: true, invio: false, stato: "" };
+  var corpo = document.getElementById("corpo"), barra = document.getElementById("barra"), menu = document.getElementById("menu");
+  var indirizzi = {}; // foto appena caricate: nome -> blob:
+
+  // ---- Attrezzi ----
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function copia(x) { return JSON.parse(JSON.stringify(x)); }
+  function uguale(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function prendi(p, da) { return p.split(".").reduce(function (o, k) { return o == null ? undefined : o[k]; }, da || S.dati); }
+  function metti(p, v) { var k = p.split("."), u = k.pop(); prendi(k.join("."))[u] = v; }
+  function slug(t) { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50); }
+  function caso() { return Array.from(crypto.getRandomValues(new Uint8Array(4)), function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
+  function oggi() { var d = new Date(); return [d.getFullYear(), ("0" + (d.getMonth() + 1)).slice(-2), ("0" + d.getDate()).slice(-2)].join("-"); }
+  function data(x) { return x ? x.split("-").reverse().join("/") : ""; }
+  function euro(n) { return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + " €"; }
+  function quanti(n, uno, tanti) { return n + " " + (n === 1 ? uno : tanti); }
+
+  function bozza(scrivi) { // una sola voce in IndexedDB: con un argomento la scrive, senza la legge
+    return new Promise(function (ok, no) {
+      var a = indexedDB.open("pannello-enti", 1);
+      a.onupgradeneeded = function () { a.result.createObjectStore("bozza"); };
+      a.onerror = function () { no(a.error); };
+      a.onsuccess = function () {
+        var t = a.result.transaction("bozza", scrivi === undefined ? "readonly" : "readwrite"), s = t.objectStore("bozza"), r;
+        r = scrivi === undefined ? s.get("ora") : scrivi === null ? s.delete("ora") : s.put(scrivi, "ora");
+        t.oncomplete = function () { a.result.close(); ok(r.result); };
+        t.onerror = t.onabort = function () { no(t.error); };
+      };
+    });
+  }
+  var attesa, avvisato;
+  function salvaBozza() {
+    clearTimeout(attesa);
+    attesa = setTimeout(function () {
+      bozza({ orig: S.orig, dati: S.dati, base: S.base, file: S.file }).catch(function () {
+        if (!avvisato) messaggio("Questo browser non conserva la bozza: pubblichi prima di chiudere la pagina.");
+        avvisato = true;
+      });
+    }, 300);
+  }
+
+  function messaggio(testo, azione, fai) {
+    var box = document.getElementById("messaggi"), d = document.createElement("div"), s = document.createElement("span");
+    s.textContent = testo; d.append(s);
+    if (azione) { var b = document.createElement("button"); b.type = "button"; b.textContent = azione; b.onclick = function () { d.remove(); fai(); }; d.append(b); }
+    box.replaceChildren(d);
+    setTimeout(function () { d.remove(); }, azione ? 12000 : 7000);
+  }
+  function conAnnulla(testo, fai) { // ogni eliminazione si può annullare
+    var prima = copia(S.dati);
+    fai(); cambiato(); disegna();
+    messaggio(testo, "Annulli", function () { S.dati = prima; cambiato(); disegna(); });
+  }
+
+  function api(via, corpoRichiesta) {
+    var o = corpoRichiesta ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpoRichiesta) } : {};
+    return fetch(API + via, o).catch(function () { throw new Error("Non c'è collegamento a internet. Le modifiche restano in questo browser."); }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.ok) return d;
+        var e = new Error(d.errore || "Il pannello non risponde (" + r.status + "). Riprovi tra qualche minuto.");
+        e.stato = r.status;
+        throw e;
+      });
+    });
+  }
+
+  // ---- Che cosa è cambiato ----
+  var NOMI = { nome: "Nome", titolo: "Titolo", breve: "Descrizione breve", risposta: "Presentazione", voci: "Che cosa comprende", foto: "Foto", nascosto: "Nascosto", mepa: "Sul MePA", aziende: "Per le aziende", enti: "Per gli enti", configura: "Nel configuratore", senza_tempi: "Senza tempi di consegna", domande: "Domande del modulo", faq: "Domande frequenti",
+    codice: "Codice MePA", da: "Prezzo di partenza", programmata: "Consegna programmata", normale: "Consegna normale", urgente: "Consegna urgente", testo: "Testo", quantita: "Quantità", tempi: "Tempi", per: "Cliente senza nome", ente: "Tipo di cliente", autorizzato: "Nome autorizzato", prodotto: "Servizio", file: "File", scadenza: "Scadenza", consiglio: "Consiglio",
+    attivo: "Attivo", dal: "Dal", al: "Al", sotto: "Sottotitolo", in_evidenza: "Servizi in evidenza", intro: "Introduzione", punti: "Punti", fine_anno: "Date di fine anno", materiali: "Materiali", formati: "Formati", colori: "Colori" };
+  function inBreve(v, k) {
+    if (v === null || v === undefined || v === "") return "vuoto";
+    if (v === true) return "sì"; if (v === false) return "no";
+    if (k === "da" && typeof v === "number") return euro(v);
+    if (k === "foto") return quanti(v.length, "foto", "foto");
+    if (Array.isArray(v)) return v.length ? v.map(function (x) { return typeof x === "string" ? x : x.domanda || x.etichetta || x.titolo || x.nome || "voce"; }).join("; ") : "vuoto";
+    if (typeof v === "object") return "giorni" in v ? [v.giorni ? v.giorni + " giorni" : "", v.da != null ? "da " + euro(v.da) : "", v.a != null ? "a " + euro(v.a) : ""].filter(Boolean).join(", ") || "vuoto" : Object.values(v).filter(Boolean).map(function (x) { return /^\d{4}-/.test(x) ? data(x) : x; }).join("; ") || "vuoto";
+    return /^\d{4}-\d\d-\d\d$/.test(v) ? data(v) : String(v);
+  }
+  function differenze(a, b) {
+    return Object.keys(Object.assign({}, a, b)).filter(function (k) { return NOMI[k] && !uguale(a[k], b[k]); }).map(function (k) { return { nome: NOMI[k], prima: inBreve(a[k], k), dopo: inBreve(b[k], k) }; });
+  }
+  function nomeServizio(s) { var p = S.dati.forniture.prodotti.concat(S.orig.forniture.prodotti).find(function (x) { return x.slug === s; }); return p ? p.nome : s; }
+  function cambi() {
+    var fuori = [];
+    [["forniture.prodotti", "slug", "Servizio", function (x) { return x.nome; }, "servizio-"], ["prezzi.prodotti", "slug", "Prezzi", function (x) { return nomeServizio(x.slug); }, "servizio-"],
+      ["lavori.lavori", "id", "Lavoro", function (x) { return x.titolo || "senza titolo"; }, "lavoro-"], ["documenti.documenti", "id", "Documento", function (x) { return x.nome; }, "documenti"], ["enti.enti", "slug", "Pagina per", function (x) { return x.nome.toLowerCase(); }, "testi-enti"]].forEach(function (r) {
+      var a = prendi(r[0], S.orig), b = prendi(r[0]), chiave = r[1];
+      var trova = function (l, x) { return l.findIndex(function (y) { return y[chiave] === x[chiave]; }); };
+      var vai = function (x) { return r[4].endsWith("-") ? r[4] + x[chiave] : r[4]; };
+      b.forEach(function (x) {
+        var i = trova(a, x);
+        if (i < 0) { if (r[0] !== "prezzi.prodotti") fuori.push({ titolo: r[2] + " nuovo: " + r[3](x), vai: vai(x), campi: [], annulla: function () { b.splice(trova(b, x), 1); if (r[0] === "forniture.prodotti") pulisciServizio(x.slug); } }); }
+        else if (!uguale(a[i], x)) fuori.push({ titolo: r[2] + ": " + r[3](x), vai: vai(x), campi: differenze(a[i], x), annulla: function () { b[trova(b, x)] = copia(a[i]); } });
+      });
+      a.forEach(function (x, i) {
+        if (trova(b, x) < 0 && r[0] !== "prezzi.prodotti") fuori.push({ titolo: r[2] + " eliminato: " + r[3](x), campi: [], annulla: function () {
+          b.splice(i, 0, copia(x));
+          if (r[0] !== "forniture.prodotti") return;
+          var z = S.orig.prezzi.prodotti.find(function (y) { return y.slug === x.slug; });
+          if (z) S.dati.prezzi.prodotti.push(copia(z));
+          S.orig.lavori.lavori.forEach(function (l) { var m = S.dati.lavori.lavori.find(function (y) { return y.id === l.id; }); if (m && l.prodotto === x.slug) m.prodotto = x.slug; });
+          if (S.orig.testi.home.in_evidenza.includes(x.slug)) S.dati.testi.home.in_evidenza.push(x.slug);
+        } });
+      });
+      var ordine = function (l, altra) { return l.filter(function (x) { return trova(altra, x) >= 0; }).map(function (x) { return x[chiave]; }); };
+      if (r[0] !== "prezzi.prodotti" && !uguale(ordine(a, b), ordine(b, a))) fuori.push({ titolo: "Nuovo ordine: " + { "forniture.prodotti": "servizi", "lavori.lavori": "lavori", "documenti.documenti": "documenti", "enti.enti": "pagine" }[r[0]], campi: [], annulla: function () {
+        var pos = a.map(function (x) { return x[chiave]; });
+        b.sort(function (x, y) { return (pos.indexOf(x[chiave]) + 1 || 999) - (pos.indexOf(y[chiave]) + 1 || 999); });
+      } });
+    });
+    var singolo = function (p, titolo, vai) {
+      var a = prendi(p, S.orig), b = prendi(p);
+      if (uguale(a, b)) return;
+      var campi = a && typeof a === "object" && !Array.isArray(a) ? differenze(a, b) : [{ nome: titolo, prima: inBreve(a), dopo: inBreve(b) }];
+      fuori.push({ titolo: titolo, vai: vai, campi: campi, annulla: function () { metti(p, copia(a)); } });
+    };
+    singolo("forniture.ordine_minimo", "Ordine minimo (€)", "testi-condizioni"); singolo("forniture.risposta", "Tempo di risposta", "testi-condizioni"); singolo("forniture.tempi", "Descrizione dei tempi di consegna", "testi-condizioni");
+    singolo("testi.home", "Pagina iniziale", "testi-home"); singolo("testi.aziende", "Pagina Aziende", "testi-aziende"); singolo("testi.pa", "Acquisti per la PA", "testi-pa"); singolo("testi.chi_siamo", "Chi siamo", "testi-chi-siamo"); singolo("testi.configuratore", "Configuratore", "testi-configuratore");
+    if (!uguale(S.orig.bottega.orari, S.dati.bottega.orari)) fuori.push({ titolo: "Orari di apertura", vai: "orari", campi: GIORNI.filter(function (g) { return !uguale(S.orig.bottega.orari[g[0]], S.dati.bottega.orari[g[0]]); }).map(function (g) { return { nome: g[1], prima: S.orig.bottega.orari[g[0]].join(" e ") || "chiuso", dopo: S.dati.bottega.orari[g[0]].join(" e ") || "chiuso" }; }), annulla: function () { S.dati.bottega.orari = copia(S.orig.bottega.orari); } });
+    singolo("avviso", "Avviso di chiusura", "inizio");
+    return fuori;
+  }
+  function pulisciServizio(s) {
+    S.dati.prezzi.prodotti = S.dati.prezzi.prodotti.filter(function (x) { return x.slug !== s; });
+    S.dati.lavori.lavori.forEach(function (l) { if (l.prodotto === s) l.prodotto = ""; });
+    S.dati.testi.home.in_evidenza = S.dati.testi.home.in_evidenza.filter(function (x) { return x !== s; });
+  }
+
+  function problemi() { // blocca la pubblicazione, con il collegamento al punto da correggere
+    var e = [], aggiungi = function (t, v) { e.push({ testo: t, vai: v }); };
+    S.dati.forniture.prodotti.forEach(function (p) {
+      var v = "servizio-" + p.slug, z = prezzoDi(p.slug, true) || {};
+      if (!p.nome.trim()) aggiungi("Un servizio non ha il nome.", v);
+      if (!p.nascosto && (!p.breve.trim() || !p.risposta.trim())) aggiungi("«" + p.nome + "» è visibile ma manca la descrizione.", v + "-descrizione");
+      TEMPI.forEach(function (t) { var f = z[t[0]] || {}; if (f.a != null && (f.da == null || f.a < f.da)) aggiungi("«" + p.nome + "», consegna " + t[1].toLowerCase() + ": il prezzo massimo è più basso di quello minimo, o manca il minimo.", v); });
+    });
+    S.dati.lavori.lavori.forEach(function (l) { if (!l.titolo.trim()) aggiungi("Un lavoro eseguito non ha il titolo.", "lavoro-" + l.id); });
+    S.dati.documenti.documenti.forEach(function (d) { if (!d.nome.trim()) aggiungi("Un documento non ha il nome.", "documenti"); });
+    GIORNI.forEach(function (g) { S.dati.bottega.orari[g[0]].forEach(function (f) { var x = f.split("-"); if (!x[0] || !x[1] || x[0] >= x[1]) aggiungi(g[1] + ": l'orario non è completo, o la chiusura viene prima dell'apertura.", "orari"); }); });
+    if (!(S.dati.forniture.ordine_minimo >= 0)) aggiungi("Manca l'importo dell'ordine minimo.", "testi-condizioni");
+    ["materiali", "formati", "colori"].forEach(function (k) { if (!S.dati.testi.configuratore[k].length) aggiungi("Il configuratore ha bisogno di almeno una scelta tra i " + k + ".", "testi-configuratore"); });
+    return e.concat(problemiAvviso());
+  }
+  function problemiAvviso() { var a = S.dati.avviso; return a.attivo && a.dal && a.al && a.al < a.dal ? [{ testo: "Avviso di chiusura: la data di fine viene prima di quella di inizio.", vai: "inizio" }] : a.attivo && !a.testo.trim() ? [{ testo: "Avviso di chiusura: manca il testo.", vai: "inizio" }] : []; }
+
+  // ---- Campi ----
+  var conta = 0;
+  function campo(tipo, p, nome, o) {
+    o = o || {};
+    var v = prendi(p), id = "c" + (++conta), att = ' id="' + id + '" data-p="' + p + '" data-t="' + tipo + '"' + (o.largo ? ' maxlength="' + o.largo + '"' : "") + (o.es ? ' placeholder="' + esc(o.es) + '"' : ""), c;
+    if (tipo === "si") return '<label class="int"><input type="checkbox" role="switch"' + att + (o.rovescio ? ' data-r="1"' : "") + ((o.rovescio ? !v : v) ? " checked" : "") + "><span><b>" + esc(nome) + "</b>" + (o.nota ? "<small>" + esc(o.nota) + "</small>" : "") + "</span></label>";
+    if (tipo === "area") c = "<textarea rows=\"2\"" + att + ">" + esc(v) + "</textarea>";
+    else if (tipo === "scelta") c = "<select" + att + ">" + o.voci.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === v ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>";
+    else if (tipo === "numero") c = '<span class="euro" data-u="' + (o.unita || "€") + '"><input type="text" inputmode="decimal" autocomplete="off" value="' + (v == null ? "" : String(v).replace(".", ",")) + '"' + att + "></span>";
+    else c = '<input type="' + (tipo === "data" ? "date" : tipo === "colore" ? "color" : "text") + '" value="' + esc(v) + '"' + att + ">";
+    return '<div class="campo"><label for="' + id + '">' + esc(nome) + "</label>" + c + (o.nota ? "<small>" + esc(o.nota) + "</small>" : "") + "</div>";
+  }
+  function b(azione, p, testo, classe, nome) { return '<button type="button" class="b ' + (classe == null ? "b2" : classe) + '" data-a="' + azione + '" data-p="' + esc(p) + '"' + (nome ? ' aria-label="' + esc(nome) + '" title="' + esc(nome) + '"' : "") + ">" + testo + "</button>"; }
+  function mosse(p, i, n, cosa) { return '<span class="mosse">' + (n > 1 ? b("su", p + "." + i, "↑", "b3 i", "Sposti in su: " + cosa).replace("<button", i ? "<button" : "<button disabled") + b("giu", p + "." + i, "↓", "b3 i", "Sposti in giù: " + cosa).replace("<button", i < n - 1 ? "<button" : "<button disabled") : "") + b("togli", p + "." + i, "✕", "b3 i no", "Elimini: " + cosa) + "</span>"; }
+  function lista(p, titolo, aggiungi, nota) { // elenco di testi brevi
+    var l = prendi(p);
+    return '<fieldset><legend>' + esc(titolo) + "</legend>" + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<ul class="voci">' + l.map(function (x, i) {
+      return '<li><input type="text" value="' + esc(x) + '" data-t="testo" data-p="' + p + "." + i + '" aria-label="' + esc(titolo) + ", voce " + (i + 1) + '">' + mosse(p, i, l.length, x || "voce " + (i + 1)) + "</li>";
+    }).join("") + "</ul>" + b("piu", p, "+ " + aggiungi) + "</fieldset>";
+  }
+  function blocchi(p, titolo, aggiungi, tipo, dentro, nota) { // elenco di voci con più campi
+    var l = prendi(p);
+    return "<fieldset><legend>" + esc(titolo) + "</legend>" + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<ul class="voci">' + l.map(function (x, i) { return '<li class="blocco"><div>' + dentro(p + "." + i, x) + "</div>" + mosse(p, i, l.length, titolo.toLowerCase() + ", " + (i + 1)) + "</li>"; }).join("") + "</ul>" + b("piu:" + tipo, p, "+ " + aggiungi) + "</fieldset>";
+  }
+  function faq(p) { return blocchi(p, "Domande frequenti", "Aggiunga una domanda", "faq", function (q) { return campo("testo", q + ".domanda", "Domanda") + campo("area", q + ".risposta", "Risposta"); }); }
+  function fonte(nome) { return indirizzi[nome] || (S.file[nome] ? (indirizzi[nome] = URL.createObjectURL(S.file[nome])) : "../assets/" + (nome.endsWith(".pdf") ? "documenti/" : "foto/") + nome); }
+  function img(f, classe) { return '<img src="' + esc(fonte(f.file)) + '" data-foto="' + esc(f.file) + '" alt="' + esc(f.testo) + '"' + (classe ? ' class="' + classe + '"' : "") + ">"; }
+  function foto(p, nota) {
+    var l = prendi(p);
+    return '<ul class="foto">' + l.map(function (f, i) { return "<li>" + img(f) + campo("testo", p + "." + i + ".testo", "Che cosa si vede", { es: "Per esempio: dorsi in tela blu" }) + mosse(p, i, l.length, "foto " + (i + 1)) + "</li>"; }).join("") + "</ul>" +
+      '<label class="carica"><input type="file" accept="image/*" multiple data-foto-in="' + p + '">+ Aggiunga foto<small>' + esc(nota || "Anche dal telefono. La prima è quella della copertina.") + "</small></label>";
+  }
+  function pillole(p, titolo, voci, nota) {
+    var v = prendi(p);
+    return "<fieldset><legend>" + esc(titolo) + "</legend>" + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<div class="pillole">' + voci.map(function (x) { return '<label><input type="checkbox" data-t="tra" data-p="' + p + '" value="' + esc(x[0]) + '"' + (v.includes(x[0]) ? " checked" : "") + ">" + esc(x[1]) + "</label>"; }).join("") + "</div></fieldset>";
+  }
+  function prezzoDi(s, solo) {
+    var l = S.dati.prezzi.prodotti, z = l.find(function (x) { return x.slug === s; });
+    if (!z && !solo) { z = { slug: s, codice: "", da: null }; TEMPI.forEach(function (t) { z[t[0]] = { giorni: null, da: null, a: null }; }); l.push(z); }
+    return z;
+  }
+  function pPrezzo(s) { prezzoDi(s); return "prezzi.prodotti." + S.dati.prezzi.prodotti.findIndex(function (x) { return x.slug === s; }); }
+
+  // ---- Pagine ----
+  function testata(titolo, sotto, azioni) { return '<div class="testata"><div><h1>' + esc(titolo) + "</h1>" + (sotto ? '<p class="tenue">' + esc(sotto) + "</p>" : "") + '</div><div class="riga">' + (azioni || "") + "</div></div>"; }
+  function link(v, t, classe) { return '<a href="#' + v + '"' + (classe ? ' class="' + classe + '"' : "") + ">" + t + "</a>"; }
+
+  function mancanti() {
+    var ps = S.dati.forniture.prodotti.filter(function (p) { return !p.nascosto; }), m = [], n;
+    var f = function (l, uno, tanti, vai) { if (l.length) m.push([l.length === 1 ? uno : tanti, l.length, vai]); };
+    f(ps.filter(function (p) { return prezzoDi(p.slug).da == null; }), "Servizio senza prezzo di partenza", "Servizi senza prezzo di partenza", "listino");
+    f(ps.filter(function (p) { return !p.senza_tempi && TEMPI.some(function (t) { return !prezzoDi(p.slug)[t[0]].giorni; }); }), "Servizio senza giorni di consegna", "Servizi senza giorni di consegna", "listino");
+    f(ps.filter(function (p) { return p.mepa && !prezzoDi(p.slug).codice; }), "Servizio senza codice MePA", "Servizi senza codice MePA", "listino");
+    f(ps.filter(function (p) { return !p.foto.length; }), "Servizio senza foto", "Servizi senza foto", "servizi");
+    if (!S.dati.lavori.lavori.length) m.push(["Nessun lavoro eseguito da mostrare", 0, "lavori"]);
+    n = S.dati.documenti.documenti; var limite = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+    f(n.filter(function (d) { return !d.generato && !d.file; }), "Documento da caricare", "Documenti da caricare", "documenti");
+    f(n.filter(function (d) { return d.file && d.scadenza && d.scadenza <= limite; }), "Documento scaduto o in scadenza entro un mese", "Documenti scaduti o in scadenza entro un mese", "documenti");
+    var fa = S.dati.testi.pa.fine_anno; if (!fa.preventivo || !fa.ordine || !fa.consegna) m.push(["Date per i lavori di fine anno", 0, "testi-pa"]);
+    return m;
+  }
+
+  var PAGINE = {
+    inizio: function () {
+      var a = S.dati.avviso, m = mancanti(), acceso = S.orig.avviso.attivo;
+      return testata("Che cosa vuole fare?") +
+        '<div class="scorciatoie">' + link("listino", "Cambiare i prezzi<span>Tutti i servizi in una tabella</span>") + link("servizi", "Modificare un servizio<span>Foto, testi, dove compare</span>") + '<a href="#lavori" data-a="nuovo-lavoro">Aggiungere un lavoro<span>Foto, quantità e tempi</span></a>' + link("documenti", "Caricare un documento<span>DURC, visura, dichiarazioni</span>") + "</div>" +
+        '<section class="scheda chiusa' + (acceso ? " si" : "") + '"><h2>' + (acceso ? "L'avviso di chiusura è acceso" : "La bottega chiude per qualche giorno?") + "</h2><p>" + (acceso ? "Chi apre il sito legge il suo avviso" + (S.orig.avviso.dal || S.orig.avviso.al ? " nei giorni indicati." : ".") : "Con un clic compare un avviso in cima a tutte le pagine del sito.") + "</p>" +
+        '<div class="griglia">' + campo("data", "avviso.dal", "Dal", { nota: "Facoltativo" }) + campo("data", "avviso.al", "Al", { nota: "Facoltativo: dopo questa data sparisce da solo" }) + "</div>" + campo("area", "avviso.testo", "Che cosa leggono i visitatori") +
+        '<div class="riga">' + (acceso ? b("avviso", "no", "Siamo tornati: spenga l'avviso", "") + b("avviso", "si", "Aggiorni l'avviso") : b("avviso", "si", "Siamo via: accenda l'avviso", "")) + "</div>" +
+        '<p class="tenue" style="margin-top:.8rem">Va online subito, senza pubblicare le altre modifiche. La risposta automatica alle email si aggiungerà qui quando la posta sarà collegata al sito.</p></section>' +
+        '<section class="scheda"><h2>' + (m.length ? "Da completare" : "È tutto completo") + "</h2>" + (m.length ? '<p class="tenue">Finché manca, il sito pubblico non lo mostra oppure scrive «su preventivo».</p><ul class="manca">' + m.map(function (x) { return "<li>" + link(x[2], "<span>" + esc(x[0]) + "</span>" + (x[1] ? '<span class="et g">' + x[1] + "</span>" : '<span class="et g">manca</span>')) + "</li>"; }).join("") + "</ul>" : "<p>Prezzi, foto, documenti e date sono tutti presenti.</p>") + "</section>";
+    },
+    servizi: function () {
+      var l = S.dati.forniture.prodotti;
+      return testata("Servizi e prezzi", "L'ordine è quello del sito.", b("mostra-nuovo", "", "+ Nuovo servizio", "")) + vedute("servizi") + '<form class="scheda" id="nuovo" hidden><div class="campo"><label for="nuovo-nome">Come si chiama il servizio?</label><input id="nuovo-nome" type="text" required maxlength="80"><small>Resta nascosto finché non lo rende visibile.</small></div><button class="b">Crei il servizio</button></form>' +
+        '<ul class="elenco">' + l.map(function (p, i) {
+          var z = prezzoDi(p.slug);
+          return '<li class="' + (p.nascosto ? "via" : "") + '">' + (p.foto[0] ? img(p.foto[0], "mini") : '<span class="mini">senza foto</span>') + "<div><h3>" + link("servizio-" + p.slug, esc(p.nome) || "Senza nome") + '</h3><p class="tenue">' + (z.da != null ? "da " + euro(z.da) : '<span class="et g">senza prezzo</span>') + (p.mepa ? " · MePA" + (z.codice ? " " + esc(z.codice) : "") : "") + (p.nascosto ? ' <span class="et">nascosto</span>' : "") + '</p></div><span class="mosse">' + b("su", "forniture.prodotti." + i, "↑", "b3 i", "Sposti in su: " + p.nome).replace("<button", i ? "<button" : "<button disabled") + b("giu", "forniture.prodotti." + i, "↓", "b3 i", "Sposti in giù: " + p.nome).replace("<button", i < l.length - 1 ? "<button" : "<button disabled") + "</span></li>";
+        }).join("") + "</ul>";
+    },
+    listino: function () {
+      var n = function (p, l, u, c) { var v = prendi(p); return '<td data-l="' + l + '"' + (c ? ' class="' + c + '"' : "") + '><input type="text" inputmode="decimal" autocomplete="off" data-t="numero" data-p="' + p + '" value="' + (v == null ? "" : String(v).replace(".", ",")) + '" aria-label="' + u + ", " + l + '"></td>'; };
+      return testata("Servizi e prezzi", "Importi in euro, IVA esclusa. Una casella vuota diventa «su preventivo».") + vedute("listino") + '<div class="listino"><table><thead><tr><th>Servizio</th><th>Codice MePA</th><th>Da €</th>' + TEMPI.map(function (t) { return '<th class="inizio">' + t[1] + "<br>giorni</th><th>da €</th><th>a €</th>"; }).join("") + "</tr></thead><tbody>" +
+        S.dati.forniture.prodotti.map(function (p) {
+          var z = pPrezzo(p.slug), u = esc(p.nome);
+          return "<tr><th scope=\"row\">" + link("servizio-" + p.slug, u) + '</th><td data-l="Codice MePA" class="largo"><input type="text" style="min-width:5rem" data-t="testo" data-p="' + z + '.codice" value="' + esc(prendi(z + ".codice")) + '" aria-label="' + u + ', codice MePA"></td>' + n(z + ".da", "Da €", u) +
+            (p.senza_tempi ? '<td class="inizio tenue largo" colspan="9">Senza tempi di consegna</td>' : TEMPI.map(function (t) { return n(z + "." + t[0] + ".giorni", t[1] + ", giorni", u, "inizio") + n(z + "." + t[0] + ".da", t[1] + ", da\u00a0€", u) + n(z + "." + t[0] + ".a", t[1] + ", a\u00a0€", u); }).join("")) + "</tr>";
+        }).join("") + "</tbody></table></div>";
+    },
+    servizio: function (s) {
+      var parti = ["prezzi", "foto", "descrizione", "dove", "domande"], scheda = "prezzi";
+      parti.forEach(function (x) { if (s.endsWith("-" + x) && trovaServizio(s) < 0) { scheda = x; s = s.slice(0, -x.length - 1); } });
+      var i = trovaServizio(s);
+      if (i < 0) return testata("Questo servizio non c'è più") + link("servizi", "Torni ai servizi", "b");
+      var P = "forniture.prodotti." + i, p = prendi(P), z = pPrezzo(s), v = "servizio-" + s, dentro = {
+        prezzi: function () {
+          return '<div class="griglia">' + campo("numero", z + ".da", "Prezzo di partenza", { nota: "Nelle schede si legge «da … €»" }) + (p.mepa ? campo("testo", z + ".codice", "Codice MePA") : "") + "</div>" + (p.senza_tempi ? "" : "<h2>Tre tempi di consegna</h2><div class=\"tempi\">" + TEMPI.map(function (t) { return "<div><h3>" + t[1] + "</h3>" + campo("numero", z + "." + t[0] + ".giorni", "Giorni", { unita: "gg" }) + campo("numero", z + "." + t[0] + ".da", "Da") + campo("numero", z + "." + t[0] + ".a", "A") + "</div>"; }).join("") + '</div><p class="tenue" style="margin-top:.8rem">Giorni lavorativi. Prezzi a pezzo, IVA esclusa.</p>') + campo("si", P + ".senza_tempi", "Mostri i tre tempi di consegna", { rovescio: true });
+        },
+        foto: function () { return foto(P + ".foto"); },
+        descrizione: function () { return campo("testo", P + ".nome", "Nome", { nota: p.mepa ? "Lo stesso usato sul MePA" : "" }) + campo("area", P + ".breve", "Descrizione breve", { nota: "Una frase, nella scheda dell'elenco" }) + campo("area", P + ".risposta", "Presentazione", { nota: "In cima alla pagina e nei risultati di Google" }) + lista(P + ".voci", "Che cosa comprende", "Aggiunga una voce") + campo("testo", P + ".titolo", "Titolo della pagina, se diverso dal nome", { nota: "Facoltativo" }); },
+        dove: function () { return campo("si", P + ".nascosto", "Visibile sul sito", { rovescio: true }) + campo("si", P + ".mepa", "È nel catalogo MePA") + campo("si", P + ".aziende", "Nella pagina per le aziende") + campo("si", P + ".configura", "Collegato al configuratore") + pillole("testi.home.in_evidenza", "Pagina iniziale", [[s, "In evidenza nella pagina iniziale"]]) + pillole(P + ".enti", "Pagine per tipo di ente", ENTI); },
+        domande: function () { return blocchi(P + ".domande", "Domande nel modulo di preventivo", "Aggiunga una domanda", "modulo", function (q, x) { return campo("testo", q + ".etichetta", "Domanda", { es: "Per esempio: Formato" }) + '<div class="campo"><label for="r' + q.replace(/\./g, "-") + '">Risposte tra cui scegliere</label><textarea rows="3" id="r' + q.replace(/\./g, "-") + '" data-t="righe" data-p="' + q + '.opzioni">' + esc(x.opzioni.join("\n")) + "</textarea><small>Una per riga</small></div>"; }, "Compaiono quando il cliente sceglie questo servizio.") + faq(P + ".faq"); },
+      };
+      return link("servizi", "← Tutti i servizi", "torna") + testata(p.nome || "Senza nome", p.nascosto ? "Nascosto: si vede solo qui." : "", b("copia-servizio", s, "Duplichi") + b("togli-servizio", s, "Elimini", "b3 no")) +
+        '<nav class="schede" aria-label="Parti del servizio">' + [["prezzi", "Prezzi e consegna"], ["foto", "Foto (" + p.foto.length + ")"], ["descrizione", "Descrizione"], ["dove", "Dove compare"], ["domande", "Domande"]].map(function (x) { return '<a href="#' + v + "-" + x[0] + '"' + (x[0] === scheda ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>" +
+        '<div class="due"><section class="scheda">' + dentro[scheda]() + '</section><aside class="anteprima"><p class="tenue">Così appare nell\'elenco</p><div class="vera" data-anteprima="' + esc(s) + '">' + anteprima(s) + "</div></aside></div>";
+    },
+    lavori: function () {
+      var l = S.dati.lavori.lavori;
+      return testata("Lavori eseguiti", "Ogni lavoro compare anche nel servizio e nella pagina dell'ente a cui lo collega.", b("nuovo-lavoro", "", "+ Nuovo lavoro", "")) + (l.length ? '<ul class="elenco">' + l.map(function (x, i) { return "<li>" + (x.foto[0] ? img(x.foto[0], "mini") : '<span class="mini">senza foto</span>') + "<div><h3>" + link("lavoro-" + x.id, esc(x.titolo) || "Senza titolo") + '</h3><p class="tenue">' + esc([x.autorizzato && x.nome || x.per, x.quantita, x.tempi].filter(Boolean).join(" · ")) + "</p></div>" + mosse("lavori.lavori", i, l.length, x.titolo || "lavoro") + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessun lavoro. Bastano una foto, che cos\'è e per chi l\'ha fatto.</p></section>');
+    },
+    lavoro: function (id) {
+      var i = S.dati.lavori.lavori.findIndex(function (x) { return x.id === id; });
+      if (i < 0) return testata("Questo lavoro non c'è più") + link("lavori", "Torni ai lavori", "b");
+      var P = "lavori.lavori." + i, x = prendi(P);
+      return link("lavori", "← Tutti i lavori", "torna") + testata(x.titolo || "Nuovo lavoro", "", b("togli-lavoro", P, "Elimini", "b3 no")) + '<section class="scheda"><h2>Foto</h2>' + foto(P + ".foto") + '</section><section class="scheda"><h2>Il lavoro</h2>' + campo("testo", P + ".titolo", "Che cos'è", { es: "Per esempio: delibere 2020-2025 rilegate in tela" }) + campo("area", P + ".testo", "Descrizione") + '<div class="griglia">' + campo("testo", P + ".quantita", "Quantità", { es: "Per esempio: 40 volumi" }) + campo("testo", P + ".tempi", "Tempi", { es: "Per esempio: 3 settimane" }) + campo("scelta", P + ".prodotto", "Servizio collegato", { voci: [["", "Nessuno"]].concat(S.dati.forniture.prodotti.map(function (p) { return [p.slug, p.nome]; })) }) + "</div></section>" +
+        '<section class="scheda"><h2>Il cliente</h2><div class="griglia">' + campo("scelta", P + ".ente", "Tipo di cliente", { voci: ENTI.concat([["aziende", "Aziende"]]) }) + campo("testo", P + ".per", "Come descriverlo senza nome", { es: "Per esempio: biblioteca universitaria" }) + "</div>" + campo("si", P + ".autorizzato", "Ho l'autorizzazione scritta a mostrare il nome", { nota: "Senza, il nome non si scrive e il sito mostra solo la descrizione." }) + (x.autorizzato ? campo("testo", P + ".nome", "Nome del cliente") : "") + "</section>";
+    },
+    documenti: function () {
+      var l = S.dati.documenti.documenti;
+      return testata("Documenti", "Quelli senza file si possono chiedere per email dal sito.", b("nuovo-documento", "", "+ Nuovo documento", "")) + l.map(function (d, i) {
+        var P = "documenti.documenti." + i, st = d.generato ? ["v", "si aggiorna da solo"] : !d.file ? ["g", "da caricare"] : d.scadenza && d.scadenza < oggi() ? ["r", "scaduto"] : ["v", "sul sito"], f = d.file.split("/").pop();
+        return '<section class="scheda"><div class="testata"><h2>' + (esc(d.nome) || "Nuovo documento") + ' <span class="et ' + st[0] + '">' + st[1] + "</span></h2>" + (d.generato ? "" : mosse("documenti.documenti", i, 1, d.nome)) + "</div>" + (d.generato ? '<p class="tenue">Lo prepara il sito con i prezzi e i dati della bottega.</p><p><a href="../' + esc(d.file) + '" target="_blank" rel="noopener">Lo apra</a></p>' :
+          '<div class="griglia">' + campo("testo", P + ".nome", "Nome") + campo("testo", P + ".testo", "A che cosa serve") + campo("data", P + ".scadenza", "Scadenza", { nota: "Dal primo aggiornamento del sito dopo questa data il file non si scarica più" }) + '</div><div class="riga">' + (f ? '<a class="b b2" href="' + esc(fonte(f)) + '" data-pdf="' + esc(f) + '" target="_blank" rel="noopener">Apra il file</a>' + b("togli-file", P, "Tolga il file", "b3 no") : "") + '</div><label class="carica" style="margin-top:.6rem"><input type="file" accept="application/pdf" data-pdf-in="' + P + '">' + (f ? "Sostituisca il PDF" : "+ Carichi il PDF") + "<small>Chiunque visiti il sito lo può scaricare. Massimo 8 MB.</small></label>") + "</section>";
+      }).join("");
+    },
+    testi: function (q) {
+      q = q || "home"; var g = "Fra graffe ci sono dati che si aggiornano da soli, per esempio {ordine_minimo}: li lasci così.", T = {
+        home: ["Pagina iniziale", function () { return campo("area", "testi.home.titolo", "Titolo") + campo("area", "testi.home.sotto", "Sottotitolo") + campo("area", "testi.home.aziende", "Riquadro «Per le aziende»") + campo("area", "testi.home.enti", "Riquadro «Per gli enti pubblici»") + pillole("testi.home.in_evidenza", "Servizi in evidenza", S.dati.forniture.prodotti.map(function (p) { return [p.slug, p.nome]; }), "Seguono l'ordine dell'elenco dei servizi."); }],
+        aziende: ["Aziende", function () { return campo("area", "testi.aziende.intro", "Introduzione") + faq("testi.aziende.faq"); }],
+        pa: ["Acquisti PA", function () { return "<h2>Lavori da chiudere entro l'anno</h2><p class=\"tenue\">Il sito mostra le date solo se ci sono tutte e tre.</p><div class=\"griglia\">" + campo("data", "testi.pa.fine_anno.preventivo", "Richiesta di preventivo entro il") + campo("data", "testi.pa.fine_anno.ordine", "Ordine entro il") + campo("data", "testi.pa.fine_anno.consegna", "Consegna e fattura entro il") + "</div>" + faq("testi.pa.faq"); }],
+        "chi-siamo": ["Chi siamo", function () { return campo("area", "testi.chi_siamo.titolo", "Titolo") + campo("area", "testi.chi_siamo.intro", "Introduzione") + "<fieldset><legend>Foto della bottega</legend>" + foto("testi.chi_siamo.foto") + "</fieldset>" + blocchi("testi.chi_siamo.punti", "Punti di forza", "Aggiunga un punto", "punto", function (p) { return campo("testo", p + ".titolo", "In grassetto") + campo("area", p + ".testo", "Testo"); }); }],
+        enti: ["Pagine per ente", function () { return S.dati.enti.enti.map(function (e, i) { return "<h2>" + esc(e.nome) + "</h2>" + campo("testo", "enti.enti." + i + ".titolo", "Titolo") + campo("area", "enti.enti." + i + ".risposta", "Presentazione", { nota: "Anche nei risultati di Google" }) + campo("area", "enti.enti." + i + ".consiglio", "Consiglio"); }).join(""); }],
+        configuratore: ["Configuratore", function () { return blocchi("testi.configuratore.colori", "Colori delle copertine", "Aggiunga un colore", "colore", function (p) { return '<div class="griglia">' + campo("testo", p + ".nome", "Nome") + campo("colore", p + ".colore", "Colore") + "</div>"; }) + lista("testi.configuratore.materiali", "Materiali", "Aggiunga un materiale") + lista("testi.configuratore.formati", "Formati", "Aggiunga un formato"); }],
+        condizioni: ["Condizioni", function () { return '<div class="griglia">' + campo("numero", "forniture.ordine_minimo", "Ordine minimo") + campo("testo", "forniture.risposta", "Rispondiamo ai preventivi entro", { es: "due giorni lavorativi" }) + "</div>" + S.dati.forniture.tempi.map(function (t, i) { return campo("area", "forniture.tempi." + i + ".testo", "Consegna " + t.nome.toLowerCase()); }).join(""); }],
+      };
+      if (!T[q]) q = "home";
+      return testata("Testi delle pagine", ["enti", "configuratore", "condizioni"].includes(q) ? "" : g) + '<nav class="schede" aria-label="Pagine">' + Object.keys(T).map(function (k) { return '<a href="#testi-' + k + '"' + (k === q ? ' aria-current="page"' : "") + ">" + T[k][0] + "</a>"; }).join("") + '</nav><section class="scheda">' + T[q][1]() + "</section>";
+    },
+    orari: function () {
+      return testata("Orari di apertura", "Valgono per tutti i siti di Volta la carta. Per ferie e chiusure usi l'avviso nella pagina Inizio.") + '<section class="scheda">' + GIORNI.map(function (g, gi) {
+        var l = S.dati.bottega.orari[g[0]];
+        return '<div class="giorno"><strong>' + g[1] + '</strong><div class="riga">' + (l.length ? l.map(function (f, i) { var x = f.split("-"), t = ' data-t="ora" data-p="bottega.orari.' + g[0] + "." + i + '"'; return '<span class="fascia"><input type="time" value="' + esc(x[0]) + '" data-q="0"' + t + ' aria-label="' + g[1] + ', apertura"> – <input type="time" value="' + esc(x[1]) + '" data-q="1"' + t + ' aria-label="' + g[1] + ', chiusura">' + b("togli", "bottega.orari." + g[0] + "." + i, "✕", "b3 i no", "Elimini questo orario di " + g[1].toLowerCase()) + "</span>"; }).join("") : '<span class="tenue">Chiuso</span>') + b("piu:ora", "bottega.orari." + g[0], "+ Orario", "b3", "Aggiunga un orario a " + g[1].toLowerCase()) + (gi ? b("come-prima", g[0], "Come il giorno prima", "b3") : "") + "</div></div>";
+      }).join("") + "</section>";
+    },
+    rivedi: function () {
+      var c = S.lista = cambi(), e = problemi();
+      return testata("Riveda le modifiche", c.length ? "Vanno online tutte insieme, in pochi minuti." : "Non ci sono modifiche da pubblicare.", c.length ? b("pubblica", "", "Pubblichi", "") : "") + (e.length ? '<div class="errore"><strong>Prima di pubblicare corregga:</strong><ul>' + e.map(function (x) { return "<li>" + link(x.vai, esc(x.testo)) + "</li>"; }).join("") + "</ul></div>" : "") + '<ul class="cambi">' + c.map(function (x, i) { return "<li><h3>" + (x.vai ? link(x.vai, esc(x.titolo)) : esc(x.titolo)) + "</h3>" + b("annulla", i, "Annulli", "b3", "Annulli: " + x.titolo) + (x.campi.length ? "<dl>" + x.campi.map(function (f) { return "<dt>" + esc(f.nome) + "</dt><dd>" + (f.prima === f.dopo ? "modificato" : "<del>" + esc(f.prima) + "</del> → <ins>" + esc(f.dopo) + "</ins>") + "</dd>"; }).join("") + "</dl>" : "") + "</li>"; }).join("") + "</ul>";
+    },
+    versioni: function () {
+      setTimeout(caricaVersioni);
+      return testata("Versioni", "Ogni pubblicazione resta salvata: può tornare indietro quando vuole.") + '<div id="versioni"><p class="tenue">Carico le versioni…</p></div><section class="scheda"><h2>Riparta dal sito attuale</h2><p>Cancella le modifiche non ancora pubblicate e ricarica i dati che sono online.</p>' + b("ricomincia", "", "Cancelli le mie modifiche", "b2 no") + (S.prova ? "" : "</section><section class=\"scheda\"><h2>Uscita</h2>" + b("esci", "", "Esca dal pannello")) + "</section>";
+    },
+  };
+  function trovaServizio(s) { return S.dati.forniture.prodotti.findIndex(function (p) { return p.slug === s; }); }
+  function vedute(q) { return '<nav class="schede" aria-label="Vista">' + [["servizi", "Schede"], ["listino", "Listino"]].map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === q ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>"; }
+  function anteprima(s) { var p = S.dati.forniture.prodotti[trovaServizio(s)], z = prezzoDi(s); return (p.foto[0] ? img(p.foto[0]) : '<span class="mini">senza foto</span>') + "<h3>" + esc(p.nome) + "</h3><p>" + esc(p.breve) + '</p><p class="prezzo">' + (z.da != null ? "da " + euro(z.da) : "Prezzo su preventivo") + "</p>" + (p.mepa ? "<p>Anche sul MePA</p>" : ""); }
+
+  // ---- Disegno ----
+  function dove() { var h = location.hash.slice(1) || "inizio", m = /^(servizio|lavoro|testi)-(.+)$/.exec(h); return m ? [m[1], m[2]] : [PAGINE[h] ? h : "inizio", ""]; }
+  var ultima = "";
+  function disegna() {
+    if (!S.dati) return;
+    var d = dove(), attiva = { servizio: "servizi", listino: "servizi", lavoro: "lavori" }[d[0]] || d[0], n = mancanti().length;
+    conta = 0;
+    corpo.innerHTML = (S.prova ? '<p class="prova"><strong>Pannello in prova.</strong> Può modificare tutto: le modifiche restano in questo browser e il sito non cambia.</p>' : "") + PAGINE[d[0]](d[1]);
+    menu.innerHTML = "<div>" + MENU.map(function (m) { return '<a href="#' + m[0] + '"' + (m[0] === attiva ? ' aria-current="page"' : "") + ">" + m[1] + (m[0] === "inizio" && n ? "<small>" + n + "</small>" : "") + "</a>"; }).join("") + "</div>";
+    disegnaBarra();
+    if (ultima !== location.hash) { if (ultima && !(d[0] === "servizio" && ultima.startsWith("#servizio-"))) { window.scrollTo(0, 0); corpo.focus({ preventScroll: true }); } ultima = location.hash; apriMenu(false); }
+  }
+  function disegnaBarra() {
+    var n = cambi().length;
+    barra.hidden = !n && !S.stato;
+    barra.innerHTML = "<p>" + (n ? quanti(n, "modifica non pubblicata", "modifiche non pubblicate") : "") + (S.stato ? "<small>" + esc(S.stato) + "</small>" : "") + "</p>" + (n ? link("rivedi", "Riveda", "b b2") + b("pubblica", "", S.invio ? "Pubblico…" : "Pubblichi", "").replace("<button", S.invio ? "<button disabled" : "<button") : "");
+  }
+  function cambiato() { salvaBozza(); disegnaBarra(); var a = document.querySelector("[data-anteprima]"); if (a && trovaServizio(a.dataset.anteprima) >= 0) a.innerHTML = anteprima(a.dataset.anteprima); }
+  function apriMenu(si) { menu.classList.toggle("aperto", si); document.querySelector(".menu-apri").setAttribute("aria-expanded", si); }
+
+  // ---- Modifiche ----
+  function leggiCampo(c, finito) {
+    var p = c.dataset.p, t = c.dataset.t, v;
+    if (t === "si") v = c.dataset.r ? !c.checked : c.checked;
+    else if (t === "tra") { v = prendi(p).filter(function (x) { return x !== c.value; }); if (c.checked) v.push(c.value); }
+    else if (t === "righe") v = c.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+    else if (t === "ora") { v = prendi(p).split("-"); v[c.dataset.q] = c.value; v = v.join("-"); }
+    else if (t === "numero") {
+      var s = c.value.trim().replace(/\s|€/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+      var ok = s === "" || /^\d+(\.\d{1,2})?$/.test(s);
+      c.setCustomValidity(ok ? "" : "Scriva solo un numero, per esempio 12,50.");
+      if (!ok) { if (finito) c.reportValidity(); return; }
+      v = s === "" ? null : Number(s);
+    } else v = c.value;
+    metti(p, v);
+    if (/\.autorizzato$/.test(p) && !v) metti(p.replace(/autorizzato$/, "nome"), ""); // la repo è pubblica: nessun nome senza autorizzazione
+    cambiato();
+  }
+  corpo.addEventListener("input", function (e) { if (e.target.dataset.p && !/checkbox/.test(e.target.type)) leggiCampo(e.target); });
+  corpo.addEventListener("change", function (e) {
+    var c = e.target;
+    if (c.dataset.fotoIn) return aggiungiFoto(c.dataset.fotoIn, c.files);
+    if (c.dataset.pdfIn) return aggiungiPdf(c.dataset.pdfIn, c.files[0]);
+    if (!c.dataset.p) return;
+    leggiCampo(c, true);
+    if (c.dataset.t === "si") { var id = c.id; disegna(); var n = document.getElementById(id); if (n) n.focus({ preventScroll: true }); }
+  });
+  // Trascinare i file sul riquadro
+  ["dragover", "dragleave", "drop"].forEach(function (t) { corpo.addEventListener(t, function (e) {
+    var z = e.target.closest(".carica"); if (!z) return;
+    e.preventDefault(); z.classList.toggle("sopra", t === "dragover");
+    if (t !== "drop") return;
+    var i = z.querySelector("input"); if (i.dataset.fotoIn) aggiungiFoto(i.dataset.fotoIn, e.dataTransfer.files); else aggiungiPdf(i.dataset.pdfIn, e.dataTransfer.files[0]);
+  }); });
+  // Foto pubblicata da poco, non ancora sul sito: la dà il servizio
+  corpo.addEventListener("error", function (e) { var n = e.target.dataset && e.target.dataset.foto; if (n && !S.prova && !e.target.dataset.r) { e.target.dataset.r = 1; e.target.src = API + "file?nome=" + n; } }, true);
+
+  function aggiungiFoto(p, file) {
+    var base = p.startsWith("forniture") ? prendi(p.replace(/\.foto$/, "")).slug : p.startsWith("lavori") ? slug(prendi(p.replace(/\.foto$/, "")).titolo) || "lavoro" : "bottega", errori = 0, elenco = prendi(p);
+    Promise.all(Array.from(file).map(function (f) { return riduci(f).catch(function () { errori++; }); })).then(function (l) {
+      l.filter(Boolean).forEach(function (blob) { var n = base + "-" + caso() + ".jpg"; S.file[n] = blob; elenco.push({ file: n, testo: "" }); });
+      cambiato(); disegna();
+      if (errori) messaggio(quanti(errori, "foto non si può leggere", "foto non si possono leggere") + ". Le salvi in formato JPG e riprovi.");
+    });
+  }
+  function riduci(f) { // al massimo 1600 px, senza i dati nascosti dello scatto (posizione compresa)
+    return createImageBitmap(f, { imageOrientation: "from-image" }).then(function (i) {
+      var k = Math.min(1, 1600 / Math.max(i.width, i.height)), c = document.createElement("canvas"), x = c.getContext("2d");
+      c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+      x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
+      return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error("foto")); }, "image/jpeg", 0.85); });
+    });
+  }
+  function aggiungiPdf(p, f) {
+    if (!f) return;
+    if (f.size > 8 * 1024 * 1024) return messaggio("Il PDF supera gli 8 MB. Lo salvi in una versione più leggera e riprovi.");
+    f.slice(0, 5).text().then(function (t) {
+      if (t !== "%PDF-") return messaggio("Questo file non è un PDF. Lo esporti in PDF e riprovi.");
+      var n = (slug(prendi(p + ".nome")) || "documento") + "-" + caso() + ".pdf";
+      S.file[n] = f; metti(p + ".file", "assets/documenti/" + n); cambiato(); disegna();
+    });
+  }
+
+  var VUOTI = { faq: { domanda: "", risposta: "" }, modulo: { etichetta: "", opzioni: [] }, punto: { titolo: "", testo: "" }, colore: { nome: "", colore: "#8A8A8A" }, ora: "09:00-12:30" };
+  var AZIONI = {
+    su: function (p) { sposta(p, -1); }, giu: function (p) { sposta(p, 1); },
+    togli: function (p) { var k = p.split("."), i = Number(k.pop()); conAnnulla("Eliminato.", function () { prendi(k.join(".")).splice(i, 1); }); },
+    piu: function (p, tipo) { prendi(p).push(tipo ? copia(VUOTI[tipo]) : ""); cambiato(); disegna(); var c = corpo.querySelectorAll('[data-p^="' + p + "." + (prendi(p).length - 1) + '"]'); if (c[0]) c[0].focus(); },
+    "mostra-nuovo": function () { document.getElementById("nuovo").hidden = false; document.getElementById("nuovo-nome").focus(); },
+    "copia-servizio": function (s) { var p = copia(S.dati.forniture.prodotti[trovaServizio(s)]), z = copia(prezzoDi(s)); p.nome += " (copia)"; p.nascosto = true; p.slug = z.slug = nuovoSlug(p.nome); z.codice = ""; S.dati.forniture.prodotti.splice(trovaServizio(s) + 1, 0, p); S.dati.prezzi.prodotti.push(z); cambiato(); location.hash = "servizio-" + p.slug + "-descrizione"; },
+    "togli-servizio": function (s) { var n = nomeServizio(s); conAnnulla("«" + n + "» eliminato.", function () { S.dati.forniture.prodotti.splice(trovaServizio(s), 1); pulisciServizio(s); }); location.hash = "servizi"; },
+    "nuovo-lavoro": function () { var id = caso(); S.dati.lavori.lavori.unshift({ id: id, titolo: "", prodotto: "", ente: "biblioteche", per: "", nome: "", autorizzato: false, testo: "", quantita: "", tempi: "", foto: [] }); cambiato(); location.hash = "lavoro-" + id; },
+    "togli-lavoro": function (p) { conAnnulla("Lavoro eliminato.", function () { S.dati.lavori.lavori.splice(Number(p.split(".").pop()), 1); }); location.hash = "lavori"; },
+    "nuovo-documento": function () { var l = S.dati.documenti.documenti; l.push({ nome: "", testo: "", file: "", id: caso(), generato: false, scadenza: "" }); cambiato(); disegna(); corpo.querySelector('[data-p="documenti.documenti.' + (l.length - 1) + '.nome"]').focus(); },
+    "togli-file": function (p) { conAnnulla("File tolto.", function () { metti(p + ".file", ""); }); },
+    "come-prima": function (g) { var i = GIORNI.findIndex(function (x) { return x[0] === g; }); S.dati.bottega.orari[g] = copia(S.dati.bottega.orari[GIORNI[i - 1][0]]); cambiato(); disegna(); },
+    annulla: function (i) { S.lista[i].annulla(); cambiato(); disegna(); },
+    pubblica: function () { pubblica(); },
+    avviso: function (si) { S.dati.avviso.attivo = si === "si"; if (S.dati.avviso.attivo && S.dati.avviso.al && S.dati.avviso.al < oggi()) return messaggio("La data di fine è già passata: la corregga prima di accendere l'avviso."), S.dati.avviso.attivo = S.orig.avviso.attivo, undefined; pubblica(["avviso"]); },
+    ricomincia: function () { conAnnulla("Modifiche cancellate.", function () { S.dati = copia(S.orig); }); if (!S.prova) carica(true).catch(rifiuto); },
+    ripristina: function (c, _, bottone) {
+      if (!bottone.dataset.sicuro) { bottone.dataset.sicuro = 1; bottone.textContent = "Confermi: torni a questa versione"; return; }
+      bottone.disabled = true;
+      api("ripristina", { commit: c }).then(function (r) { return carica(true).then(function () { segui(r.commit); }); }).catch(rifiuto);
+    },
+    esci: function () { api("esci", {}).then(function () { location.reload(); }).catch(rifiuto); },
+  };
+  function sposta(p, d) { var k = p.split("."), i = Number(k.pop()), l = prendi(k.join(".")), x = l.splice(i, 1)[0]; l.splice(i + d, 0, x); cambiato(); disegna(); var n = corpo.querySelector('[data-a="' + (d < 0 ? "su" : "giu") + '"][data-p="' + k.join(".") + "." + (i + d) + '"]:not(:disabled)'); if (n) n.focus(); }
+  function nuovoSlug(nome) { var s = slug(nome) || "servizio", n = 2, t = s; while (trovaServizio(t) >= 0 || S.orig.forniture.prodotti.some(function (p) { return p.slug === t; })) t = s + "-" + n++; return t; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest("[data-a]"); if (!x || x.disabled) return;
+    e.preventDefault(); var a = x.dataset.a.split(":"); AZIONI[a[0]](x.dataset.p, a[1], x);
+  });
+  document.querySelector(".menu-apri").addEventListener("click", function () { apriMenu(!menu.classList.contains("aperto")); });
+  corpo.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (e.target.id === "nuovo") {
+      var nome = document.getElementById("nuovo-nome").value.trim(); if (!nome) return;
+      var s = nuovoSlug(nome);
+      S.dati.forniture.prodotti.push({ slug: s, nome: nome, mepa: false, enti: [], breve: "", risposta: "", voci: [], domande: [], faq: [], nascosto: true, foto: [], aziende: true, configura: false, senza_tempi: false, titolo: "" });
+      prezzoDi(s); cambiato(); location.hash = "servizio-" + s + "-descrizione";
+    }
+    if (e.target.id === "entra") {
+      var bt = e.target.querySelector("button"), er = e.target.querySelector(".errore"); bt.disabled = true; er.hidden = true;
+      api("entra", { password: document.getElementById("password").value }).then(function () { return carica(); }).catch(function (x) { bt.disabled = false; er.textContent = x.message; er.hidden = false; });
+    }
+  });
+  window.addEventListener("hashchange", disegna);
+  window.addEventListener("beforeunload", function (e) { if (S.invio) e.preventDefault(); });
+
+  // ---- Pubblicazione ----
+  function usati() { var t = JSON.stringify(S.dati); return Object.keys(S.file).filter(function (n) { return t.includes(n); }); }
+  function inTesto(blob) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result.split(",")[1]); }; r.onerror = no; r.readAsDataURL(blob); }); }
+  function pubblica(solo) {
+    if (S.invio) return;
+    var e = solo ? problemiAvviso() : problemi();
+    if (e.length) { if (solo) { S.dati.avviso.attivo = S.orig.avviso.attivo; return messaggio(e[0].testo); } location.hash = "rivedi"; disegna(); return messaggio("C'è qualcosa da correggere prima di pubblicare."); }
+    var nomi = Object.keys(S.dati).filter(function (n) { return (!solo || solo.includes(n)) && !uguale(S.dati[n], S.orig[n]); });
+    if (!nomi.length) return messaggio("Non ci sono modifiche da pubblicare.");
+    var c = solo ? [{ titolo: S.dati.avviso.attivo ? "avviso di chiusura acceso" : "avviso di chiusura spento" }] : cambi();
+    var testo = c.slice(0, 4).map(function (x) { return x.titolo; }).join(", ") + (c.length > 4 ? " e altre " + (c.length - 4) : "");
+    var inviati = {}; nomi.forEach(function (n) { inviati[n] = copia(S.dati[n]); });
+    var riuscito = function () { nomi.forEach(function (n) { S.orig[n] = inviati[n]; }); };
+    if (S.prova) { riuscito(); S.stato = ""; salvaBozza(); disegna(); return messaggio(solo ? (S.dati.avviso.attivo ? "Avviso acceso, in prova." : "Avviso spento, in prova.") : "Fatto, in prova: sul sito vero andrebbe online in pochi minuti."); }
+    S.invio = true; S.stato = ""; disegnaBarra();
+    var file = solo ? [] : usati();
+    Promise.all(file.map(function (n) { return inTesto(S.file[n]).then(function (t) { return { nome: n, contenuto: t }; }); })).then(function (f) {
+      return api("pubblica", { base: S.base, dati: inviati, file: f, messaggio: testo });
+    }).then(function (r) {
+      S.invio = false; riuscito(); S.base = r.commit; file.forEach(function (n) { fonte(n); delete S.file[n]; });
+      salvaBozza(); disegna(); segui(r.commit);
+    }).catch(function (x) { S.invio = false; if (solo) S.dati.avviso.attivo = S.orig.avviso.attivo; disegna(); rifiuto(x); });
+  }
+  function rifiuto(e) { if (e.stato === 401) return entra(e.message); messaggio(e.message); }
+  function segui(commit) {
+    var giri = 0; S.stato = "Salvato. Il sito si sta aggiornando: di solito bastano pochi minuti."; disegnaBarra();
+    (function chiedi() {
+      setTimeout(function () {
+        if (S.base !== commit) return;
+        api("esito?commit=" + commit).catch(function () { return {}; }).then(function (r) {
+          if (S.base !== commit) return;
+          if (r.stato === "online") { S.stato = ""; messaggio("Le modifiche sono online."); }
+          else if (r.stato === "errore") S.stato = "Il sito non si è aggiornato e resta com'era. In «Versioni» può tornare alla versione precedente.";
+          else if (++giri < 40 && r.stato !== "superata") return chiedi();
+          else S.stato = "";
+          disegnaBarra();
+        });
+      }, 15000);
+    })();
+  }
+  function caricaVersioni() {
+    var box = document.getElementById("versioni"); if (!box) return;
+    if (S.prova) { box.innerHTML = '<section class="scheda"><p>Quando il pannello sarà collegato, qui troverà l\'elenco delle pubblicazioni con data e contenuto.</p></section>'; return; }
+    api("storia").then(function (l) {
+      box.innerHTML = l.length ? '<ul class="elenco" style="margin-bottom:1rem">' + l.map(function (x, i) { return '<li style="grid-template-columns:minmax(0,1fr) auto"><div><h3>' + esc(new Date(x.quando).toLocaleString("it-IT", { dateStyle: "long", timeStyle: "short" })) + '</h3><p class="tenue">' + esc(x.cosa) + "</p></div>" + (i ? b("ripristina", x.commit, "Torni a questa versione") : '<span class="et v">attuale</span>') + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessuna pubblicazione.</p></section>';
+    }).catch(function (e) { box.innerHTML = '<div class="errore">' + esc(e.message) + "</div>"; });
+  }
+
+  // ---- Avvio ----
+  function entra(perche) {
+    menu.innerHTML = ""; barra.hidden = true;
+    corpo.innerHTML = '<form id="entra" class="scheda entra"><h1>Entri nel pannello</h1>' + (perche ? "<p>" + esc(perche) + "</p>" : "") + '<div class="errore" role="alert" hidden></div><div class="campo"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="b">Entri</button></form>';
+    document.getElementById("password").focus();
+  }
+  function parti(dati, base, daCapo) {
+    return bozza().catch(function () {}).then(function (v) {
+      S.orig = dati; S.dati = copia(dati); S.base = base; S.file = {};
+      if (S.prova && v && !v.base && !daCapo) { S.orig = v.orig; S.dati = v.dati; S.file = v.file; } // in prova si riprende da dove si era
+      else if (v && v.base && !daCapo) {
+        var scontro = false;
+        Object.keys(dati).forEach(function (n) { if (uguale(v.dati[n], v.orig[n])) return; S.dati[n] = v.dati[n]; if (!uguale(v.orig[n], dati[n])) scontro = true; });
+        if (scontro) S.base = v.base; // il servizio rifiuterà la pubblicazione e spiegherà che cosa fare
+        S.file = v.file || {};
+      }
+      usati().forEach(fonte);
+      salvaBozza(); disegna();
+    });
+  }
+  function carica(daCapo) { return api("dati").then(function (r) { return parti(r.dati, r.commit, daCapo); }); }
+  var limite = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {};
+  fetch(API + "stato", limite).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (r) {
+    S.prova = !r.pronto;
+    if (S.prova) return parti(window.DATI, "");
+    return r.entrato ? carica() : entra();
+  }).catch(rifiuto);
+})();

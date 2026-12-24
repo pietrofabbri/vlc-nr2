@@ -1,20 +1,16 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import foto, strutturati with context %}
+{% from "macro-enti.html" import foto, immagine, strutturati with context %}
 {% block titolo %}Chi siamo: la bottega di Ferrara · Volta la carta per enti e aziende{% endblock %}
 {% block descrizione %}Volta la carta è una bottega di Ferrara, in attività dal {{ dati.bottega.dal }}: legatoria artigiana, stampa digitale e casa editrice nella stessa sede, aperta al pubblico.{% endblock %}
 {% block head %}{{ strutturati("Chi siamo", [["Chi siamo", "chi-siamo.html"]]) }}{% endblock %}
 {% block contenuto %}
 <div class="pagina">
-  <h1>Una bottega aperta, dal {{ dati.bottega.dal }}</h1>
-  <p class="sezione__intro">Volta la carta è legatoria artigiana, stampa digitale e casa editrice nella stessa sede, in {{ dati.bottega.indirizzo|lower }} a Ferrara.</p>
-  {{ foto("foto della bottega") }}
+  <h1>{{ dati.testi.chi_siamo.titolo }}</h1>
+  <p class="sezione__intro">{{ dati.testi.chi_siamo.intro }}</p>
+  {% for f in dati.testi.chi_siamo.foto %}{{ immagine(f, "La bottega") }}{% else %}{{ foto("foto della bottega") }}{% endfor %}
   <h2>Che cosa significa per il suo ufficio</h2>
-  <ul>
-    <li><strong>Un solo interlocutore.</strong> Chi stampa, chi rilega e chi cura i testi lavorano insieme.</li>
-    <li><strong>Anche poche copie.</strong> La stampa digitale permette di produrre quello che serve e di ristampare in seguito.</li>
-    <li><strong>Lavori adatti a durare.</strong> Tela, pelle e carte fatte a mano senza acidi, scelte in base all'uso.</li>
-    <li><strong>Pratiche in ordine.</strong> Siamo sul MePA dal {{ dati.bottega.mepa }} e prepariamo i <a class="collegamento" href="acquisti-pa.html#documenti">documenti per l'affidamento</a>.</li>
-  </ul>
+  <ul>{% for x in dati.testi.chi_siamo.punti %}<li><strong>{{ x.titolo }}</strong> {{ x.testo }}</li>{% endfor %}</ul>
+  <p><a class="collegamento" href="acquisti-pa.html#documenti">I documenti per l'affidamento</a></p>
   <h2>Venga a vedere come lavoriamo</h2>
   <p>La bottega è sempre aperta al pubblico negli orari di lavoro: {{ dati.bottega.orari }}. Può vedere i materiali e i campioni e parlare con chi farà il suo lavoro.</p>
   <div class="azioni"><a class="bottone" href="contatti.html">Contatti e orari</a><a class="bottone bottone--chiaro" href="preventivo.html">Chieda un preventivo</a></div>

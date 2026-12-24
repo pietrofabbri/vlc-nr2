@@ -30,7 +30,7 @@
       <div class="richiesta__campi" data-se="prodotto={{ p.nome }}" hidden>
         {% for d in p.domande %}
         <label>{{ d.etichetta }}
-          <select name="{{ p.slug }}-{{ d.nome }}" data-etichetta="{{ d.etichetta }}"><option value="">Da definire</option>{% for o in d.opzioni %}<option>{{ o }}</option>{% endfor %}</select>
+          <select name="{{ p.slug }}-{{ loop.index }}" data-etichetta="{{ d.etichetta }}"><option value="">Da definire</option>{% for o in d.opzioni %}<option>{{ o }}</option>{% endfor %}</select>
         </label>
         {% endfor %}
       </div>

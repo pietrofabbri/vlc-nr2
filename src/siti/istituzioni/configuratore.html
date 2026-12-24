@@ -19,15 +19,15 @@
           data-intro="Buongiorno, vorremmo un preventivo per l'oggetto composto sul sito.">
       <div class="richiesta__campi">
         <label>Oggetto<select name="prodotto" data-etichetta="Oggetto"><option>Quaderno</option><option>Agenda</option><option>Diario</option><option>Album di fotografie</option></select></label>
-        <label>Formato<select name="formato" data-etichetta="Formato"><option>A4</option><option selected>A5</option><option>A6</option></select></label>
-        <label>Materiale della copertina<select name="materiale" data-etichetta="Materiale"><option>Tela</option><option>Similpelle</option><option>Pelle</option><option>Seta</option><option>Carta fatta a mano</option></select></label>
+        <label>Formato<select name="formato" data-etichetta="Formato">{% for x in dati.testi.configuratore.formati %}<option{% if x == "A5" %} selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+        <label>Materiale della copertina<select name="materiale" data-etichetta="Materiale">{% for x in dati.testi.configuratore.materiali %}<option>{{ x }}</option>{% endfor %}</select></label>
         <div data-se="prodotto=Quaderno|Diario" hidden><label>Pagine interne<select name="interno" data-etichetta="Pagine interne"><option>Righe</option><option>Quadretti</option><option>Bianche</option></select></label></div>
         <div data-se="prodotto=Agenda" hidden><label>Pagine interne<select name="interno-agenda" data-etichetta="Pagine interne"><option>Un giorno per pagina</option><option>Una settimana su due pagine</option><option>Tracciato nostro</option></select></label></div>
         <div data-se="prodotto=Album di fotografie" hidden><label>Pagine interne<select name="interno-album" data-etichetta="Pagine interne"><option>Fogli per foto da incollare</option><option>Pagine con le foto già stampate</option></select></label></div>
       </div>
       <fieldset class="colori"><legend>Colore</legend>
-        {% for n, c, t in [["Blu", "#26466D", "#E7D6A8"], ["Bordeaux", "#6B1E2A", "#E7D6A8"], ["Verde", "#1F4D45", "#E7D6A8"], ["Cuoio", "#8A4B2A", "#F6E8C8"], ["Nero", "#24262A", "#E7D6A8"], ["Naturale", "#D9CBB0", "#4A3520"]] %}
-        <label><input type="radio" name="colore" value="{{ n }}" data-colore="{{ c }}" data-scritta="{{ t }}" data-etichetta="Colore"{% if loop.first %} checked{% endif %}><i style="--c:{{ c }}"></i>{{ n }}</label>
+        {% for x in dati.testi.configuratore.colori %}
+        <label><input type="radio" name="colore" value="{{ x.nome }}" data-colore="{{ x.colore }}" data-scritta="{{ x.colore|scritta }}" data-etichetta="Colore"{% if loop.first %} checked{% endif %}><i style="--c:{{ x.colore }}"></i>{{ x.nome }}</label>
         {% endfor %}
       </fieldset>
       <div class="richiesta__campi">

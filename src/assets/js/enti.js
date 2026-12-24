@@ -117,5 +117,12 @@
     }).catch(function () { stato.textContent = "La ricerca non si è caricata. Ricarichi la pagina, oppure parta dai collegamenti qui sotto."; });
   }
 
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register(radice + "sw.js").catch(function () {});
+  // Avviso di chiusura: con le date compare solo in quei giorni
+  var chiusura = document.querySelector(".chiusura");
+  if (chiusura) {
+    var d = new Date(), oggi = [d.getFullYear(), ("0" + (d.getMonth() + 1)).slice(-2), ("0" + d.getDate()).slice(-2)].join("-");
+    chiusura.hidden = (chiusura.dataset.dal && oggi < chiusura.dataset.dal) || (chiusura.dataset.al && oggi > chiusura.dataset.al) || false;
+  }
+
+  try { navigator.serviceWorker.register(radice + "sw.js").catch(function () {}); } catch (e) { /* browser o cornice senza service worker */ }
 })();

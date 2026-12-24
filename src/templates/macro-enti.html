@@ -23,13 +23,18 @@
 {% if staging %}<div class="foto-manca">{{ manca(testo) }}</div>{% endif %}
 {% endmacro %}
 
+{% macro immagine(f, altrimenti="") %}
+<img src="{{ radice }}assets/foto/{{ f.file }}" alt="{{ f.testo or altrimenti }}" loading="lazy">
+{% endmacro %}
+
 {% macro da_prezzo(p) %}
 {% if p.prezzi.da is not none and p.prezzi.da is defined %}da {{ p.prezzi.da|euro }}{% else %}{{ manca("da … €", "Prezzo su preventivo") }}{% endif %}
 {% endmacro %}
 
 {% macro scheda(p) %}
 <li class="fornitura">
-  {% if p.lavori and p.lavori[0].foto %}<img src="{{ radice }}assets/lavori/{{ p.lavori[0].foto }}" alt="{{ p.lavori[0].titolo }}" loading="lazy">{% else %}{{ foto() }}{% endif %}
+  {% set f = (p.foto or (p.lavori|selectattr("foto")|map(attribute="foto")|first))|first %}
+  {% if f %}{{ immagine(f, p.nome) }}{% else %}{{ foto() }}{% endif %}
   <h3><a href="{{ radice }}servizi/{{ p.slug }}.html">{{ p.nome }}</a></h3>
   <p>{{ p.breve }}</p>
   <p class="fornitura__prezzo">{{ da_prezzo(p) }}</p>
@@ -39,11 +44,11 @@
 
 {% macro lavoro(l) %}
 <li class="fornitura">
-  {% if l.foto %}<img src="{{ radice }}assets/lavori/{{ l.foto }}" alt="{{ l.titolo }}" loading="lazy">{% endif %}
+  {% if l.foto %}{{ immagine(l.foto[0], l.titolo) }}{% endif %}
   <h3>{{ l.titolo }}</h3>
   <p>{{ l.testo }}</p>
   <dl class="dati">
-    <dt>Per</dt><dd>{{ l.nome or l.per }}</dd>
+    {% if l.per or (l.nome and l.autorizzato) %}<dt>Per</dt><dd>{{ l.nome if l.nome and l.autorizzato else l.per }}</dd>{% endif %}
     {% if l.quantita %}<dt>Quantità</dt><dd>{{ l.quantita }}</dd>{% endif %}
     {% if l.tempi %}<dt>Tempi</dt><dd>{{ l.tempi }}</dd>{% endif %}
   </dl>
@@ -58,7 +63,7 @@
 {# Ogni pagina che elenca domande le pubblica anche per i motori (FAQPage). #}
 {% macro domande(elenco) %}
 <div class="domande">
-{% for d, r in elenco %}<details class="tendina"><summary>{{ d }}</summary><div><p>{{ r }}</p></div></details>{% endfor %}
+{% for x in elenco %}<details class="tendina"><summary>{{ x.domanda }}</summary><div><p>{{ x.risposta }}</p></div></details>{% endfor %}
 </div>
 {% endmacro %}
 
@@ -66,7 +71,7 @@
 {% set b = dati.bottega %}
 {% set org = {"@type": ["Organization", "LocalBusiness"], "@id": base ~ "#bottega", "name": "Volta la carta", "legalName": b.ragione_sociale, "vatID": "IT" ~ b.piva, "foundingDate": b.dal|string,
   "address": {"@type": "PostalAddress", "streetAddress": b.indirizzo, "postalCode": b.cap_citta[:5], "addressLocality": "Ferrara", "addressRegion": "FE", "addressCountry": "IT"},
-  "openingHours": ["Mo-Fr 09:00-12:30", "Mo-Fr 15:00-18:30"], "areaServed": "IT"} %}
+  "openingHours": b.orari_schema, "areaServed": "IT"} %}
 {% if base %}{% set _ = org.update({"url": base}) %}{% endif %}
 {% set grafo = [org] %}
 {% if briciole %}
@@ -81,7 +86,7 @@
 {% endif %}
 {% if faq %}
 {% set q = [] %}
-{% for d, r in faq %}{% set _ = q.append({"@type": "Question", "name": d, "acceptedAnswer": {"@type": "Answer", "text": r}}) %}{% endfor %}
+{% for x in faq %}{% set _ = q.append({"@type": "Question", "name": x.domanda, "acceptedAnswer": {"@type": "Answer", "text": x.risposta}}) %}{% endfor %}
 {% set _ = grafo.append({"@type": "FAQPage", "mainEntity": q}) %}
 {% endif %}
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": grafo}|tojson }}</script>
