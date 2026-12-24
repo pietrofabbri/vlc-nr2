@@ -117,6 +117,17 @@
     }).catch(function () { stato.textContent = "La ricerca non si è caricata. Ricarichi la pagina, oppure parta dai collegamenti qui sotto."; });
   }
 
+  // GIF esplicative: partono quando si vedono e si possono fermare; con «riduci movimento» partono solo al clic
+  var fermo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("[data-gif]").forEach(function (box) {
+    var img = box.querySelector("img"), ferma = img.getAttribute("src"), b = document.createElement("button"), scelto = fermo;
+    b.type = "button";
+    var metti = function (va) { img.src = va ? box.dataset.gif : ferma; b.textContent = va ? "Fermi" : "Riveda"; b.setAttribute("aria-label", (va ? "Fermi" : "Riveda") + " l'animazione"); box.dataset.va = va ? "1" : ""; };
+    b.addEventListener("click", function () { scelto = true; metti(!box.dataset.va); });
+    box.append(b); metti(false);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (v) { if (!scelto) metti(v[0].isIntersecting); }, { threshold: 0.6 }).observe(box);
+  });
+
   // Avviso di chiusura: con le date compare solo in quei giorni
   var chiusura = document.querySelector(".chiusura");
   if (chiusura) {

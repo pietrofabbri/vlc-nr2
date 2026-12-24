@@ -1,14 +1,25 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import lavori_o_segnaposto, strutturati with context %}
+{% from "macro-enti.html" import lavori, strutturati with context %}
 {% block titolo %}Lavori eseguiti per enti e aziende · Volta la carta{% endblock %}
 {% block descrizione %}Lavori di legatoria e stampa realizzati per enti pubblici e aziende: che cosa abbiamo fatto, quantità e tempi.{% endblock %}
 {% block head %}{{ strutturati("Lavori eseguiti", [["Lavori eseguiti", "lavori.html"]]) }}{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
   <h1>Lavori eseguiti</h1>
-  <p class="sezione__intro">Per ogni lavoro indichiamo che cos'è, quantità e tempi. Il nome del cliente compare solo se ci ha autorizzati per iscritto.</p>
-  {{ lavori_o_segnaposto(dati.lavori.lavori) }}
-  <div class="avviso"><p>Cerca un lavoro simile al suo? <a class="collegamento" href="preventivo.html?tipo=informazioni">Ce lo descriva</a>: le mandiamo esempi e, se serve, un campione.</p></div>
-  <p class="nota">Abbiamo lavorato per lei e possiamo citare il suo ente? <a href="autorizzazione.html">Il modulo di autorizzazione</a>.</p>
+  {% if dati.lavori.lavori %}
+  <p class="sezione__intro">Che cos'è, quante copie, quanto tempo.</p>
+  {{ lavori(dati.lavori.lavori) }}
+  <p>Cerca un lavoro simile al suo? <a class="collegamento" href="preventivo.html?tipo=informazioni">Ce lo descriva</a>.</p>
+  {% else %}
+  <p class="sezione__intro">Qui pubblicheremo le foto dei lavori, con quantità e tempi. Intanto può toccarli con mano.</p>
+  <div class="tranquillo" style="margin-top:1.5rem">
+    <div>{{ schema("campione") }}<p><strong><a href="preventivo.html?tipo=campione">Chieda un campione</a></strong>Glielo spediamo in ufficio</p></div>
+    <div>{{ schema("lavoro") }}<p><strong><a href="contatti.html">Venga in bottega</a></strong>È sempre aperta al pubblico</p></div>
+    <div>{{ schema("richiesta") }}<p><strong><a href="preventivo.html?tipo=informazioni">Ci descriva il lavoro</a></strong>Le mandiamo esempi simili</p></div>
+  </div>
+  {% endif %}
+  <h2>Com'è fatto un volume</h2>
+  {{ schema("volume") }}
+  <p class="nota" style="margin-top:2rem">Il nome di un cliente compare solo con il suo sì scritto. <a href="autorizzazione.html">Il modulo di autorizzazione</a></p>
 </div>
 {% endblock %}

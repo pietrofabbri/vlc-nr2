@@ -6,17 +6,17 @@
   {
    "id": "programmata",
    "nome": "Programmata",
-   "testo": "La data si concorda con anticipo. È la fascia più conveniente."
+   "testo": "Data decisa in anticipo: la più conveniente."
   },
   {
    "id": "normale",
    "nome": "Normale",
-   "testo": "Per chi ha una scadenza ordinaria."
+   "testo": "Per una scadenza ordinaria."
   },
   {
    "id": "urgente",
    "nome": "Urgente",
-   "testo": "Quando la data è vicina. Possibile anche una consegna parziale."
+   "testo": "Data vicina, anche con una consegna parziale."
   }
  ],
  "prodotti": [
@@ -28,7 +28,7 @@
     "biblioteche",
     "universita"
    ],
-   "breve": "Annate di riviste e periodici riunite in volumi rigidi, con titolo e anno sul dorso.",
+   "breve": "Le annate diventano volumi uguali tra loro.",
    "risposta": "Rileghiamo annate di riviste e periodici in volumi rigidi, con titolo, anno e numero sul dorso, uguali tra loro sullo scaffale.",
    "voci": [
     "Copertina rigida in tela, similpelle o pelle",
@@ -88,7 +88,7 @@
     "archivi",
     "universita"
    ],
-   "breve": "Libri d'uso, copie e fascicoli rilegati o con una copertina nuova.",
+   "breve": "Copertina nuova per libri, copie e fascicoli.",
    "risposta": "Rileghiamo libri, copie e fascicoli con copertina rigida, oppure rifacciamo la copertina ai volumi consumati dall'uso.",
    "voci": [
     "Copertina rigida, brossura o spirale",
@@ -139,7 +139,7 @@
     "comuni",
     "archivi"
    ],
-   "breve": "Registri rigidi con pagine numerate, intestazione e colonne su misura.",
+   "breve": "Con le colonne e l'intestazione del suo ufficio.",
    "risposta": "Realizziamo registri rigidi con pagine numerate, stampati con l'intestazione e le colonne che servono al suo ufficio.",
    "voci": [
     "Numerazione delle pagine già stampata",
@@ -198,7 +198,7 @@
    "enti": [
     "comuni"
    ],
-   "breve": "Delibere, determine e ordinanze raccolte in volumi per anno, con indice e titolo sul dorso.",
+   "breve": "Un volume per anno, anche partendo dai PDF.",
    "risposta": "Rileghiamo delibere, determine e ordinanze in volumi rigidi divisi per anno e per organo, con titolo e numeri sul dorso.",
    "voci": [
     "Volumi divisi per anno, organo o numero",
@@ -252,7 +252,7 @@
     "universita",
     "musei"
    ],
-   "breve": "Libri firma, volumi e quaderni rilegati a mano per ospiti, premi e ricorrenze. Anche in pochi esemplari.",
+   "breve": "Libri firma e volumi a mano, anche in pochi esemplari.",
    "risposta": "Creiamo doni istituzionali in carta e pelle rilegati a mano, con stemma o dedica: libri firma, cartelle, quaderni e volumi, anche in pochi esemplari.",
    "voci": [
     "Libri firma per cerimonie, mostre e visite ufficiali",
@@ -312,7 +312,7 @@
    "enti": [
     "universita"
    ],
-   "breve": "Quaderni rigidi con pagine numerate e spazi per data e firma.",
+   "breve": "Pagine numerate, spazio per data e firma.",
    "risposta": "Realizziamo quaderni di laboratorio rigidi, con pagine numerate e spazi per data e firma, intestati al dipartimento o all'azienda.",
    "voci": [
     "Pagine numerate",
@@ -362,7 +362,7 @@
     "universita",
     "comuni"
    ],
-   "breve": "Attestati, diplomi e pergamene stampati su carte pregiate, anche con i nomi già inseriti.",
+   "breve": "Carte pregiate, con i nomi già inseriti.",
    "risposta": "Stampiamo attestati, diplomi e pergamene su carte pregiate, con i nomi già inseriti da un elenco e, se serve, con una cartella rigida.",
    "voci": [
     "Carta d'Amalfi, Fabriano o fatta a mano",
@@ -411,7 +411,7 @@
     "universita",
     "musei"
    ],
-   "breve": "Dai testi dei relatori al volume stampato, con ISBN se serve.",
+   "breve": "Dai testi dei relatori al volume con ISBN.",
    "risposta": "Curiamo, impaginiamo, stampiamo e rileghiamo gli atti di convegno; con la nostra casa editrice il volume può avere il suo ISBN.",
    "voci": [
     "Impaginazione dei testi dei relatori",
@@ -464,7 +464,7 @@
     "musei"
    ],
    "senza_tempi": true,
-   "breve": "Quando la data è vicina: le diciamo subito la prima data possibile.",
+   "breve": "Le diciamo subito la prima data possibile.",
    "risposta": "Se la data è vicina, ci scriva quando le serve il lavoro: le proponiamo la prima data possibile e, se aiuta, una prima consegna parziale.",
    "voci": [
     "Risposta con la prima data possibile",
@@ -496,7 +496,7 @@
    "nome": "Registri e libri sociali",
    "aziende": true,
    "enti": [],
-   "breve": "Libri dei soci, delle assemblee e degli amministratori, con pagine numerate.",
+   "breve": "Soci, assemblee e amministratori, con pagine numerate.",
    "risposta": "Rileghiamo libri sociali e registri aziendali con pagine numerate e intestazione della società su ogni pagina.",
    "voci": [
     "Libro dei soci, delle assemblee, degli amministratori",
@@ -542,7 +542,7 @@
    "enti": [
     "musei"
    ],
-   "breve": "Cataloghi, libri d'anniversario e pubblicazioni, anche in poche copie.",
+   "breve": "Cataloghi e libri d'anniversario, anche in poche copie.",
    "risposta": "Impaginiamo, stampiamo e rileghiamo cataloghi e libri aziendali in piccola tiratura, dalla brossura alla copertina rigida.",
    "voci": [
     "Cataloghi di prodotti e di mostre",
@@ -588,7 +588,7 @@
     "universita"
    ],
    "configura": true,
-   "breve": "Con logo, colori e pagine scelti da lei. Si compongono con il configuratore.",
+   "breve": "Con logo, colori e pagine scelti da lei.",
    "risposta": "Realizziamo quaderni, taccuini, agende e diari con logo o nome in copertina: formato, materiale, colore e pagine interne si scelgono nel configuratore.",
    "voci": [
     "Copertina rigida o morbida",
@@ -634,7 +634,7 @@
     "musei"
    ],
    "configura": true,
-   "breve": "Album rilegati a mano per eventi, inaugurazioni e raccolte d'archivio.",
+   "breve": "Rilegati a mano, per eventi e raccolte.",
    "risposta": "Rileghiamo a mano album di fotografie in tela, seta, pelle o carte fatte a mano, con titolo in copertina.",
    "voci": [
     "Fogli per fotografie da incollare o pagine già stampate",

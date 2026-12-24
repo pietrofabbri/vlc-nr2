@@ -48,7 +48,7 @@ async function entrato(richiesta, env) {
 async function entra(corpo, env) {
   if (!uguali(await firma(env, "p:" + String(corpo.password || "")), await firma(env, "p:" + env.PANNELLO_PASSWORD))) {
     await new Promise((r) => setTimeout(r, 1500));
-    throw new Errore(401, "La password non è corretta. Controlli maiuscole e spazi, poi riprovi.");
+    throw new Errore(401, "La password non è corretta. Controlla maiuscole e spazi, poi riprova.");
   }
   const scade = String(Date.now() + ORE * 3600e3);
   return risposta({ entrato: true }, 200, biscotto(scade + "." + await firma(env, scade), ORE * 3600));
@@ -56,7 +56,7 @@ async function entra(corpo, env) {
 
 // ---- GitHub ----
 async function github(env, percorso, opzioni = {}) {
-  const r = await fetch(`https://api.github.com/repos/${REPO}/${percorso}`, {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${percorso && "/" + percorso}`, {
     method: opzioni.corpo ? opzioni.metodo || "POST" : "GET",
     headers: {
       Authorization: `Bearer ${env.PANNELLO_GITHUB_TOKEN}`,
@@ -68,7 +68,7 @@ async function github(env, percorso, opzioni = {}) {
   });
   if (r.ok) return opzioni.grezzo ? r : r.json();
   if (r.status === 401 || r.status === 403) throw new Errore(502, "Il collegamento con GitHub è scaduto o non ha i permessi. Le modifiche restano in questo browser: va rinnovato il token.");
-  const e = new Errore(502, `GitHub non ha risposto come previsto (${r.status}). Le modifiche restano in questo browser: riprovi tra qualche minuto.`);
+  const e = new Errore(502, `GitHub non ha risposto come previsto (${r.status}). Le modifiche restano in questo browser: riprova tra qualche minuto.`);
   e.github = r.status;
   throw e;
 }
@@ -92,7 +92,7 @@ async function salva(env, base, voci, messaggio) {
   try {
     await github(env, `git/refs/heads/${RAMO}`, { metodo: "PATCH", corpo: { sha: commit.sha, force: false } });
   } catch (e) {
-    if (e.github === 422) throw new Errore(409, "Il sito è stato aggiornato proprio ora da un'altra parte. Prema di nuovo «Pubblichi».");
+    if (e.github === 422) throw new Errore(409, "Il sito è stato aggiornato proprio ora da un'altra parte. Premi di nuovo «Pubblica».");
     throw e;
   }
   return commit.sha;
@@ -106,7 +106,7 @@ const FORMA = {
     && new Set(d.prodotti.map((p) => p.slug)).size === d.prodotti.length,
   prezzi: (d) => elenco(d.prodotti) && d.prodotti.every((p) => /^[a-z0-9-]{1,80}$/.test(p.slug)),
   lavori: (d) => elenco(d.lavori) && d.lavori.every((l) => l.titolo && elenco(l.foto) && typeof l.autorizzato === "boolean" && (l.autorizzato || !l.nome)),
-  documenti: (d) => elenco(d.documenti) && d.documenti.every((x) => x.nome && /^((assets\/)?documenti\/[a-z0-9-]+\.pdf)?$/.test(x.file)),
+  documenti: (d) => elenco(d.documenti) && d.documenti.every((x) => x.nome && typeof x.pubblico === "boolean" && /^((assets\/)?documenti\/[a-z0-9-]+\.pdf)?$/.test(x.file)),
   testi: (d) => ["home", "aziende", "pa", "chi_siamo", "configuratore"].every((k) => d[k] && typeof d[k] === "object")
     && d.configuratore.colori.every((c) => /^#[0-9a-f]{6}$/i.test(c.colore)),
   enti: (d) => elenco(d.enti) && d.enti.every((e) => /^[a-z0-9-]{1,80}$/.test(e.slug)),
@@ -118,8 +118,8 @@ const TIPI = { jpg: ["foto", "/9j/"], png: ["foto", "iVBORw0KGgo"], webp: ["foto
 function controllaFile(f) {
   const m = /^[a-z0-9-]{1,100}\.(jpg|png|webp|pdf)$/.exec(f.nome || "");
   const contenuto = String(f.contenuto || "");
-  if (!m || !contenuto.startsWith(TIPI[m[1]][1]) || !/^[A-Za-z0-9+/]+=*$/.test(contenuto)) throw new Errore(400, `Il file «${f.nome}» non è una foto o un PDF leggibile. Lo tolga e lo carichi di nuovo.`);
-  if (contenuto.length * 0.75 > MAX_FILE) throw new Errore(400, `Il file «${f.nome}» supera gli 8 MB. Ne carichi uno più leggero.`);
+  if (!m || !contenuto.startsWith(TIPI[m[1]][1]) || !/^[A-Za-z0-9+/]+=*$/.test(contenuto)) throw new Errore(400, `Il file «${f.nome}» non è una foto o un PDF leggibile. Toglilo e caricalo di nuovo.`);
+  if (contenuto.length * 0.75 > MAX_FILE) throw new Errore(400, `Il file «${f.nome}» supera gli 8 MB. Caricane uno più leggero.`);
   return `src/assets/${TIPI[m[1]][0]}/${f.nome}`;
 }
 
@@ -129,16 +129,23 @@ async function pubblica(corpo, env) {
   for (const n of nomi) {
     let valido = false;
     try { valido = DATI.includes(n) && FORMA[n](corpo.dati[n]); } catch { /* forma sbagliata */ }
-    if (!valido) throw new Errore(400, `Nella sezione «${n}» manca un dato necessario, per esempio un nome o un titolo. La controlli e riprovi.`);
+    if (!valido) throw new Errore(400, `Nella sezione «${n}» manca un dato necessario, per esempio un nome o un titolo. Controllala e riprova.`);
   }
-  if (!/^[0-9a-f]{40}$/.test(corpo.base || "")) throw new Errore(400, "Ricarichi il pannello e riprovi.");
+  if (!/^[0-9a-f]{40}$/.test(corpo.base || "")) throw new Errore(400, "Ricarica il pannello e riprova.");
   const file = (corpo.file || []).map((f) => [controllaFile(f), f.contenuto]);
+
+  // Un PDF privato si salva solo se la repo è privata: in una repo pubblica resterebbe leggibile nella cronologia
+  const pubblici = new Set((corpo.dati.documenti?.documenti || []).filter((d) => d.pubblico).map((d) => d.file.split("/").pop()));
+  const privato = (corpo.file || []).find((f) => f.nome.endsWith(".pdf") && !pubblici.has(f.nome));
+  if (privato && !(await github(env, "")).private) {
+    throw new Errore(409, "L'archivio del sito su GitHub è ancora pubblico: un documento privato lì sarebbe leggibile da chiunque. Rendi privato l'archivio, oppure togli il file, e pubblica di nuovo.");
+  }
 
   const testa = await cima(env);
   if (testa !== corpo.base) {
     const [prima, ora] = await Promise.all([impronte(env, corpo.base), impronte(env, testa)]);
     const cambiati = nomi.filter((n) => prima[percorsoDati(n)] !== ora[percorsoDati(n)]);
-    if (cambiati.length) throw new Errore(409, "Qualcun altro ha pubblicato modifiche nella stessa sezione dopo che lei ha aperto il pannello. Apra «Versioni» e scelga «Riparta dal sito attuale».");
+    if (cambiati.length) throw new Errore(409, "Qualcun altro ha pubblicato modifiche nella stessa sezione dopo che hai aperto il pannello. Apri «Versioni» e scegli «Riparti dal sito attuale».");
   }
   const voci = nomi.map((n) => ({ path: percorsoDati(n), mode: "100644", type: "blob", content: JSON.stringify(corpo.dati[n], null, 1) + "\n" }));
   for (const [percorso, contenuto] of file) {
@@ -191,11 +198,11 @@ async function instrada(richiesta, env) {
   let corpo = {};
   if (richiesta.method === "POST") {
     if (richiesta.headers.get("Origin") !== url.origin) throw new Errore(403, "Richiesta non ammessa.");
-    if (Number(richiesta.headers.get("Content-Length") || 0) > MAX_RICHIESTA) throw new Errore(413, "Troppe foto insieme. Ne pubblichi una parte per volta.");
-    try { corpo = await richiesta.json(); } catch { throw new Errore(400, "Richiesta non leggibile. Ricarichi il pannello e riprovi."); }
+    if (Number(richiesta.headers.get("Content-Length") || 0) > MAX_RICHIESTA) throw new Errore(413, "Troppe foto insieme. Pubblicane una parte per volta.");
+    try { corpo = await richiesta.json(); } catch { throw new Errore(400, "Richiesta non leggibile. Ricarica il pannello e riprova."); }
   }
   if (via === "POST entra") return entra(corpo, env);
-  if (!dentro) throw new Errore(401, "Per sicurezza la sessione è scaduta. Entri di nuovo: le modifiche sono ancora qui.");
+  if (!dentro) throw new Errore(401, "Per sicurezza la sessione è scaduta. Entra di nuovo: le modifiche sono ancora qui.");
   switch (via) {
     case "POST esci": return risposta({ entrato: false }, 200, biscotto("", 0));
     case "GET dati": { const commit = await cima(env); return risposta({ commit, dati: await leggiDati(env, commit) }); }
@@ -216,7 +223,7 @@ export default {
     } catch (e) {
       if (e instanceof Errore) return risposta({ errore: e.message }, e.stato);
       console.error(e);
-      return risposta({ errore: "Qualcosa non ha funzionato. Le modifiche restano in questo browser: riprovi tra qualche minuto." }, 500);
+      return risposta({ errore: "Qualcosa non ha funzionato. Le modifiche restano in questo browser: riprova tra qualche minuto." }, 500);
     }
   },
 };

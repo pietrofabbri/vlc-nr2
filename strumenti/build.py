@@ -38,6 +38,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from disegni import disegno, schema, tela  # noqa: E402
 from documenti import genera as genera_documenti  # noqa: E402
 
 RADICE = Path(__file__).resolve().parent.parent
@@ -131,11 +132,11 @@ def manca(staging: bool, testo: str, altrimenti: str = "") -> Markup:
     return Markup(f'<span class="manca">[{escape(testo)}]</span>') if staging else escape(altrimenti)
 
 
-def fascia_prezzo(prodotto: dict, tempo: str, staging: bool) -> str:
-    """Testo di una fascia: 'da 12 € a 18 €', 'da 12 €', oppure un segnaposto in prova."""
+def fascia_prezzo(prodotto: dict, tempo: str) -> str:
+    """Testo di una fascia: 'da 12 € a 18 €', 'da 12 €'. Vuoto se il prezzo manca (il pannello lo segnala)."""
     f = prodotto["prezzi"].get(tempo) or {}
     if f.get("da") is None:
-        return "[da … €]" if staging else ""
+        return ""
     return f"da {euro(f['da'])}" + (f" a {euro(f['a'])}" if f.get("a") is not None else "")
 
 
@@ -176,7 +177,7 @@ def completa_testi(nodo, valori: dict):
 
 
 def prepara_forniture(dati: dict) -> None:
-    """Dati del sito enti e aziende: testi completati, servizi nascosti e documenti scaduti tolti."""
+    """Dati del sito enti e aziende: testi completati, tolti i servizi nascosti e i documenti privati o scaduti."""
     b, forn = dati["bottega"], dati["forniture"]
     b["orari_schema"] = [f"{GIORNI_SCHEMA[g]} {f}" for g, fasce in b["orari"].items() for f in fasce]
     b["orari"] = orari_in_parole(b["orari"])
@@ -186,7 +187,7 @@ def prepara_forniture(dati: dict) -> None:
     dati["forniture"]["prodotti"] = [p for p in dati["forniture"]["prodotti"] if not p["nascosto"]]
     oggi = dt.date.today().isoformat()
     for d in dati["documenti"]["documenti"]:
-        if d["scadenza"] and d["scadenza"] < oggi:
+        if not d["pubblico"] or (d["scadenza"] and d["scadenza"] < oggi):
             d["file"] = ""
 
 
@@ -198,12 +199,19 @@ def file_caricati(dati: dict) -> set[str]:
 
 
 def pubblica_pannello(out: Path, originali: dict) -> None:
-    """Il pannello parte dai dati salvati nella repo; senza il servizio _worker.js funziona in prova, con questi."""
+    """Il pannello legge i dati dalla repo; finché non è collegato funziona in prova con dati.js, che è pubblico: solo ciò che il sito mostra già."""
     pannello = SRC / "pannello"
     shutil.copytree(pannello, out / "pannello", ignore=shutil.ignore_patterns("_worker.js"))
+    originali = {n: {k: v for k, v in d.items() if k not in ("nota", "fonte")} for n, d in originali.items()}
     originali["bottega"] = {k: v for k, v in originali["bottega"].items() if k not in ("telefono", "email")}  # mai in chiaro
     originali["lavori"] = {**originali["lavori"], "lavori": [x if x["autorizzato"] else {**x, "nome": ""} for x in originali["lavori"]["lavori"]]}
-    (out / "pannello" / "dati.js").write_text(f"window.DATI = {json.dumps(originali, ensure_ascii=False)};\n", encoding="utf-8")
+    visibili = [p for p in originali["forniture"]["prodotti"] if not p["nascosto"]]
+    slug = {p["slug"] for p in visibili}
+    originali["forniture"]["prodotti"] = visibili
+    originali["prezzi"]["prodotti"] = [p for p in originali["prezzi"]["prodotti"] if p["slug"] in slug]
+    originali["documenti"]["documenti"] = [d if d["pubblico"] else {**d, "file": ""} for d in originali["documenti"]["documenti"]]
+    collegato = os.environ.get("PANNELLO_PASSWORD") and os.environ.get("PANNELLO_GITHUB_TOKEN")  # allora i dati arrivano solo dopo l'accesso
+    (out / "pannello" / "dati.js").write_text(f"window.DATI = {'null' if collegato else json.dumps(originali, ensure_ascii=False)};\n", encoding="utf-8")
     shutil.copy(pannello / "_worker.js", out / "_worker.js")
     (out / "_routes.json").write_text('{"version": 1, "include": ["/api/*"], "exclude": []}\n', encoding="utf-8")
     (out / "_headers").write_text(
@@ -226,7 +234,7 @@ def unisci_forniture(dati: dict) -> None:
 
 def rifinisci_enti(out: Path, dati: dict, base: str, staging: bool) -> None:
     """Dopo le pagine: PDF, indice della ricerca, service worker, mappa del sito, llms.txt, reindirizzamenti."""
-    genera_documenti(out / "documenti", dati, base, staging, lambda p, t: fascia_prezzo(p, t, staging))
+    genera_documenti(out / "documenti", dati, base, fascia_prezzo)
     pagine = []
     for f in sorted(out.rglob("*.html")):
         html, percorso = f.read_text(encoding="utf-8"), f.relative_to(out).as_posix()
@@ -290,6 +298,7 @@ def main() -> None:
     env.filters["euro"] = euro
     env.filters["giorno"] = giorno
     env.filters["scritta"] = scritta_su
+    env.globals.update(disegno=lambda *a: Markup(disegno(*a)), schema=lambda n: Markup(schema(n)), tela=tela)
     env.filters["url"] = lambda s: quote(s, safe="")
     staging = not a.produzione
     conti = []
@@ -299,7 +308,7 @@ def main() -> None:
         recapiti = {"telefono": bottega["telefono"], "email": sito.get("email") or bottega["email"]}
         portale = radice + ("../" if sito.get("cartella") else "")
         if a.anteprima:  # il portale resta sull'ambiente di prova di GitHub Pages
-            portale = siti.get("prova_portale", "")
+            portale = os.environ.get("PROVA_PORTALE") or siti.get("prova_portale", "")
 
         def vai(s: dict, percorso: str = "") -> str:
             if s.get("url"):  # dominio definitivo
@@ -321,7 +330,7 @@ def main() -> None:
 
         return {"base": sito.get("url") or (sito.get("anteprima", "") if a.anteprima else ""),
                 "manca": lambda testo, altrimenti="": manca(staging, testo, altrimenti),
-                "fascia": lambda p, t: fascia_prezzo(p, t, staging),
+                "fascia": fascia_prezzo,
                 "dati": dati, "staging": staging, "sito": sito, "radice": radice, "portale": portale, "vai": vai,
                 "rivela": lambda tipo, etichetta="", oggetto="", testo="", classe="rivela": rivela(recapiti, tipo, etichetta, oggetto, testo, classe),
                 "cifrato": offusca(recapiti["email"])}

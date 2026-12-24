@@ -1,5 +1,5 @@
 {
- "nota": "Documenti per gli uffici acquisti. «generato»: il PDF lo crea strumenti/documenti.py. Gli altri si caricano dal pannello in src/assets/documenti/; senza file, o dopo la scadenza, il documento si chiede per email. «fiscali»: dati fissi ancora da completare.",
+ "nota": "Documenti per gli uffici acquisti. «generato»: il PDF lo crea strumenti/documenti.py. Gli altri si caricano dal pannello in src/assets/documenti/; senza file, o dopo la scadenza, il documento si chiede per email. «pubblico»: false tiene il file nell'archivio e sul sito mostra «Lo chieda per email» (decisione 0008). «fiscali»: dati fissi ancora da completare.",
  "fiscali": {
   "codice_destinatario": "",
   "rea": "",
@@ -13,7 +13,8 @@
    "file": "documenti/come-acquistarci-sul-mepa.pdf",
    "id": "foglio-mepa",
    "generato": true,
-   "scadenza": ""
+   "scadenza": "",
+   "pubblico": true
   },
   {
    "nome": "Scheda fornitore",
@@ -21,7 +22,8 @@
    "file": "documenti/scheda-fornitore.pdf",
    "id": "scheda-fornitore",
    "generato": true,
-   "scadenza": ""
+   "scadenza": "",
+   "pubblico": true
   },
   {
    "nome": "Listino con codici MePA",
@@ -29,7 +31,8 @@
    "file": "documenti/listino.pdf",
    "id": "listino",
    "generato": true,
-   "scadenza": ""
+   "scadenza": "",
+   "pubblico": true
   },
   {
    "nome": "Dichiarazione sul conto corrente dedicato",
@@ -37,7 +40,8 @@
    "file": "",
    "id": "conto-dedicato",
    "generato": false,
-   "scadenza": ""
+   "scadenza": "",
+   "pubblico": false
   },
   {
    "nome": "Dichiarazioni per gli affidamenti diretti",
@@ -45,7 +49,8 @@
    "file": "",
    "id": "dichiarazioni",
    "generato": false,
-   "scadenza": ""
+   "scadenza": "",
+   "pubblico": false
   },
   {
    "nome": "Regolarità contributiva (DURC)",
@@ -53,7 +58,8 @@
    "file": "",
    "id": "durc",
    "generato": false,
-   "scadenza": ""
+   "scadenza": "",
+   "pubblico": false
   },
   {
    "nome": "Iscrizione al Registro delle imprese",
@@ -61,7 +67,8 @@
    "file": "",
    "id": "visura",
    "generato": false,
-   "scadenza": ""
+   "scadenza": "",
+   "pubblico": false
   }
  ]
 }

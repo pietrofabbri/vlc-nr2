@@ -10,7 +10,7 @@ Ambiente di prova dei siti di Volta la carta (decisione 0004): portale + casa ed
 
 ## Regole del sito
 
-- Si dà del **lei** in tutti e tre i siti. Le tesi (rt2) danno del tu.
+- Si dà del **lei** in tutti e tre i siti; nel pannello del **tu**. Le tesi (rt2) danno del tu.
 - Non citare i siti attuali: si collegano solo i siti di prova (`vai()` in `build.py`).
 - **Niente carrello**: libri, negozio e preventivi passano da moduli che preparano l'email (decisione 0002).
 - Telefono ed email mai in chiaro: si usa `rivela(...)` nei template.
@@ -19,7 +19,7 @@ Ambiente di prova dei siti di Volta la carta (decisione 0004): portale + casa ed
 - Selettore «I siti di Volta la carta» in cima a ogni pagina, tranne nel sito enti e aziende, dove sta solo nel piè di pagina (decisione 0006): dati in `src/data/siti.json` (menu, piè di pagina, email di ogni sito). Quando un sito passa al suo dominio si scrive `url` lì.
 - Dati dei siti: `negozio.json` e `materiali.json` (bottega); `forniture.json`, `prezzi.json`, `lavori.json`, `documenti.json`, `enti.json`, `servizi.json`, `testi.json`, `avviso.json` (istituzioni).
 - Pannello del titolare (decisione 0007) in `src/pannello/`: scrive su `main` i file di dati qui sopra, `bottega.json` e le foto. Prima di modificarli `git pull`; se cambia la forma di un dato si aggiornano anche `pannello.js` e `_worker.js`.
-- Enti e aziende: prezzi, codici e lavori mancanti restano segnaposto (`manca(...)`), mai inventati. Nome di un cliente solo con autorizzazione scritta.
+- Enti e aziende: prezzi, codici e lavori mancanti non si inventano e non si segnalano nelle pagine: si legge «su preventivo» o niente, e il pannello li elenca (decisione 0008). Poco testo: prima un disegno (`strumenti/disegni.py`, `gif.py`, stile in `enti.css`). Documenti privati salvo `pubblico: true`. Nome di un cliente solo con autorizzazione scritta.
 - Catalogo dei libri in `src/data/libri.csv` (copia dal second brain), collane in `src/data/collane.json`.
 - Anteprima: `python3 strumenti/build.py`, poi apri `dist/index.html` con un server locale.
 - Domini temporanei (decisione 0005): casa editrice ed enti su Cloudflare Pages, indirizzi nel campo `anteprima` di `siti.json`, build con `--anteprima`; li pubblica l'Action a ogni push su `main`.

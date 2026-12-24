@@ -1,6 +1,6 @@
 // Pannello del titolare per il sito enti e aziende.
 // Con il servizio /api (vedi _worker.js) legge e pubblica i dati della repo; senza, funziona in prova con dati.js.
-// Le modifiche restano in bozza nel browser (IndexedDB) finché non si preme «Pubblichi».
+// Le modifiche restano in bozza nel browser (IndexedDB) finché non si preme «Pubblica».
 (function () {
   "use strict";
   var GIORNI = [["lun", "Lunedì"], ["mar", "Martedì"], ["mer", "Mercoledì"], ["gio", "Giovedì"], ["ven", "Venerdì"], ["sab", "Sabato"], ["dom", "Domenica"]];
@@ -44,7 +44,7 @@
     clearTimeout(attesa);
     attesa = setTimeout(function () {
       bozza({ orig: S.orig, dati: S.dati, base: S.base, file: S.file }).catch(function () {
-        if (!avvisato) messaggio("Questo browser non conserva la bozza: pubblichi prima di chiudere la pagina.");
+        if (!avvisato) messaggio("Questo browser non conserva la bozza: pubblica prima di chiudere la pagina.");
         avvisato = true;
       });
     }, 300);
@@ -60,7 +60,7 @@
   function conAnnulla(testo, fai) { // ogni eliminazione si può annullare
     var prima = copia(S.dati);
     fai(); cambiato(); disegna();
-    messaggio(testo, "Annulli", function () { S.dati = prima; cambiato(); disegna(); });
+    messaggio(testo, "Annulla", function () { S.dati = prima; cambiato(); disegna(); });
   }
 
   function api(via, corpoRichiesta) {
@@ -68,7 +68,7 @@
     return fetch(API + via, o).catch(function () { throw new Error("Non c'è collegamento a internet. Le modifiche restano in questo browser."); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (r.ok) return d;
-        var e = new Error(d.errore || "Il pannello non risponde (" + r.status + "). Riprovi tra qualche minuto.");
+        var e = new Error(d.errore || "Il pannello non risponde (" + r.status + "). Riprova tra qualche minuto.");
         e.stato = r.status;
         throw e;
       });
@@ -77,7 +77,7 @@
 
   // ---- Che cosa è cambiato ----
   var NOMI = { nome: "Nome", titolo: "Titolo", breve: "Descrizione breve", risposta: "Presentazione", voci: "Che cosa comprende", foto: "Foto", nascosto: "Nascosto", mepa: "Sul MePA", aziende: "Per le aziende", enti: "Per gli enti", configura: "Nel configuratore", senza_tempi: "Senza tempi di consegna", domande: "Domande del modulo", faq: "Domande frequenti",
-    codice: "Codice MePA", da: "Prezzo di partenza", programmata: "Consegna programmata", normale: "Consegna normale", urgente: "Consegna urgente", testo: "Testo", quantita: "Quantità", tempi: "Tempi", per: "Cliente senza nome", ente: "Tipo di cliente", autorizzato: "Nome autorizzato", prodotto: "Servizio", file: "File", scadenza: "Scadenza", consiglio: "Consiglio",
+    codice: "Codice MePA", da: "Prezzo di partenza", programmata: "Consegna programmata", normale: "Consegna normale", urgente: "Consegna urgente", testo: "Testo", quantita: "Quantità", tempi: "Tempi", per: "Cliente senza nome", ente: "Tipo di cliente", autorizzato: "Nome autorizzato", prodotto: "Servizio", file: "File", scadenza: "Scadenza", pubblico: "Scaricabile dal sito", consiglio: "Consiglio",
     attivo: "Attivo", dal: "Dal", al: "Al", sotto: "Sottotitolo", in_evidenza: "Servizi in evidenza", intro: "Introduzione", punti: "Punti", fine_anno: "Date di fine anno", materiali: "Materiali", formati: "Formati", colori: "Colori" };
   function inBreve(v, k) {
     if (v === null || v === undefined || v === "") return "vuoto";
@@ -168,7 +168,7 @@
     return '<div class="campo"><label for="' + id + '">' + esc(nome) + "</label>" + c + (o.nota ? "<small>" + esc(o.nota) + "</small>" : "") + "</div>";
   }
   function b(azione, p, testo, classe, nome) { return '<button type="button" class="b ' + (classe == null ? "b2" : classe) + '" data-a="' + azione + '" data-p="' + esc(p) + '"' + (nome ? ' aria-label="' + esc(nome) + '" title="' + esc(nome) + '"' : "") + ">" + testo + "</button>"; }
-  function mosse(p, i, n, cosa) { return '<span class="mosse">' + (n > 1 ? b("su", p + "." + i, "↑", "b3 i", "Sposti in su: " + cosa).replace("<button", i ? "<button" : "<button disabled") + b("giu", p + "." + i, "↓", "b3 i", "Sposti in giù: " + cosa).replace("<button", i < n - 1 ? "<button" : "<button disabled") : "") + b("togli", p + "." + i, "✕", "b3 i no", "Elimini: " + cosa) + "</span>"; }
+  function mosse(p, i, n, cosa) { return '<span class="mosse">' + (n > 1 ? b("su", p + "." + i, "↑", "b3 i", "Sposta in su: " + cosa).replace("<button", i ? "<button" : "<button disabled") + b("giu", p + "." + i, "↓", "b3 i", "Sposta in giù: " + cosa).replace("<button", i < n - 1 ? "<button" : "<button disabled") : "") + b("togli", p + "." + i, "✕", "b3 i no", "Elimina: " + cosa) + "</span>"; }
   function lista(p, titolo, aggiungi, nota) { // elenco di testi brevi
     var l = prendi(p);
     return '<fieldset><legend>' + esc(titolo) + "</legend>" + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<ul class="voci">' + l.map(function (x, i) {
@@ -179,13 +179,13 @@
     var l = prendi(p);
     return "<fieldset><legend>" + esc(titolo) + "</legend>" + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<ul class="voci">' + l.map(function (x, i) { return '<li class="blocco"><div>' + dentro(p + "." + i, x) + "</div>" + mosse(p, i, l.length, titolo.toLowerCase() + ", " + (i + 1)) + "</li>"; }).join("") + "</ul>" + b("piu:" + tipo, p, "+ " + aggiungi) + "</fieldset>";
   }
-  function faq(p) { return blocchi(p, "Domande frequenti", "Aggiunga una domanda", "faq", function (q) { return campo("testo", q + ".domanda", "Domanda") + campo("area", q + ".risposta", "Risposta"); }); }
+  function faq(p) { return blocchi(p, "Domande frequenti", "Aggiungi una domanda", "faq", function (q) { return campo("testo", q + ".domanda", "Domanda") + campo("area", q + ".risposta", "Risposta"); }); }
   function fonte(nome) { return indirizzi[nome] || (S.file[nome] ? (indirizzi[nome] = URL.createObjectURL(S.file[nome])) : "../assets/" + (nome.endsWith(".pdf") ? "documenti/" : "foto/") + nome); }
   function img(f, classe) { return '<img src="' + esc(fonte(f.file)) + '" data-foto="' + esc(f.file) + '" alt="' + esc(f.testo) + '"' + (classe ? ' class="' + classe + '"' : "") + ">"; }
   function foto(p, nota) {
     var l = prendi(p);
     return '<ul class="foto">' + l.map(function (f, i) { return "<li>" + img(f) + campo("testo", p + "." + i + ".testo", "Che cosa si vede", { es: "Per esempio: dorsi in tela blu" }) + mosse(p, i, l.length, "foto " + (i + 1)) + "</li>"; }).join("") + "</ul>" +
-      '<label class="carica"><input type="file" accept="image/*" multiple data-foto-in="' + p + '">+ Aggiunga foto<small>' + esc(nota || "Anche dal telefono. La prima è quella della copertina.") + "</small></label>";
+      '<label class="carica"><input type="file" accept="image/*" multiple data-foto-in="' + p + '">+ Aggiungi foto<small>' + esc(nota || "Anche dal telefono. La prima è quella della copertina.") + "</small></label>";
   }
   function pillole(p, titolo, voci, nota) {
     var v = prendi(p);
@@ -211,7 +211,7 @@
     f(ps.filter(function (p) { return !p.foto.length; }), "Servizio senza foto", "Servizi senza foto", "servizi");
     if (!S.dati.lavori.lavori.length) m.push(["Nessun lavoro eseguito da mostrare", 0, "lavori"]);
     n = S.dati.documenti.documenti; var limite = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-    f(n.filter(function (d) { return !d.generato && !d.file; }), "Documento da caricare", "Documenti da caricare", "documenti");
+    f(n.filter(function (d) { return !d.generato && d.pubblico && !d.file; }), "Documento da caricare", "Documenti da caricare", "documenti");
     f(n.filter(function (d) { return d.file && d.scadenza && d.scadenza <= limite; }), "Documento scaduto o in scadenza entro un mese", "Documenti scaduti o in scadenza entro un mese", "documenti");
     var fa = S.dati.testi.pa.fine_anno; if (!fa.preventivo || !fa.ordine || !fa.consegna) m.push(["Date per i lavori di fine anno", 0, "testi-pa"]);
     return m;
@@ -220,20 +220,20 @@
   var PAGINE = {
     inizio: function () {
       var a = S.dati.avviso, m = mancanti(), acceso = S.orig.avviso.attivo;
-      return testata("Che cosa vuole fare?") +
+      return testata("Che cosa vuoi fare?") +
         '<div class="scorciatoie">' + link("listino", "Cambiare i prezzi<span>Tutti i servizi in una tabella</span>") + link("servizi", "Modificare un servizio<span>Foto, testi, dove compare</span>") + '<a href="#lavori" data-a="nuovo-lavoro">Aggiungere un lavoro<span>Foto, quantità e tempi</span></a>' + link("documenti", "Caricare un documento<span>DURC, visura, dichiarazioni</span>") + "</div>" +
-        '<section class="scheda chiusa' + (acceso ? " si" : "") + '"><h2>' + (acceso ? "L'avviso di chiusura è acceso" : "La bottega chiude per qualche giorno?") + "</h2><p>" + (acceso ? "Chi apre il sito legge il suo avviso" + (S.orig.avviso.dal || S.orig.avviso.al ? " nei giorni indicati." : ".") : "Con un clic compare un avviso in cima a tutte le pagine del sito.") + "</p>" +
+        '<section class="scheda chiusa' + (acceso ? " si" : "") + '"><h2>' + (acceso ? "L'avviso di chiusura è acceso" : "La bottega chiude per qualche giorno?") + "</h2><p>" + (acceso ? "Chi apre il sito legge il tuo avviso" + (S.orig.avviso.dal || S.orig.avviso.al ? " nei giorni indicati." : ".") : "Con un clic compare un avviso in cima a tutte le pagine del sito.") + "</p>" +
         '<div class="griglia">' + campo("data", "avviso.dal", "Dal", { nota: "Facoltativo" }) + campo("data", "avviso.al", "Al", { nota: "Facoltativo: dopo questa data sparisce da solo" }) + "</div>" + campo("area", "avviso.testo", "Che cosa leggono i visitatori") +
-        '<div class="riga">' + (acceso ? b("avviso", "no", "Siamo tornati: spenga l'avviso", "") + b("avviso", "si", "Aggiorni l'avviso") : b("avviso", "si", "Siamo via: accenda l'avviso", "")) + "</div>" +
+        '<div class="riga">' + (acceso ? b("avviso", "no", "Siamo tornati: spegni l'avviso", "") + b("avviso", "si", "Aggiorna l'avviso") : b("avviso", "si", "Siamo via: accendi l'avviso", "")) + "</div>" +
         '<p class="tenue" style="margin-top:.8rem">Va online subito, senza pubblicare le altre modifiche. La risposta automatica alle email si aggiungerà qui quando la posta sarà collegata al sito.</p></section>' +
         '<section class="scheda"><h2>' + (m.length ? "Da completare" : "È tutto completo") + "</h2>" + (m.length ? '<p class="tenue">Finché manca, il sito pubblico non lo mostra oppure scrive «su preventivo».</p><ul class="manca">' + m.map(function (x) { return "<li>" + link(x[2], "<span>" + esc(x[0]) + "</span>" + (x[1] ? '<span class="et g">' + x[1] + "</span>" : '<span class="et g">manca</span>')) + "</li>"; }).join("") + "</ul>" : "<p>Prezzi, foto, documenti e date sono tutti presenti.</p>") + "</section>";
     },
     servizi: function () {
       var l = S.dati.forniture.prodotti;
-      return testata("Servizi e prezzi", "L'ordine è quello del sito.", b("mostra-nuovo", "", "+ Nuovo servizio", "")) + vedute("servizi") + '<form class="scheda" id="nuovo" hidden><div class="campo"><label for="nuovo-nome">Come si chiama il servizio?</label><input id="nuovo-nome" type="text" required maxlength="80"><small>Resta nascosto finché non lo rende visibile.</small></div><button class="b">Crei il servizio</button></form>' +
+      return testata("Servizi e prezzi", "L'ordine è quello del sito.", b("mostra-nuovo", "", "+ Nuovo servizio", "")) + vedute("servizi") + '<form class="scheda" id="nuovo" hidden><div class="campo"><label for="nuovo-nome">Come si chiama il servizio?</label><input id="nuovo-nome" type="text" required maxlength="80"><small>Resta nascosto finché non lo rendi visibile.</small></div><button class="b">Crea il servizio</button></form>' +
         '<ul class="elenco">' + l.map(function (p, i) {
           var z = prezzoDi(p.slug);
-          return '<li class="' + (p.nascosto ? "via" : "") + '">' + (p.foto[0] ? img(p.foto[0], "mini") : '<span class="mini">senza foto</span>') + "<div><h3>" + link("servizio-" + p.slug, esc(p.nome) || "Senza nome") + '</h3><p class="tenue">' + (z.da != null ? "da " + euro(z.da) : '<span class="et g">senza prezzo</span>') + (p.mepa ? " · MePA" + (z.codice ? " " + esc(z.codice) : "") : "") + (p.nascosto ? ' <span class="et">nascosto</span>' : "") + '</p></div><span class="mosse">' + b("su", "forniture.prodotti." + i, "↑", "b3 i", "Sposti in su: " + p.nome).replace("<button", i ? "<button" : "<button disabled") + b("giu", "forniture.prodotti." + i, "↓", "b3 i", "Sposti in giù: " + p.nome).replace("<button", i < l.length - 1 ? "<button" : "<button disabled") + "</span></li>";
+          return '<li class="' + (p.nascosto ? "via" : "") + '">' + (p.foto[0] ? img(p.foto[0], "mini") : '<span class="mini">senza foto</span>') + "<div><h3>" + link("servizio-" + p.slug, esc(p.nome) || "Senza nome") + '</h3><p class="tenue">' + (z.da != null ? "da " + euro(z.da) : '<span class="et g">senza prezzo</span>') + (p.mepa ? " · MePA" + (z.codice ? " " + esc(z.codice) : "") : "") + (p.nascosto ? ' <span class="et">nascosto</span>' : "") + '</p></div><span class="mosse">' + b("su", "forniture.prodotti." + i, "↑", "b3 i", "Sposta in su: " + p.nome).replace("<button", i ? "<button" : "<button disabled") + b("giu", "forniture.prodotti." + i, "↓", "b3 i", "Sposta in giù: " + p.nome).replace("<button", i < l.length - 1 ? "<button" : "<button disabled") + "</span></li>";
         }).join("") + "</ul>";
     },
     listino: function () {
@@ -249,65 +249,65 @@
       var parti = ["prezzi", "foto", "descrizione", "dove", "domande"], scheda = "prezzi";
       parti.forEach(function (x) { if (s.endsWith("-" + x) && trovaServizio(s) < 0) { scheda = x; s = s.slice(0, -x.length - 1); } });
       var i = trovaServizio(s);
-      if (i < 0) return testata("Questo servizio non c'è più") + link("servizi", "Torni ai servizi", "b");
+      if (i < 0) return testata("Questo servizio non c'è più") + link("servizi", "Torna ai servizi", "b");
       var P = "forniture.prodotti." + i, p = prendi(P), z = pPrezzo(s), v = "servizio-" + s, dentro = {
         prezzi: function () {
-          return '<div class="griglia">' + campo("numero", z + ".da", "Prezzo di partenza", { nota: "Nelle schede si legge «da … €»" }) + (p.mepa ? campo("testo", z + ".codice", "Codice MePA") : "") + "</div>" + (p.senza_tempi ? "" : "<h2>Tre tempi di consegna</h2><div class=\"tempi\">" + TEMPI.map(function (t) { return "<div><h3>" + t[1] + "</h3>" + campo("numero", z + "." + t[0] + ".giorni", "Giorni", { unita: "gg" }) + campo("numero", z + "." + t[0] + ".da", "Da") + campo("numero", z + "." + t[0] + ".a", "A") + "</div>"; }).join("") + '</div><p class="tenue" style="margin-top:.8rem">Giorni lavorativi. Prezzi a pezzo, IVA esclusa.</p>') + campo("si", P + ".senza_tempi", "Mostri i tre tempi di consegna", { rovescio: true });
+          return '<div class="griglia">' + campo("numero", z + ".da", "Prezzo di partenza", { nota: "Nelle schede si legge «da … €»" }) + (p.mepa ? campo("testo", z + ".codice", "Codice MePA") : "") + "</div>" + (p.senza_tempi ? "" : "<h2>Tre tempi di consegna</h2><div class=\"tempi\">" + TEMPI.map(function (t) { return "<div><h3>" + t[1] + "</h3>" + campo("numero", z + "." + t[0] + ".giorni", "Giorni", { unita: "gg" }) + campo("numero", z + "." + t[0] + ".da", "Da") + campo("numero", z + "." + t[0] + ".a", "A") + "</div>"; }).join("") + '</div><p class="tenue" style="margin-top:.8rem">Giorni lavorativi. Prezzi a pezzo, IVA esclusa.</p>') + campo("si", P + ".senza_tempi", "Mostra i tre tempi di consegna", { rovescio: true });
         },
         foto: function () { return foto(P + ".foto"); },
-        descrizione: function () { return campo("testo", P + ".nome", "Nome", { nota: p.mepa ? "Lo stesso usato sul MePA" : "" }) + campo("area", P + ".breve", "Descrizione breve", { nota: "Una frase, nella scheda dell'elenco" }) + campo("area", P + ".risposta", "Presentazione", { nota: "In cima alla pagina e nei risultati di Google" }) + lista(P + ".voci", "Che cosa comprende", "Aggiunga una voce") + campo("testo", P + ".titolo", "Titolo della pagina, se diverso dal nome", { nota: "Facoltativo" }); },
+        descrizione: function () { return campo("testo", P + ".nome", "Nome", { nota: p.mepa ? "Lo stesso usato sul MePA" : "" }) + campo("area", P + ".breve", "Descrizione breve", { nota: "Una frase, nella scheda dell'elenco" }) + campo("area", P + ".risposta", "Presentazione", { nota: "In cima alla pagina e nei risultati di Google" }) + lista(P + ".voci", "Che cosa comprende", "Aggiungi una voce") + campo("testo", P + ".titolo", "Titolo della pagina, se diverso dal nome", { nota: "Facoltativo" }); },
         dove: function () { return campo("si", P + ".nascosto", "Visibile sul sito", { rovescio: true }) + campo("si", P + ".mepa", "È nel catalogo MePA") + campo("si", P + ".aziende", "Nella pagina per le aziende") + campo("si", P + ".configura", "Collegato al configuratore") + pillole("testi.home.in_evidenza", "Pagina iniziale", [[s, "In evidenza nella pagina iniziale"]]) + pillole(P + ".enti", "Pagine per tipo di ente", ENTI); },
-        domande: function () { return blocchi(P + ".domande", "Domande nel modulo di preventivo", "Aggiunga una domanda", "modulo", function (q, x) { return campo("testo", q + ".etichetta", "Domanda", { es: "Per esempio: Formato" }) + '<div class="campo"><label for="r' + q.replace(/\./g, "-") + '">Risposte tra cui scegliere</label><textarea rows="3" id="r' + q.replace(/\./g, "-") + '" data-t="righe" data-p="' + q + '.opzioni">' + esc(x.opzioni.join("\n")) + "</textarea><small>Una per riga</small></div>"; }, "Compaiono quando il cliente sceglie questo servizio.") + faq(P + ".faq"); },
+        domande: function () { return blocchi(P + ".domande", "Domande nel modulo di preventivo", "Aggiungi una domanda", "modulo", function (q, x) { return campo("testo", q + ".etichetta", "Domanda", { es: "Per esempio: Formato" }) + '<div class="campo"><label for="r' + q.replace(/\./g, "-") + '">Risposte tra cui scegliere</label><textarea rows="3" id="r' + q.replace(/\./g, "-") + '" data-t="righe" data-p="' + q + '.opzioni">' + esc(x.opzioni.join("\n")) + "</textarea><small>Una per riga</small></div>"; }, "Compaiono quando il cliente sceglie questo servizio.") + faq(P + ".faq"); },
       };
-      return link("servizi", "← Tutti i servizi", "torna") + testata(p.nome || "Senza nome", p.nascosto ? "Nascosto: si vede solo qui." : "", b("copia-servizio", s, "Duplichi") + b("togli-servizio", s, "Elimini", "b3 no")) +
+      return link("servizi", "← Tutti i servizi", "torna") + testata(p.nome || "Senza nome", p.nascosto ? "Nascosto: si vede solo qui." : "", b("copia-servizio", s, "Duplica") + b("togli-servizio", s, "Elimina", "b3 no")) +
         '<nav class="schede" aria-label="Parti del servizio">' + [["prezzi", "Prezzi e consegna"], ["foto", "Foto (" + p.foto.length + ")"], ["descrizione", "Descrizione"], ["dove", "Dove compare"], ["domande", "Domande"]].map(function (x) { return '<a href="#' + v + "-" + x[0] + '"' + (x[0] === scheda ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>" +
         '<div class="due"><section class="scheda">' + dentro[scheda]() + '</section><aside class="anteprima"><p class="tenue">Così appare nell\'elenco</p><div class="vera" data-anteprima="' + esc(s) + '">' + anteprima(s) + "</div></aside></div>";
     },
     lavori: function () {
       var l = S.dati.lavori.lavori;
-      return testata("Lavori eseguiti", "Ogni lavoro compare anche nel servizio e nella pagina dell'ente a cui lo collega.", b("nuovo-lavoro", "", "+ Nuovo lavoro", "")) + (l.length ? '<ul class="elenco">' + l.map(function (x, i) { return "<li>" + (x.foto[0] ? img(x.foto[0], "mini") : '<span class="mini">senza foto</span>') + "<div><h3>" + link("lavoro-" + x.id, esc(x.titolo) || "Senza titolo") + '</h3><p class="tenue">' + esc([x.autorizzato && x.nome || x.per, x.quantita, x.tempi].filter(Boolean).join(" · ")) + "</p></div>" + mosse("lavori.lavori", i, l.length, x.titolo || "lavoro") + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessun lavoro. Bastano una foto, che cos\'è e per chi l\'ha fatto.</p></section>');
+      return testata("Lavori eseguiti", "Ogni lavoro compare anche nel servizio e nella pagina dell'ente a cui lo colleghi.", b("nuovo-lavoro", "", "+ Nuovo lavoro", "")) + (l.length ? '<ul class="elenco">' + l.map(function (x, i) { return "<li>" + (x.foto[0] ? img(x.foto[0], "mini") : '<span class="mini">senza foto</span>') + "<div><h3>" + link("lavoro-" + x.id, esc(x.titolo) || "Senza titolo") + '</h3><p class="tenue">' + esc([x.autorizzato && x.nome || x.per, x.quantita, x.tempi].filter(Boolean).join(" · ")) + "</p></div>" + mosse("lavori.lavori", i, l.length, x.titolo || "lavoro") + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessun lavoro. Bastano una foto, che cos\'è e per chi l\'ha fatto.</p></section>');
     },
     lavoro: function (id) {
       var i = S.dati.lavori.lavori.findIndex(function (x) { return x.id === id; });
-      if (i < 0) return testata("Questo lavoro non c'è più") + link("lavori", "Torni ai lavori", "b");
+      if (i < 0) return testata("Questo lavoro non c'è più") + link("lavori", "Torna ai lavori", "b");
       var P = "lavori.lavori." + i, x = prendi(P);
-      return link("lavori", "← Tutti i lavori", "torna") + testata(x.titolo || "Nuovo lavoro", "", b("togli-lavoro", P, "Elimini", "b3 no")) + '<section class="scheda"><h2>Foto</h2>' + foto(P + ".foto") + '</section><section class="scheda"><h2>Il lavoro</h2>' + campo("testo", P + ".titolo", "Che cos'è", { es: "Per esempio: delibere 2020-2025 rilegate in tela" }) + campo("area", P + ".testo", "Descrizione") + '<div class="griglia">' + campo("testo", P + ".quantita", "Quantità", { es: "Per esempio: 40 volumi" }) + campo("testo", P + ".tempi", "Tempi", { es: "Per esempio: 3 settimane" }) + campo("scelta", P + ".prodotto", "Servizio collegato", { voci: [["", "Nessuno"]].concat(S.dati.forniture.prodotti.map(function (p) { return [p.slug, p.nome]; })) }) + "</div></section>" +
+      return link("lavori", "← Tutti i lavori", "torna") + testata(x.titolo || "Nuovo lavoro", "", b("togli-lavoro", P, "Elimina", "b3 no")) + '<section class="scheda"><h2>Foto</h2>' + foto(P + ".foto") + '</section><section class="scheda"><h2>Il lavoro</h2>' + campo("testo", P + ".titolo", "Che cos'è", { es: "Per esempio: delibere 2020-2025 rilegate in tela" }) + campo("area", P + ".testo", "Descrizione") + '<div class="griglia">' + campo("testo", P + ".quantita", "Quantità", { es: "Per esempio: 40 volumi" }) + campo("testo", P + ".tempi", "Tempi", { es: "Per esempio: 3 settimane" }) + campo("scelta", P + ".prodotto", "Servizio collegato", { voci: [["", "Nessuno"]].concat(S.dati.forniture.prodotti.map(function (p) { return [p.slug, p.nome]; })) }) + "</div></section>" +
         '<section class="scheda"><h2>Il cliente</h2><div class="griglia">' + campo("scelta", P + ".ente", "Tipo di cliente", { voci: ENTI.concat([["aziende", "Aziende"]]) }) + campo("testo", P + ".per", "Come descriverlo senza nome", { es: "Per esempio: biblioteca universitaria" }) + "</div>" + campo("si", P + ".autorizzato", "Ho l'autorizzazione scritta a mostrare il nome", { nota: "Senza, il nome non si scrive e il sito mostra solo la descrizione." }) + (x.autorizzato ? campo("testo", P + ".nome", "Nome del cliente") : "") + "</section>";
     },
     documenti: function () {
       var l = S.dati.documenti.documenti;
-      return testata("Documenti", "Quelli senza file si possono chiedere per email dal sito.", b("nuovo-documento", "", "+ Nuovo documento", "")) + l.map(function (d, i) {
-        var P = "documenti.documenti." + i, st = d.generato ? ["v", "si aggiorna da solo"] : !d.file ? ["g", "da caricare"] : d.scadenza && d.scadenza < oggi() ? ["r", "scaduto"] : ["v", "sul sito"], f = d.file.split("/").pop();
-        return '<section class="scheda"><div class="testata"><h2>' + (esc(d.nome) || "Nuovo documento") + ' <span class="et ' + st[0] + '">' + st[1] + "</span></h2>" + (d.generato ? "" : mosse("documenti.documenti", i, 1, d.nome)) + "</div>" + (d.generato ? '<p class="tenue">Lo prepara il sito con i prezzi e i dati della bottega.</p><p><a href="../' + esc(d.file) + '" target="_blank" rel="noopener">Lo apra</a></p>' :
-          '<div class="griglia">' + campo("testo", P + ".nome", "Nome") + campo("testo", P + ".testo", "A che cosa serve") + campo("data", P + ".scadenza", "Scadenza", { nota: "Dal primo aggiornamento del sito dopo questa data il file non si scarica più" }) + '</div><div class="riga">' + (f ? '<a class="b b2" href="' + esc(fonte(f)) + '" data-pdf="' + esc(f) + '" target="_blank" rel="noopener">Apra il file</a>' + b("togli-file", P, "Tolga il file", "b3 no") : "") + '</div><label class="carica" style="margin-top:.6rem"><input type="file" accept="application/pdf" data-pdf-in="' + P + '">' + (f ? "Sostituisca il PDF" : "+ Carichi il PDF") + "<small>Chiunque visiti il sito lo può scaricare. Massimo 8 MB.</small></label>") + "</section>";
+      return testata("Documenti", "Pubblici: si scaricano dal sito. Privati: il sito scrive «Lo chieda per email» e decidi tu a chi mandarli.", b("nuovo-documento", "", "+ Nuovo documento", "")) + l.map(function (d, i) {
+        var P = "documenti.documenti." + i, st = d.generato ? ["v", "si aggiorna da solo"] : !d.file ? ["g", "da caricare"] : d.scadenza && d.scadenza < oggi() ? ["r", "scaduto"] : d.pubblico ? ["v", "sul sito"] : ["g", "privato"], f = d.file.split("/").pop();
+        return '<section class="scheda"><div class="testata"><h2>' + (esc(d.nome) || "Nuovo documento") + ' <span class="et ' + st[0] + '">' + st[1] + "</span></h2>" + (d.generato ? "" : mosse("documenti.documenti", i, 1, d.nome)) + "</div>" + (d.generato ? '<p class="tenue">Lo prepara il sito con i prezzi e i dati della bottega.</p><p><a href="../' + esc(d.file) + '" target="_blank" rel="noopener">Aprilo</a></p>' :
+          '<div class="griglia">' + campo("testo", P + ".nome", "Nome") + campo("testo", P + ".testo", "A che cosa serve") + campo("data", P + ".scadenza", "Scadenza", { nota: "Dal primo aggiornamento del sito dopo questa data il file non si scarica più" }) + '</div><div class="riga">' + (f ? '<a class="b b2" href="' + esc(fonte(f)) + '" data-pdf="' + esc(f) + '" target="_blank" rel="noopener">Apri il file</a>' + b("togli-file", P, "Togli il file", "b3 no") : "") + '</div><label class="carica" style="margin-top:.6rem"><input type="file" accept="application/pdf" data-pdf-in="' + P + '">' + (f ? "Sostituisci il PDF" : "+ Carica il PDF") + "<small>Massimo 8 MB</small></label>" + campo("si", P + ".pubblico", "Scaricabile dal sito", { nota: d.pubblico ? "Chiunque può aprirlo, anche da Google." : "Il file resta privato. Consigliato per DURC, visura, conto dedicato e documenti con firme." })) + "</section>";
       }).join("");
     },
     testi: function (q) {
-      q = q || "home"; var g = "Fra graffe ci sono dati che si aggiornano da soli, per esempio {ordine_minimo}: li lasci così.", T = {
+      q = q || "home"; var g = "Fra graffe ci sono dati che si aggiornano da soli, per esempio {ordine_minimo}: lasciali così.", T = {
         home: ["Pagina iniziale", function () { return campo("area", "testi.home.titolo", "Titolo") + campo("area", "testi.home.sotto", "Sottotitolo") + campo("area", "testi.home.aziende", "Riquadro «Per le aziende»") + campo("area", "testi.home.enti", "Riquadro «Per gli enti pubblici»") + pillole("testi.home.in_evidenza", "Servizi in evidenza", S.dati.forniture.prodotti.map(function (p) { return [p.slug, p.nome]; }), "Seguono l'ordine dell'elenco dei servizi."); }],
         aziende: ["Aziende", function () { return campo("area", "testi.aziende.intro", "Introduzione") + faq("testi.aziende.faq"); }],
         pa: ["Acquisti PA", function () { return "<h2>Lavori da chiudere entro l'anno</h2><p class=\"tenue\">Il sito mostra le date solo se ci sono tutte e tre.</p><div class=\"griglia\">" + campo("data", "testi.pa.fine_anno.preventivo", "Richiesta di preventivo entro il") + campo("data", "testi.pa.fine_anno.ordine", "Ordine entro il") + campo("data", "testi.pa.fine_anno.consegna", "Consegna e fattura entro il") + "</div>" + faq("testi.pa.faq"); }],
-        "chi-siamo": ["Chi siamo", function () { return campo("area", "testi.chi_siamo.titolo", "Titolo") + campo("area", "testi.chi_siamo.intro", "Introduzione") + "<fieldset><legend>Foto della bottega</legend>" + foto("testi.chi_siamo.foto") + "</fieldset>" + blocchi("testi.chi_siamo.punti", "Punti di forza", "Aggiunga un punto", "punto", function (p) { return campo("testo", p + ".titolo", "In grassetto") + campo("area", p + ".testo", "Testo"); }); }],
+        "chi-siamo": ["Chi siamo", function () { return campo("area", "testi.chi_siamo.titolo", "Titolo") + campo("area", "testi.chi_siamo.intro", "Introduzione") + "<fieldset><legend>Foto della bottega</legend>" + foto("testi.chi_siamo.foto") + "</fieldset>" + blocchi("testi.chi_siamo.punti", "Punti di forza", "Aggiungi un punto", "punto", function (p) { return campo("testo", p + ".titolo", "In grassetto") + campo("area", p + ".testo", "Testo"); }); }],
         enti: ["Pagine per ente", function () { return S.dati.enti.enti.map(function (e, i) { return "<h2>" + esc(e.nome) + "</h2>" + campo("testo", "enti.enti." + i + ".titolo", "Titolo") + campo("area", "enti.enti." + i + ".risposta", "Presentazione", { nota: "Anche nei risultati di Google" }) + campo("area", "enti.enti." + i + ".consiglio", "Consiglio"); }).join(""); }],
-        configuratore: ["Configuratore", function () { return blocchi("testi.configuratore.colori", "Colori delle copertine", "Aggiunga un colore", "colore", function (p) { return '<div class="griglia">' + campo("testo", p + ".nome", "Nome") + campo("colore", p + ".colore", "Colore") + "</div>"; }) + lista("testi.configuratore.materiali", "Materiali", "Aggiunga un materiale") + lista("testi.configuratore.formati", "Formati", "Aggiunga un formato"); }],
+        configuratore: ["Configuratore", function () { return blocchi("testi.configuratore.colori", "Colori delle copertine", "Aggiungi un colore", "colore", function (p) { return '<div class="griglia">' + campo("testo", p + ".nome", "Nome") + campo("colore", p + ".colore", "Colore") + "</div>"; }) + lista("testi.configuratore.materiali", "Materiali", "Aggiungi un materiale") + lista("testi.configuratore.formati", "Formati", "Aggiungi un formato"); }],
         condizioni: ["Condizioni", function () { return '<div class="griglia">' + campo("numero", "forniture.ordine_minimo", "Ordine minimo") + campo("testo", "forniture.risposta", "Rispondiamo ai preventivi entro", { es: "due giorni lavorativi" }) + "</div>" + S.dati.forniture.tempi.map(function (t, i) { return campo("area", "forniture.tempi." + i + ".testo", "Consegna " + t.nome.toLowerCase()); }).join(""); }],
       };
       if (!T[q]) q = "home";
       return testata("Testi delle pagine", ["enti", "configuratore", "condizioni"].includes(q) ? "" : g) + '<nav class="schede" aria-label="Pagine">' + Object.keys(T).map(function (k) { return '<a href="#testi-' + k + '"' + (k === q ? ' aria-current="page"' : "") + ">" + T[k][0] + "</a>"; }).join("") + '</nav><section class="scheda">' + T[q][1]() + "</section>";
     },
     orari: function () {
-      return testata("Orari di apertura", "Valgono per tutti i siti di Volta la carta. Per ferie e chiusure usi l'avviso nella pagina Inizio.") + '<section class="scheda">' + GIORNI.map(function (g, gi) {
+      return testata("Orari di apertura", "Valgono per tutti i siti di Volta la carta. Per ferie e chiusure usa l'avviso nella pagina Inizio.") + '<section class="scheda">' + GIORNI.map(function (g, gi) {
         var l = S.dati.bottega.orari[g[0]];
-        return '<div class="giorno"><strong>' + g[1] + '</strong><div class="riga">' + (l.length ? l.map(function (f, i) { var x = f.split("-"), t = ' data-t="ora" data-p="bottega.orari.' + g[0] + "." + i + '"'; return '<span class="fascia"><input type="time" value="' + esc(x[0]) + '" data-q="0"' + t + ' aria-label="' + g[1] + ', apertura"> – <input type="time" value="' + esc(x[1]) + '" data-q="1"' + t + ' aria-label="' + g[1] + ', chiusura">' + b("togli", "bottega.orari." + g[0] + "." + i, "✕", "b3 i no", "Elimini questo orario di " + g[1].toLowerCase()) + "</span>"; }).join("") : '<span class="tenue">Chiuso</span>') + b("piu:ora", "bottega.orari." + g[0], "+ Orario", "b3", "Aggiunga un orario a " + g[1].toLowerCase()) + (gi ? b("come-prima", g[0], "Come il giorno prima", "b3") : "") + "</div></div>";
+        return '<div class="giorno"><strong>' + g[1] + '</strong><div class="riga">' + (l.length ? l.map(function (f, i) { var x = f.split("-"), t = ' data-t="ora" data-p="bottega.orari.' + g[0] + "." + i + '"'; return '<span class="fascia"><input type="time" value="' + esc(x[0]) + '" data-q="0"' + t + ' aria-label="' + g[1] + ', apertura"> – <input type="time" value="' + esc(x[1]) + '" data-q="1"' + t + ' aria-label="' + g[1] + ', chiusura">' + b("togli", "bottega.orari." + g[0] + "." + i, "✕", "b3 i no", "Elimina questo orario di " + g[1].toLowerCase()) + "</span>"; }).join("") : '<span class="tenue">Chiuso</span>') + b("piu:ora", "bottega.orari." + g[0], "+ Orario", "b3", "Aggiungi un orario a " + g[1].toLowerCase()) + (gi ? b("come-prima", g[0], "Come il giorno prima", "b3") : "") + "</div></div>";
       }).join("") + "</section>";
     },
     rivedi: function () {
       var c = S.lista = cambi(), e = problemi();
-      return testata("Riveda le modifiche", c.length ? "Vanno online tutte insieme, in pochi minuti." : "Non ci sono modifiche da pubblicare.", c.length ? b("pubblica", "", "Pubblichi", "") : "") + (e.length ? '<div class="errore"><strong>Prima di pubblicare corregga:</strong><ul>' + e.map(function (x) { return "<li>" + link(x.vai, esc(x.testo)) + "</li>"; }).join("") + "</ul></div>" : "") + '<ul class="cambi">' + c.map(function (x, i) { return "<li><h3>" + (x.vai ? link(x.vai, esc(x.titolo)) : esc(x.titolo)) + "</h3>" + b("annulla", i, "Annulli", "b3", "Annulli: " + x.titolo) + (x.campi.length ? "<dl>" + x.campi.map(function (f) { return "<dt>" + esc(f.nome) + "</dt><dd>" + (f.prima === f.dopo ? "modificato" : "<del>" + esc(f.prima) + "</del> → <ins>" + esc(f.dopo) + "</ins>") + "</dd>"; }).join("") + "</dl>" : "") + "</li>"; }).join("") + "</ul>";
+      return testata("Rivedi le modifiche", c.length ? "Vanno online tutte insieme, in pochi minuti." : "Non ci sono modifiche da pubblicare.", c.length ? b("pubblica", "", "Pubblica", "") : "") + (e.length ? '<div class="errore"><strong>Prima di pubblicare correggi:</strong><ul>' + e.map(function (x) { return "<li>" + link(x.vai, esc(x.testo)) + "</li>"; }).join("") + "</ul></div>" : "") + '<ul class="cambi">' + c.map(function (x, i) { return "<li><h3>" + (x.vai ? link(x.vai, esc(x.titolo)) : esc(x.titolo)) + "</h3>" + b("annulla", i, "Annulla", "b3", "Annulla: " + x.titolo) + (x.campi.length ? "<dl>" + x.campi.map(function (f) { return "<dt>" + esc(f.nome) + "</dt><dd>" + (f.prima === f.dopo ? "modificato" : "<del>" + esc(f.prima) + "</del> → <ins>" + esc(f.dopo) + "</ins>") + "</dd>"; }).join("") + "</dl>" : "") + "</li>"; }).join("") + "</ul>";
     },
     versioni: function () {
       setTimeout(caricaVersioni);
-      return testata("Versioni", "Ogni pubblicazione resta salvata: può tornare indietro quando vuole.") + '<div id="versioni"><p class="tenue">Carico le versioni…</p></div><section class="scheda"><h2>Riparta dal sito attuale</h2><p>Cancella le modifiche non ancora pubblicate e ricarica i dati che sono online.</p>' + b("ricomincia", "", "Cancelli le mie modifiche", "b2 no") + (S.prova ? "" : "</section><section class=\"scheda\"><h2>Uscita</h2>" + b("esci", "", "Esca dal pannello")) + "</section>";
+      return testata("Versioni", "Ogni pubblicazione resta salvata: puoi tornare indietro quando vuoi.") + '<div id="versioni"><p class="tenue">Carico le versioni…</p></div><section class="scheda"><h2>Riparti dal sito attuale</h2><p>Cancella le modifiche non ancora pubblicate e ricarica i dati che sono online.</p>' + b("ricomincia", "", "Cancella le mie modifiche", "b2 no") + (S.prova ? "" : "</section><section class=\"scheda\"><h2>Uscita</h2>" + b("esci", "", "Esci dal pannello")) + "</section>";
     },
   };
   function trovaServizio(s) { return S.dati.forniture.prodotti.findIndex(function (p) { return p.slug === s; }); }
@@ -321,7 +321,7 @@
     if (!S.dati) return;
     var d = dove(), attiva = { servizio: "servizi", listino: "servizi", lavoro: "lavori" }[d[0]] || d[0], n = mancanti().length;
     conta = 0;
-    corpo.innerHTML = (S.prova ? '<p class="prova"><strong>Pannello in prova.</strong> Può modificare tutto: le modifiche restano in questo browser e il sito non cambia.</p>' : "") + PAGINE[d[0]](d[1]);
+    corpo.innerHTML = (S.prova ? '<p class="prova"><strong>Pannello in prova.</strong> Puoi modificare tutto: le modifiche restano in questo browser e il sito non cambia.</p>' : "") + PAGINE[d[0]](d[1]);
     menu.innerHTML = "<div>" + MENU.map(function (m) { return '<a href="#' + m[0] + '"' + (m[0] === attiva ? ' aria-current="page"' : "") + ">" + m[1] + (m[0] === "inizio" && n ? "<small>" + n + "</small>" : "") + "</a>"; }).join("") + "</div>";
     disegnaBarra();
     if (ultima !== location.hash) { if (ultima && !(d[0] === "servizio" && ultima.startsWith("#servizio-"))) { window.scrollTo(0, 0); corpo.focus({ preventScroll: true }); } ultima = location.hash; apriMenu(false); }
@@ -329,7 +329,7 @@
   function disegnaBarra() {
     var n = cambi().length;
     barra.hidden = !n && !S.stato;
-    barra.innerHTML = "<p>" + (n ? quanti(n, "modifica non pubblicata", "modifiche non pubblicate") : "") + (S.stato ? "<small>" + esc(S.stato) + "</small>" : "") + "</p>" + (n ? link("rivedi", "Riveda", "b b2") + b("pubblica", "", S.invio ? "Pubblico…" : "Pubblichi", "").replace("<button", S.invio ? "<button disabled" : "<button") : "");
+    barra.innerHTML = "<p>" + (n ? quanti(n, "modifica non pubblicata", "modifiche non pubblicate") : "") + (S.stato ? "<small>" + esc(S.stato) + "</small>" : "") + "</p>" + (n ? link("rivedi", "Rivedi", "b b2") + b("pubblica", "", S.invio ? "Pubblico…" : "Pubblica", "").replace("<button", S.invio ? "<button disabled" : "<button") : "");
   }
   function cambiato() { salvaBozza(); disegnaBarra(); var a = document.querySelector("[data-anteprima]"); if (a && trovaServizio(a.dataset.anteprima) >= 0) a.innerHTML = anteprima(a.dataset.anteprima); }
   function apriMenu(si) { menu.classList.toggle("aperto", si); document.querySelector(".menu-apri").setAttribute("aria-expanded", si); }
@@ -344,7 +344,7 @@
     else if (t === "numero") {
       var s = c.value.trim().replace(/\s|€/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
       var ok = s === "" || /^\d+(\.\d{1,2})?$/.test(s);
-      c.setCustomValidity(ok ? "" : "Scriva solo un numero, per esempio 12,50.");
+      c.setCustomValidity(ok ? "" : "Scrivi solo un numero, per esempio 12,50.");
       if (!ok) { if (finito) c.reportValidity(); return; }
       v = s === "" ? null : Number(s);
     } else v = c.value;
@@ -376,7 +376,7 @@
     Promise.all(Array.from(file).map(function (f) { return riduci(f).catch(function () { errori++; }); })).then(function (l) {
       l.filter(Boolean).forEach(function (blob) { var n = base + "-" + caso() + ".jpg"; S.file[n] = blob; elenco.push({ file: n, testo: "" }); });
       cambiato(); disegna();
-      if (errori) messaggio(quanti(errori, "foto non si può leggere", "foto non si possono leggere") + ". Le salvi in formato JPG e riprovi.");
+      if (errori) messaggio(quanti(errori, "foto non si può leggere", "foto non si possono leggere") + ". Salvale in formato JPG e riprova.");
     });
   }
   function riduci(f) { // al massimo 1600 px, senza i dati nascosti dello scatto (posizione compresa)
@@ -389,9 +389,9 @@
   }
   function aggiungiPdf(p, f) {
     if (!f) return;
-    if (f.size > 8 * 1024 * 1024) return messaggio("Il PDF supera gli 8 MB. Lo salvi in una versione più leggera e riprovi.");
+    if (f.size > 8 * 1024 * 1024) return messaggio("Il PDF supera gli 8 MB. Salvalo in una versione più leggera e riprova.");
     f.slice(0, 5).text().then(function (t) {
-      if (t !== "%PDF-") return messaggio("Questo file non è un PDF. Lo esporti in PDF e riprovi.");
+      if (t !== "%PDF-") return messaggio("Questo file non è un PDF. Esportalo in PDF e riprova.");
       var n = (slug(prendi(p + ".nome")) || "documento") + "-" + caso() + ".pdf";
       S.file[n] = f; metti(p + ".file", "assets/documenti/" + n); cambiato(); disegna();
     });
@@ -407,15 +407,15 @@
     "togli-servizio": function (s) { var n = nomeServizio(s); conAnnulla("«" + n + "» eliminato.", function () { S.dati.forniture.prodotti.splice(trovaServizio(s), 1); pulisciServizio(s); }); location.hash = "servizi"; },
     "nuovo-lavoro": function () { var id = caso(); S.dati.lavori.lavori.unshift({ id: id, titolo: "", prodotto: "", ente: "biblioteche", per: "", nome: "", autorizzato: false, testo: "", quantita: "", tempi: "", foto: [] }); cambiato(); location.hash = "lavoro-" + id; },
     "togli-lavoro": function (p) { conAnnulla("Lavoro eliminato.", function () { S.dati.lavori.lavori.splice(Number(p.split(".").pop()), 1); }); location.hash = "lavori"; },
-    "nuovo-documento": function () { var l = S.dati.documenti.documenti; l.push({ nome: "", testo: "", file: "", id: caso(), generato: false, scadenza: "" }); cambiato(); disegna(); corpo.querySelector('[data-p="documenti.documenti.' + (l.length - 1) + '.nome"]').focus(); },
+    "nuovo-documento": function () { var l = S.dati.documenti.documenti; l.push({ nome: "", testo: "", file: "", id: caso(), generato: false, pubblico: false, scadenza: "" }); cambiato(); disegna(); corpo.querySelector('[data-p="documenti.documenti.' + (l.length - 1) + '.nome"]').focus(); },
     "togli-file": function (p) { conAnnulla("File tolto.", function () { metti(p + ".file", ""); }); },
     "come-prima": function (g) { var i = GIORNI.findIndex(function (x) { return x[0] === g; }); S.dati.bottega.orari[g] = copia(S.dati.bottega.orari[GIORNI[i - 1][0]]); cambiato(); disegna(); },
     annulla: function (i) { S.lista[i].annulla(); cambiato(); disegna(); },
     pubblica: function () { pubblica(); },
-    avviso: function (si) { S.dati.avviso.attivo = si === "si"; if (S.dati.avviso.attivo && S.dati.avviso.al && S.dati.avviso.al < oggi()) return messaggio("La data di fine è già passata: la corregga prima di accendere l'avviso."), S.dati.avviso.attivo = S.orig.avviso.attivo, undefined; pubblica(["avviso"]); },
+    avviso: function (si) { S.dati.avviso.attivo = si === "si"; if (S.dati.avviso.attivo && S.dati.avviso.al && S.dati.avviso.al < oggi()) return messaggio("La data di fine è già passata: correggila prima di accendere l'avviso."), S.dati.avviso.attivo = S.orig.avviso.attivo, undefined; pubblica(["avviso"]); },
     ricomincia: function () { conAnnulla("Modifiche cancellate.", function () { S.dati = copia(S.orig); }); if (!S.prova) carica(true).catch(rifiuto); },
     ripristina: function (c, _, bottone) {
-      if (!bottone.dataset.sicuro) { bottone.dataset.sicuro = 1; bottone.textContent = "Confermi: torni a questa versione"; return; }
+      if (!bottone.dataset.sicuro) { bottone.dataset.sicuro = 1; bottone.textContent = "Confermi? Torna a questa versione"; return; }
       bottone.disabled = true;
       api("ripristina", { commit: c }).then(function (r) { return carica(true).then(function () { segui(r.commit); }); }).catch(rifiuto);
     },
@@ -476,7 +476,7 @@
         api("esito?commit=" + commit).catch(function () { return {}; }).then(function (r) {
           if (S.base !== commit) return;
           if (r.stato === "online") { S.stato = ""; messaggio("Le modifiche sono online."); }
-          else if (r.stato === "errore") S.stato = "Il sito non si è aggiornato e resta com'era. In «Versioni» può tornare alla versione precedente.";
+          else if (r.stato === "errore") S.stato = "Il sito non si è aggiornato e resta com'era. In «Versioni» puoi tornare alla versione precedente.";
           else if (++giri < 40 && r.stato !== "superata") return chiedi();
           else S.stato = "";
           disegnaBarra();
@@ -486,16 +486,16 @@
   }
   function caricaVersioni() {
     var box = document.getElementById("versioni"); if (!box) return;
-    if (S.prova) { box.innerHTML = '<section class="scheda"><p>Quando il pannello sarà collegato, qui troverà l\'elenco delle pubblicazioni con data e contenuto.</p></section>'; return; }
+    if (S.prova) { box.innerHTML = '<section class="scheda"><p>Quando il pannello sarà collegato, qui troverai l\'elenco delle pubblicazioni con data e contenuto.</p></section>'; return; }
     api("storia").then(function (l) {
-      box.innerHTML = l.length ? '<ul class="elenco" style="margin-bottom:1rem">' + l.map(function (x, i) { return '<li style="grid-template-columns:minmax(0,1fr) auto"><div><h3>' + esc(new Date(x.quando).toLocaleString("it-IT", { dateStyle: "long", timeStyle: "short" })) + '</h3><p class="tenue">' + esc(x.cosa) + "</p></div>" + (i ? b("ripristina", x.commit, "Torni a questa versione") : '<span class="et v">attuale</span>') + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessuna pubblicazione.</p></section>';
+      box.innerHTML = l.length ? '<ul class="elenco" style="margin-bottom:1rem">' + l.map(function (x, i) { return '<li style="grid-template-columns:minmax(0,1fr) auto"><div><h3>' + esc(new Date(x.quando).toLocaleString("it-IT", { dateStyle: "long", timeStyle: "short" })) + '</h3><p class="tenue">' + esc(x.cosa) + "</p></div>" + (i ? b("ripristina", x.commit, "Torna a questa versione") : '<span class="et v">attuale</span>') + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessuna pubblicazione.</p></section>';
     }).catch(function (e) { box.innerHTML = '<div class="errore">' + esc(e.message) + "</div>"; });
   }
 
   // ---- Avvio ----
   function entra(perche) {
     menu.innerHTML = ""; barra.hidden = true;
-    corpo.innerHTML = '<form id="entra" class="scheda entra"><h1>Entri nel pannello</h1>' + (perche ? "<p>" + esc(perche) + "</p>" : "") + '<div class="errore" role="alert" hidden></div><div class="campo"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="b">Entri</button></form>';
+    corpo.innerHTML = '<form id="entra" class="scheda entra"><h1>Entra nel pannello</h1>' + (perche ? "<p>" + esc(perche) + "</p>" : "") + '<div class="errore" role="alert" hidden></div><div class="campo"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="b">Entra</button></form>';
     document.getElementById("password").focus();
   }
   function parti(dati, base, daCapo) {

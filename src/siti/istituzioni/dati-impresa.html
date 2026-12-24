@@ -9,8 +9,8 @@
     <dt>Ragione sociale</dt><dd>{{ b.ragione_sociale }}</dd>
     <dt>Sede</dt><dd>{{ b.indirizzo }}, {{ b.cap_citta }}</dd>
     <dt>Partita IVA</dt><dd>{{ b.piva }}</dd>
-    {% for n, v in [["Numero REA", f.rea], ["Codici ATECO", f.ateco], ["Codice destinatario", f.codice_destinatario]] if v or staging %}<dt>{{ n }}</dt><dd>{{ v or manca("da completare") }}</dd>{% endfor %}
-    {% if f.pec or staging %}<dt>PEC</dt><dd>{{ f.pec or manca("da completare") }}</dd>{% endif %}
+    {% for n, v in [["Numero REA", f.rea], ["Codici ATECO", f.ateco], ["Codice destinatario", f.codice_destinatario]] if v %}<dt>{{ n }}</dt><dd>{{ v }}</dd>{% endfor %}
+    {% if f.pec %}<dt>PEC</dt><dd>{{ f.pec }}</dd>{% endif %}
     <dt>Email</dt><dd>{{ rivela("mail") }}</dd>
     <dt>Telefono</dt><dd>{{ rivela("tel") }}</dd>
   </dl>

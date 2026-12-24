@@ -1,18 +1,20 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import scheda, domande, strutturati with context %}
+{% from "macro-enti.html" import scheda, tragitto, domande, strutturati with context %}
 {% set faq = dati.testi.aziende.faq %}
 {% block titolo %}Legatoria e stampa per aziende · Volta la carta, Ferrara{% endblock %}
 {% block descrizione %}Libri sociali e registri, atti di convegno, cataloghi in piccola tiratura, quaderni personalizzati e doni istituzionali per aziende, anche in pochi esemplari.{% endblock %}
 {% block head %}{{ strutturati("Legatoria e stampa per aziende", [["Servizi", "servizi.html"], ["Aziende", "aziende.html"]], faq) }}{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
-  <h1>Legatoria e stampa per le aziende</h1>
+  <h1>Per le aziende</h1>
   <p class="sezione__intro">{{ dati.testi.aziende.intro }}</p>
   <div class="azioni"><a class="bottone" href="preventivo.html">Chieda un preventivo</a><a class="bottone bottone--chiaro" href="configuratore.html">Componga quaderni e album</a></div>
-  <ul class="forniture">{% for p in dati.forniture.prodotti if p.aziende %}{{ scheda(p) }}{% endfor %}</ul>
-  <p>Anche <a class="collegamento" href="servizi.html">tutti gli altri lavori</a> sono disponibili per le aziende.</p>
+  <ul class="forniture" style="margin-top:2.5rem">{% for p in dati.forniture.prodotti if p.aziende %}{{ scheda(p) }}{% endfor %}</ul>
+  <p>Può ordinare anche <a class="collegamento" href="servizi.html">tutti gli altri lavori</a>.</p>
+  <h2>Che cosa succede dopo la richiesta</h2>
+  {{ tragitto() }}
   {% if faq %}<h2>Domande frequenti</h2>
   {{ domande(faq) }}{% endif %}
-  <div class="avviso"><p>Acquista per un ente pubblico o una società che usa il MePA? <a class="collegamento" href="acquisti-pa.html">Ecco come procedere</a>.</p></div>
+  <div class="avviso"><p>Acquista per un ente pubblico? <a class="collegamento" href="acquisti-pa.html">Ecco come procedere</a>.</p></div>
 </div>
 {% endblock %}

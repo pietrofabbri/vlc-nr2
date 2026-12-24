@@ -2,20 +2,24 @@
  "nota": "Testi delle pagine del sito enti e aziende, modificabili dal pannello. Tra graffe i dati che si aggiornano da soli: {ordine_minimo}, {risposta}, {dal}, {mepa}, {piva}.",
  "home": {
   "titolo": "Stampa, legatoria e pubblicazioni in un solo laboratorio",
-  "sotto": "Rileghiamo, stampiamo e pubblichiamo per aziende ed enti pubblici, nella nostra bottega di Ferrara. Dal {dal}.",
-  "aziende": "Registri e libri sociali, cataloghi, atti di convegno, quaderni personalizzati e doni in pochi esemplari.",
-  "enti": "Rilegatura di delibere e riviste, registri, attestati e doni ufficiali, con tutto quello che serve all'ufficio acquisti.",
+  "sotto": "Per aziende ed enti pubblici, nella nostra bottega di Ferrara. Dal {dal}.",
+  "aziende": "Registri, cataloghi, quaderni e doni, anche in pochi esemplari.",
+  "enti": "Delibere, riviste, registri e attestati, con le carte pronte per l'ufficio acquisti.",
   "in_evidenza": [
-   "rilegatura-delibere",
    "rilegatura-riviste",
+   "registro-pagine-numerate",
+   "rilegatura-delibere",
    "doni-istituzionali",
+   "quaderno-laboratorio",
+   "attestati-pergamene",
    "atti-convegno",
    "libri-sociali",
+   "cataloghi-libri-aziendali",
    "quaderni-agende-diari"
   ]
  },
  "aziende": {
-  "intro": "Realizziamo libri sociali, cataloghi, quaderni personalizzati e doni istituzionali anche in pochi esemplari. L'ordine minimo è di {ordine_minimo}, salvo casi particolari che valutiamo insieme.",
+  "intro": "Libri sociali, cataloghi, quaderni e doni, anche in pochi esemplari. L'ordine minimo è di {ordine_minimo}, salvo casi particolari.",
   "faq": [
    {
     "domanda": "Qual è l'ordine minimo?",
@@ -58,7 +62,7 @@
  },
  "chi_siamo": {
   "titolo": "Una bottega aperta, dal {dal}",
-  "intro": "Volta la carta è legatoria artigiana, stampa digitale e casa editrice nella stessa sede, in via Voltapaletto 25 a Ferrara.",
+  "intro": "Legatoria artigiana, stampa digitale e casa editrice nella stessa sede, in via Voltapaletto 25 a Ferrara.",
   "foto": [],
   "punti": [
    {

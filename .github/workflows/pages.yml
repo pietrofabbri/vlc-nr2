@@ -3,7 +3,7 @@ name: Pubblica lo staging
 on:
   push:
     branches: [main]
-    paths: ["src/**", "strumenti/build.py", "strumenti/documenti.py", ".github/workflows/pages.yml"]
+    paths: ["src/**", "strumenti/build.py", "strumenti/documenti.py", "strumenti/disegni.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -33,25 +33,35 @@ jobs:
       - name: Scarica i font (ospitati nel sito, non da Google)
         run: |
           mkdir -p /tmp/font && cd /tmp/font && npm init -y >/dev/null
-          npm i @fontsource/libre-caslon-display @fontsource-variable/hanken-grotesk >/dev/null
+          npm i @fontsource/libre-caslon-display @fontsource-variable/hanken-grotesk @fontsource/alegreya-sans >/dev/null
           D="$GITHUB_WORKSPACE/src/assets/fonts"; mkdir -p "$D"
           cp node_modules/@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2 "$D/caslon.woff2"
           cp node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2 "$D/hanken.woff2"
+          for p in 400 500 700 800; do cp "node_modules/@fontsource/alegreya-sans/files/alegreya-sans-latin-$p-normal.woff2" "$D/alegreya-$p.woff2"; done
           ls -la "$D"
+      # Con la repo privata GitHub Pages si spegne: l'ambiente di prova completo passa su Cloudflare (decisione 0008)
       - run: python strumenti/build.py
         env:
-          SITO_BASE: /${{ github.event.repository.name }}/
+          SITO_BASE: ${{ !github.event.repository.private && format('/{0}/', github.event.repository.name) || '/' }}
+      - run: cp -r dist /tmp/prova
       - uses: actions/configure-pages@v5
+        if: ${{ !github.event.repository.private }}
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ !github.event.repository.private }}
         with:
           path: dist
       - name: Genera i siti per i domini temporanei
         run: python strumenti/build.py --anteprima
+        env:
+          PROVA_PORTALE: ${{ github.event.repository.private && 'https://voltalacarta-prova.pages.dev/' || '' }}
+          PANNELLO_PASSWORD: ${{ secrets.PANNELLO_PASSWORD }}
+          PANNELLO_GITHUB_TOKEN: ${{ secrets.PANNELLO_GITHUB_TOKEN }}
       - name: Pubblica su Cloudflare Pages (domini temporanei)
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         env:
           PANNELLO_PASSWORD: ${{ secrets.PANNELLO_PASSWORD }}
           PANNELLO_GITHUB_TOKEN: ${{ secrets.PANNELLO_GITHUB_TOKEN }}
+          PRIVATA: ${{ github.event.repository.private }}
         run: |
           segreti() {  # progetto: passa al pannello del titolare la password e il token, se ci sono (decisione 0007)
             for n in PANNELLO_PASSWORD PANNELLO_GITHUB_TOKEN; do
@@ -65,12 +75,14 @@ jobs:
           }
           pubblica dist/edizioni voltalacarta-edizioni
           pubblica dist/istituzioni voltalacarta-enti
+          if [ "$PRIVATA" = true ]; then pubblica /tmp/prova voltalacarta-prova; fi
       - name: Chiavi Cloudflare mancanti
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "::notice::Domini temporanei non aggiornati - mancano i segreti CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID"
 
   deploy:
     needs: build
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

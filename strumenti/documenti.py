@@ -49,7 +49,7 @@ def _tabella(righe: list[list[str]], larghezze: list[float], intestazione: bool 
     return t
 
 
-def genera(cartella: Path, dati: dict, base: str, staging: bool, fascia) -> None:
+def genera(cartella: Path, dati: dict, base: str, fascia) -> None:
     """`base` è l'indirizzo pubblico del sito, `fascia(prodotto, tempo)` il testo di una fascia di prezzo."""
     cartella.mkdir(parents=True, exist_ok=True)
     b, forn, fiscali = dati["bottega"], dati["forniture"], dati["documenti"]["fiscali"]
@@ -74,10 +74,9 @@ def genera(cartella: Path, dati: dict, base: str, staging: bool, fascia) -> None
         contatti,
     ], b)
 
-    mancante = "[da completare]" if staging else ""
     righe = [["Ragione sociale", b["ragione_sociale"]], ["Sede", f"{b['indirizzo']}, {b['cap_citta']}"], ["Partita IVA", b["piva"]],
-             ["Codice destinatario", fiscali["codice_destinatario"] or mancante], ["PEC", "alla pagina dei contatti" if fiscali["pec"] else mancante],
-             ["Numero REA", fiscali["rea"] or mancante], ["Codici ATECO", fiscali["ateco"] or mancante],
+             ["Codice destinatario", fiscali["codice_destinatario"]], ["PEC", "alla pagina dei contatti" if fiscali["pec"] else ""],
+             ["Numero REA", fiscali["rea"]], ["Codici ATECO", fiscali["ateco"]],
              ["MePA", f"Abilitata dal {b['mepa']}: Libri e pubblicazioni; Servizi di stampa e grafica"],
              ["In attività dal", str(b["dal"])], ["Orari", b["orari"]]]
     _pdf(cartella / "scheda-fornitore.pdf", "Scheda fornitore", [
@@ -86,7 +85,7 @@ def genera(cartella: Path, dati: dict, base: str, staging: bool, fascia) -> None
     intest = ["<b>Lavoro</b>", "<b>Codice MePA</b>"] + [f"<b>{escape(t['nome'])}</b>" for t in forn["tempi"]]
     corpo = []
     for p in forn["prodotti"]:
-        codice = p["prezzi"].get("codice") or (mancante if p.get("mepa") else "")
+        codice = p["prezzi"].get("codice") or ""
         prezzi = [""] * 3 if p.get("senza_tempi") else [str(fascia(p, t["id"])) for t in forn["tempi"]]
         corpo.append([link(f"servizi/{p['slug']}.html", p["nome"]), escape(codice) or "-", *(x or "su preventivo" for x in prezzi)])
     _pdf(cartella / "listino.pdf", "Listino", [

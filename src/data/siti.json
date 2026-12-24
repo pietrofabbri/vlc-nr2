@@ -1,5 +1,5 @@
 {
- "nota": "I siti di Volta la carta. In prova vivono qui, ognuno nella sua cartella («cartella»), tranne le tesi che stanno nella repo rt2 («prova»). Quando un sito avrà il suo dominio si scrive in «url» (con la barra finale) e tutti i collegamenti tra i siti puntano lì. «email» è l'indirizzo che il sito mostra al clic. «anteprima» è il dominio temporaneo su Cloudflare Pages (build con --anteprima); «prova_portale» è l'ambiente di prova completo su GitHub Pages. «selettore»: «piede» toglie il selettore dalla cima delle pagine; «tema»: «light» tiene il sito sempre chiaro; «legali»: pagine legali nel piè di pagina.",
+ "nota": "I siti di Volta la carta. In prova vivono qui, ognuno nella sua cartella («cartella»), tranne le tesi che stanno nella repo rt2 («prova»). Quando un sito avrà il suo dominio si scrive in «url» (con la barra finale) e tutti i collegamenti tra i siti puntano lì. «email» è l'indirizzo che il sito mostra al clic. «anteprima» è il dominio temporaneo su Cloudflare Pages (build con --anteprima); «prova_portale» è l'ambiente di prova completo su GitHub Pages. «selettore»: «piede» toglie il selettore dalla cima delle pagine; «tema»: «light» tiene il sito sempre chiaro; «legali»: pagine legali nel piè di pagina. «siti_piede»: quali siti elencare nel piè di pagina (senza, tutti).",
  "prova_portale": "https://pietrofabbri.github.io/vlc-nr2/",
  "siti": [
   {
@@ -270,12 +270,17 @@
      "nome": "Dati dell'impresa",
      "url": "dati-impresa.html"
     }
+   ],
+   "siti_piede": [
+    "istituzioni",
+    "edizioni",
+    "tesi"
    ]
   },
   {
    "slug": "tesi",
    "nome": "Tesi di laurea",
-   "marchio": "rilegaretesi.it",
+   "marchio": "Volta la carta tesi",
    "per": "Laureandi e laureate",
    "descrizione": "Stampa e rilegatura della tesi: carichi il PDF, scegli la copertina, vedi prezzo e data di spedizione.",
    "cartella": "",

@@ -5,9 +5,10 @@
 {% block descrizione %}Modulo guidato per chiedere un preventivo, un campione o un'informazione su rilegature, registri, pubblicazioni e doni istituzionali. Risposta entro {{ dati.forniture.risposta }}.{% endblock %}
 {% block head %}{{ strutturati("Preventivo", [["Preventivo", "preventivo.html"]]) }}{% endblock %}
 {% block contenuto %}
-<div class="pagina">
+<div class="pagina pagina--larga">
   <h1>Chieda un preventivo</h1>
-  <p class="sezione__intro">Risposta entro {{ dati.forniture.risposta }}. Il modulo prepara l'email con tutti i dati e lei la invia dalla casella del suo ufficio.</p>
+  <p class="sezione__intro">Tre passi, poi l'email è pronta da inviare.</p>
+  <div class="modulo-e-guida">
   <form class="richiesta" id="preventivo" data-richiesta data-v="{{ cifrato }}" data-oggetto="{tipo}: {prodotto} · {ente}"
         data-intro="Buongiorno, ecco la nostra richiesta.">
     <fieldset class="passo"><legend>1. Di che cosa ha bisogno?</legend>
@@ -77,7 +78,15 @@
     <button type="submit" class="bottone">Prepari l'email</button>
     {{ pronta() }}
   </form>
-  {{ mepa_light() }}
+  <aside aria-label="Che cosa succede dopo">
+    <ul class="guida">
+      <li>{{ schema("richiesta") }}<div><strong>La invia lei</strong>Il modulo scrive l'email, parte dalla sua casella</div></li>
+      <li>{{ schema("preventivo") }}<div><strong>Rispondiamo</strong>Entro {{ dati.forniture.risposta }}</div></li>
+      <li>{{ schema("bozza") }}<div><strong>Approva la bozza</strong>Prima non si produce nulla</div></li>
+    </ul>
+    <div style="margin-top:1.5rem">{{ mepa_light() }}</div>
+  </aside>
+  </div>
 </div>
 {% endblock %}
 {% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

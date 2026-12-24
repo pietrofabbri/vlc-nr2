@@ -4,7 +4,7 @@
 {% block contenuto %}
 <div class="pagina">
   <h1>Informativa sulla privacy</h1>
-  {% if staging %}<div class="avviso"><p>{{ manca("Bozza da far controllare al consulente prima della pubblicazione") }}</p></div>{% endif %}
+  {% if staging %}<div class="avviso"><p>Bozza da far controllare al consulente prima della pubblicazione.</p></div>{% endif %}
   <p class="sezione__intro">I moduli di questo sito non inviano dati a un server: preparano un'email che lei controlla e spedisce. Trattiamo quindi solo i dati che decide di mandarci.</p>
   <h2>Titolare del trattamento</h2>
   <p>{{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}, P.IVA {{ dati.bottega.piva }}. Email: {{ rivela("mail") }}.</p>
@@ -17,7 +17,7 @@
   <h2>Chi li riceve</h2>
   <p>Chi lavora in bottega, il fornitore della posta elettronica, Cloudflare, che ospita il sito, e il consulente fiscale per i documenti contabili. Non vendiamo dati e non li usiamo per pubblicità.</p>
   <h2>Per quanto tempo</h2>
-  <p>I documenti contabili per dieci anni. Le richieste che non diventano ordini: {{ manca("durata da decidere", "per il tempo necessario a risponderle") }}.</p>
+  <p>I documenti contabili per dieci anni. Le richieste che non diventano ordini: per il tempo necessario a risponderle.</p>
   <h2>I suoi diritti</h2>
   <p>Può chiedere di vedere, correggere o cancellare i suoi dati, limitarne l'uso o opporsi, scrivendoci. Può anche rivolgersi al <a class="collegamento" href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
 </div>

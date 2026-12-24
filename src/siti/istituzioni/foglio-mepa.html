@@ -1,23 +1,24 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import mepa_light, strutturati with context %}
+{% from "macro-enti.html" import mepa_light, gif, strutturati with context %}
 {% block titolo %}Come acquistarci sul MePA, passo per passo · Volta la carta{% endblock %}
 {% block descrizione %}I passaggi per acquistare da Volta la carta su acquistinretepa.it: ricerca con la partita IVA, ordine diretto o trattativa diretta. Anche in PDF da allegare alla pratica.{% endblock %}
 {% block head %}{{ strutturati("Come acquistarci sul MePA", [["Acquisti per la PA", "acquisti-pa.html"], ["Come acquistarci sul MePA", "foglio-mepa.html"]]) }}{% endblock %}
 {% block contenuto %}
-<div class="pagina">
+<div class="pagina pagina--larga">
   <nav class="briciole" aria-label="Percorso"><a href="acquisti-pa.html">Acquisti per la PA</a> › Come acquistarci sul MePA</nav>
   <h1>Come acquistarci sul MePA</h1>
   <p class="sezione__intro">Ci cerchi su acquistinretepa.it con la partita IVA {{ dati.bottega.piva }}, poi scelga l'ordine diretto o la trattativa diretta.</p>
-  <ol class="passi">
+  <div class="coppia"><ol class="passi">
     <li><strong>Entri su acquistinretepa.it</strong> con le credenziali del suo ente.</li>
-    <li><strong>Cerchi il fornitore</strong> {{ dati.bottega.ragione_sociale }}, partita IVA {{ dati.bottega.piva }}. Le categorie sono Libri e pubblicazioni e Servizi di stampa e grafica.</li>
+    <li><strong>Cerchi il fornitore</strong> {{ dati.bottega.ragione_sociale }}, partita IVA {{ dati.bottega.piva }}.</li>
     <li><strong>Scelga come comprare</strong>: ordine diretto se il lavoro è a catalogo, trattativa diretta se è su misura.</li>
     <li><strong>Indichi</strong> quantità, data di consegna, CIG ed eventuale CUP.</li>
   </ol>
+  {{ gif("ordine-mepa", "Esempio semplificato di ordine sul MePA: si cerca la partita IVA, si sceglie Volta la carta, si sceglie l'ordine diretto, si indicano quantità, data e CIG, si invia.") }}</div>
   <div class="azioni"><a class="bottone" href="documenti/come-acquistarci-sul-mepa.pdf" download>Scarichi il foglio in PDF</a><a class="bottone bottone--chiaro" href="modelli.html">Testi pronti per gli atti</a></div>
   <div style="margin-top:1.5rem">{{ mepa_light() }}</div>
   <h2>I lavori con il nome usato sul MePA</h2>
-  <ul>{% for p in dati.forniture.prodotti if p.mepa %}<li><a href="servizi/{{ p.slug }}.html">{{ p.nome }}</a>{% if p.prezzi.codice or staging %}, codice {{ p.prezzi.codice or manca("codice") }}{% endif %}</li>{% endfor %}</ul>
+  <ul>{% for p in dati.forniture.prodotti if p.mepa %}<li><a href="servizi/{{ p.slug }}.html">{{ p.nome }}</a>{% if p.prezzi.codice%}, codice {{ p.prezzi.codice }}{% endif %}</li>{% endfor %}</ul>
   <p>Qualcosa non torna? <a class="collegamento" href="contatti.html">Ci scriva</a>: la aiutiamo a completare l'ordine.</p>
 </div>
 {% endblock %}

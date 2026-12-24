@@ -2,13 +2,13 @@
 {% macro mepa_light() %}
 <details class="tendina"><summary>MEPA Light: sotto i 5.000 € è ancora più semplice</summary>
   <div>
-    <p>Dal 29 ottobre 2026, per gli affidamenti diretti sotto i 5.000 € (IVA esclusa), il suo ente può usare MEPA Light:</p>
+    <p>Dal 29 ottobre 2026, per gli affidamenti diretti sotto i 5.000 € (IVA esclusa):</p>
     <ol>
-      <li>l'ente sceglie il fornitore e inserisce la proposta sulla piattaforma;</li>
-      <li>noi riceviamo una PEC con il collegamento e la scadenza per rispondere;</li>
-      <li>il legale rappresentante della bottega entra con SPID, completa la dichiarazione e conferma.</li>
+      <li>il suo ente ci sceglie e inserisce la proposta;</li>
+      <li>noi la riceviamo per PEC;</li>
+      <li>il titolare entra con SPID e conferma.</li>
     </ol>
-    <p>Per i lavori di importo superiore si usano l'ordine diretto o la trattativa diretta sul MePA. <a href="{{ radice }}foglio-mepa.html">Tutti i passaggi</a></p>
+    <p>Sopra i 5.000 € si usano l'ordine diretto o la trattativa diretta. <a href="{{ radice }}foglio-mepa.html">Tutti i passaggi</a></p>
   </div>
 </details>
 {% endmacro %}
@@ -19,27 +19,42 @@
 </details>
 {% endmacro %}
 
-{% macro foto(testo="foto di un lavoro vero") %}
-{% if staging %}<div class="foto-manca">{{ manca(testo) }}</div>{% endif %}
-{% endmacro %}
-
 {% macro immagine(f, altrimenti="") %}
 <img src="{{ radice }}assets/foto/{{ f.file }}" alt="{{ f.testo or altrimenti }}" loading="lazy">
 {% endmacro %}
 
 {% macro da_prezzo(p) %}
-{% if p.prezzi.da is not none and p.prezzi.da is defined %}da {{ p.prezzi.da|euro }}{% else %}{{ manca("da … €", "Prezzo su preventivo") }}{% endif %}
+{% if p.prezzi.da is not none and p.prezzi.da is defined %}da {{ p.prezzi.da|euro }}{% else %}Prezzo su preventivo{% endif %}
+{% endmacro %}
+
+{# La foto vera, se c'è; altrimenti il disegno (strumenti/disegni.py). #}
+{% macro figura(p) %}
+{% set f = (p.foto or (p.lavori|selectattr("foto")|map(attribute="foto")|first))|first %}
+{% if f %}{{ immagine(f, p.nome) }}{% else %}{{ disegno(p.slug, p.nome) }}{% endif %}
 {% endmacro %}
 
 {% macro scheda(p) %}
 <li class="fornitura">
-  {% set f = (p.foto or (p.lavori|selectattr("foto")|map(attribute="foto")|first))|first %}
-  {% if f %}{{ immagine(f, p.nome) }}{% else %}{{ foto() }}{% endif %}
+  {{ figura(p) }}
   <h3><a href="{{ radice }}servizi/{{ p.slug }}.html">{{ p.nome }}</a></h3>
   <p>{{ p.breve }}</p>
-  <p class="fornitura__prezzo">{{ da_prezzo(p) }}</p>
-  {% if p.mepa %}<p class="fornitura__mepa">Anche sul MePA</p>{% endif %}
+  <p class="fornitura__prezzo">{{ da_prezzo(p) }}{% if p.mepa %} <span class="fornitura__mepa">Anche sul MePA</span>{% endif %}</p>
 </li>
+{% endmacro %}
+
+{# Animazione: si vede l'ultimo fotogramma, enti.js la fa partire e mette il pulsante per fermarla. #}
+{% macro gif(nome, alt) %}
+<figure class="gif" data-gif="{{ radice }}assets/img/{{ nome }}.gif"><img src="{{ radice }}assets/img/{{ nome }}.png" alt="{{ alt }}" width="640" height="400" loading="lazy"></figure>
+{% endmacro %}
+
+{% macro tragitto() %}
+<ol class="tragitto">
+  <li>{{ schema("richiesta") }}<div><strong>Ci scrive</strong><span>con il modulo guidato</span></div></li>
+  <li>{{ schema("preventivo") }}<div><strong>Riceve il preventivo</strong><span>entro {{ dati.forniture.risposta }}</span></div></li>
+  <li>{{ schema("bozza") }}<div><strong>Approva la bozza</strong><span>prima non si produce</span></div></li>
+  <li>{{ schema("lavoro") }}<div><strong>Facciamo il lavoro</strong><span>nel nostro laboratorio</span></div></li>
+  <li>{{ schema("consegna") }}<div><strong>Lo riceve</strong><span>con fattura elettronica</span></div></li>
+</ol>
 {% endmacro %}
 
 {% macro lavoro(l) %}
@@ -55,9 +70,8 @@
 </li>
 {% endmacro %}
 
-{% macro lavori_o_segnaposto(elenco) %}
-{% if elenco %}<ul class="forniture">{% for l in elenco %}{{ lavoro(l) }}{% endfor %}</ul>
-{% elif staging %}<ul class="forniture"><li class="fornitura">{{ foto() }}<h3>{{ manca("Che cos'è il lavoro") }}</h3><p>{{ manca("tipo di ente o azienda, quantità, tempi") }}</p></li></ul>{% endif %}
+{% macro lavori(elenco) %}
+<ul class="forniture">{% for l in elenco %}{{ lavoro(l) }}{% endfor %}</ul>
 {% endmacro %}
 
 {# Ogni pagina che elenca domande le pubblica anche per i motori (FAQPage). #}
@@ -96,19 +110,17 @@
 {% macro inoltra(p) %}
 <section class="inoltra" id="inoltra" data-inoltra data-v="{{ cifrato }}" data-lavoro="{{ p.nome }}" data-codice="{{ p.prezzi.codice }}" data-risposta="{{ p.risposta }}"
          data-documenti='{{ dati.documenti.documenti|selectattr("file")|list|tojson }}'>
-  <h2>Decide un altro ufficio? Inoltri la scheda</h2>
-  <p>L'email è già scritta e <strong>contiene tutto quello che serve all'ufficio acquisti</strong>: la scheda del lavoro, i passaggi per comprare sul MePA, la scheda fornitore e il listino da scaricare. Lei aggiunge solo il destinatario.</p>
+  <h2>Decide un altro ufficio?</h2>
+  <p>L'email è già scritta e <strong>contiene tutti i documenti utili</strong>: scheda del lavoro, passaggi per il MePA, scheda fornitore e listino da scaricare.</p>
   <div class="azioni">
     <a class="bottone" href="#inoltra" data-inoltra-posta>Inoltri all'ufficio acquisti</a>
     <button type="button" class="bottone bottone--chiaro" data-inoltra-file hidden>Condivida con i PDF allegati</button>
     <button type="button" class="bottone bottone--chiaro" data-inoltra-copia>Copi il testo</button>
   </div>
   <p class="richiesta__nota" data-inoltra-esito aria-live="polite"></p>
-  <details class="tendina"><summary>Guardi due esempi</summary>
-    <div class="esempi">
-      <figure><img src="{{ radice }}assets/img/esempio-inoltro.gif" alt="Una bibliotecaria apre la scheda di un lavoro, preme «Inoltri all'ufficio acquisti» e trova l'email già scritta." width="640" height="400" loading="lazy"><figcaption>Chi sceglie il lavoro inoltra la scheda in pochi secondi.</figcaption></figure>
-      <figure><img src="{{ radice }}assets/img/esempio-ricevuta.gif" alt="L'ufficio acquisti riceve l'email, apre la scheda fornitore e trova i dati per l'ordine." width="640" height="400" loading="lazy"><figcaption>L'ufficio acquisti trova i documenti e prepara l'ordine.</figcaption></figure>
-    </div>
-  </details>
+  <div class="esempi">
+    <div>{{ gif("esempio-inoltro", "Chi sceglie il lavoro preme «Inoltri all'ufficio acquisti»: l'email è già scritta, con i documenti, e basta aggiungere il destinatario.") }}<p class="nota">Lei, in biblioteca</p></div>
+    <div>{{ gif("esempio-ricevuta", "L'ufficio acquisti apre l'email, trova i documenti e compila l'ordine con i dati del fornitore.") }}<p class="nota">I colleghi, all'ufficio acquisti</p></div>
+  </div>
 </section>
 {% endmacro %}

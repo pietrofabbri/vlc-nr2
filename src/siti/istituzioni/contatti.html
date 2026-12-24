@@ -8,11 +8,11 @@
 {% set indirizzo = dati.bottega.indirizzo ~ ", " ~ dati.bottega.cap_citta %}
 <div class="pagina pagina--media">
   <h1>Contatti</h1>
-  <p class="sezione__intro">La bottega è aperta al pubblico {{ dati.bottega.orari }}, in {{ dati.bottega.indirizzo|lower }} a Ferrara.</p>
+  <p class="sezione__intro">La bottega è aperta al pubblico {{ dati.bottega.orari }}, in {{ dati.bottega.indirizzo|replace('Via ', 'via ') }} a Ferrara.</p>
   <div class="contatti">
-    <section class="contatto"><h2>Scriva</h2><p>Rispondiamo entro {{ dati.forniture.risposta }}.</p><p>{{ rivela("mail", "Mostri l'email", "", "", "bottone") }}</p></section>
-    <section class="contatto"><h2>Chiami</h2><p>Negli orari della bottega.</p><p>{{ rivela("tel", "Mostri il numero", "", "", "bottone bottone--chiaro") }}</p></section>
-    <section class="contatto"><h2>Venga in bottega</h2><p>{{ indirizzo }}</p><p><a class="bottone bottone--chiaro" href="https://www.google.com/maps/search/?api=1&query={{ ('Volta la carta, ' ~ indirizzo)|url }}" target="_blank" rel="noopener">Apra la mappa</a></p></section>
+    <section class="contatto">{{ schema("richiesta") }}<h2>Scriva</h2><p>Rispondiamo entro {{ dati.forniture.risposta }}.</p><p>{{ rivela("mail", "Mostri l'email", "", "", "bottone") }}</p></section>
+    <section class="contatto">{{ schema("telefono") }}<h2>Chiami</h2><p>Negli orari della bottega.</p><p>{{ rivela("tel", "Mostri il numero", "", "", "bottone bottone--chiaro") }}</p></section>
+    <section class="contatto">{{ schema("lavoro") }}<h2>Venga in bottega</h2><p>{{ indirizzo }}</p><p><a class="bottone bottone--chiaro" href="https://www.google.com/maps/search/?api=1&query={{ ('Volta la carta, ' ~ indirizzo)|url }}" target="_blank" rel="noopener">Apra la mappa</a></p></section>
   </div>
   <h2>Ci faccia una domanda</h2>
   <p>Per un preventivo o un campione è più rapido il <a class="collegamento" href="preventivo.html">modulo guidato</a>.</p>

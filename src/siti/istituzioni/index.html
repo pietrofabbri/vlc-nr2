@@ -1,51 +1,56 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import mepa_light, scheda, strutturati with context %}
+{% from "macro-enti.html" import mepa_light, tragitto, gif, strutturati with context %}
 {% block titolo %}Volta la carta per enti e aziende · legatoria e stampa a Ferrara, anche sul MePA{% endblock %}
 {% block descrizione %}Rilegature, registri, pubblicazioni e doni istituzionali per aziende ed enti pubblici, realizzati in un solo laboratorio a Ferrara. Acquisti sul MePA, con ordine diretto o su preventivo.{% endblock %}
 {% block head %}{{ strutturati("Volta la carta per enti e aziende") }}{% endblock %}
 {% block contenuto %}
-<section class="apertura">
-  <h1>{{ dati.testi.home.titolo }}</h1>
-  <p class="apertura__sotto">{{ dati.testi.home.sotto }}</p>
-  <div class="azioni"><a class="bottone" href="preventivo.html">Chieda un preventivo</a><a class="bottone bottone--chiaro" href="servizi.html">Veda i servizi</a></div>
-  <nav class="vie" aria-label="Tre modi per acquistare">
-    <a class="via" href="acquisti-pa.html#mepa"><strong>Sul MePA</strong><span>Siamo abilitati dal {{ dati.bottega.mepa }}</span></a>
-    <a class="via" href="acquisti-pa.html#ordine-diretto"><strong>Ordine diretto</strong><span>Con i documenti già pronti</span></a>
-    <a class="via" href="preventivo.html"><strong>Preventivo</strong><span>Risposta entro {{ dati.forniture.risposta }}</span></a>
-  </nav>
-</section>
-
-<section class="sezione">
-  <div class="due">
-    <section>
-      <h2>Per le aziende</h2>
-      <p>{{ dati.testi.home.aziende }}</p>
-      <p><a class="collegamento" href="aziende.html">Servizi per le aziende</a></p>
-    </section>
-    <section>
-      <h2>Per gli enti pubblici</h2>
-      <p>{{ dati.testi.home.enti }}</p>
-      <p><a class="collegamento" href="acquisti-pa.html">Come vuole acquistare?</a></p>
-    </section>
+<div class="parete">
+  <div class="parete__in">
+    <div class="parete__testo">
+      <h1>{{ dati.testi.home.titolo }}</h1>
+      <div>
+        <p>{{ dati.testi.home.sotto }}</p>
+        <div class="azioni"><a class="bottone" href="preventivo.html">Chieda un preventivo</a></div>
+      </div>
+    </div>
+    <ul class="scaffale" aria-label="I nostri lavori">
+    {% for p in dati.forniture.prodotti if p.slug in dati.testi.home.in_evidenza %}
+      <li style="--l:{{ [94, 100, 90, 97, 88][loop.index0 % 5] }}%"><a class="dorso{{ " dorso--chiaro" if tela(p.slug) == "#C08A2B" }}" href="servizi/{{ p.slug }}.html" style="--t:{{ tela(p.slug) }};--a:{{ [17.5, 16, 18.5, 17, 15.5, 18][loop.index0 % 6] }}rem">{{ p.nome }}</a></li>
+    {% endfor %}
+    </ul>
   </div>
+  <div class="asse"></div>
+</div>
+
+<div class="modi">
+  <nav class="vie" aria-label="Tre modi per acquistare">
+    <a class="via" href="acquisti-pa.html#mepa">{{ schema("mepa") }}<div><strong>Sul MePA</strong><span>Abilitati dal {{ dati.bottega.mepa }}</span></div></a>
+    <a class="via" href="acquisti-pa.html#ordine-diretto">{{ schema("ordine") }}<div><strong>Ordine diretto</strong><span>Con i documenti già pronti</span></div></a>
+    <a class="via" href="preventivo.html">{{ schema("preventivo") }}<div><strong>Preventivo</strong><span>Entro {{ dati.forniture.risposta }}</span></div></a>
+  </nav>
   {{ mepa_light() }}
-</section>
+</div>
 
 <section class="sezione">
-  <h2>Alcuni dei nostri lavori</h2>
-  <ul class="forniture forniture--tre">
-  {% for p in dati.forniture.prodotti if p.slug in dati.testi.home.in_evidenza %}{{ scheda(p) }}{% endfor %}
-  </ul>
-  <p><a class="collegamento" href="servizi.html">Tutti i servizi</a></p>
+  <div class="percorsi">
+    <a class="percorso" href="aziende.html">{{ disegno("cataloghi-libri-aziendali") }}<h2>Per le aziende</h2><p>{{ dati.testi.home.aziende }}</p></a>
+    <a class="percorso" href="acquisti-pa.html">{{ disegno("rilegatura-delibere") }}<h2>Per gli enti pubblici</h2><p>{{ dati.testi.home.enti }}</p></a>
+  </div>
 </section>
 
+<div class="fascia"><section class="sezione">
+  <h2>Che cosa succede dopo la richiesta</h2>
+  {{ tragitto() }}
+</section></div>
+
 <section class="sezione">
-  <h2>Come si lavora</h2>
-  <ol class="passi" style="max-width:44rem">
-    <li><strong>Ci descrive il lavoro</strong> con il modulo guidato. Se vuole, chiede anche un campione.</li>
-    <li><strong>Riceve il preventivo</strong> entro {{ dati.forniture.risposta }}, con tempi e condizioni.</li>
-    <li><strong>Approva la bozza</strong> prima che si cominci a produrre.</li>
-    <li><strong>Riceve il lavoro</strong> all'indirizzo che ci indica, con fattura elettronica.</li>
-  </ol>
+  <div class="coppia">
+    <div>
+      <h2>Da fogli sparsi a volume</h2>
+      <p>Sceglie materiale e colore da un campione. Se ha già dei volumi in scaffale, i nuovi saranno coordinati.</p>
+      <div class="azioni"><a class="bottone" href="preventivo.html?tipo=campione">Chieda un campione</a><a class="collegamento" href="servizi.html">Tutti i servizi</a></div>
+    </div>
+    {{ gif("come-nasce-un-volume", "Come nasce un volume: i fogli arrivano, si mettono in ordine, ricevono una copertina rigida con titolo e anno, e vanno in scaffale accanto agli altri.") }}
+  </div>
 </section>
 {% endblock %}
