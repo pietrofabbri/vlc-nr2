@@ -18,7 +18,7 @@ I disegni e i colori della decisione 0008 davano ancora l'impressione di una pag
 
 - **Aspetto**: bianco, inchiostro e un solo blu (#26466D), carattere Libre Franklin, angoli vivi, filetti sottili. Titolo a sinistra e contenuto a destra, come in una relazione. Niente icone, dorsi colorati o disegni di prodotto. Sostituisce la parte sull'aspetto della decisione 0008; restano i vincoli della 0006.
 - **Schemi al tratto**, in HTML e CSS: chi fa che cosa dalla richiesta alla consegna, la domanda sul MePA, i tre tempi, le parti di un volume numerate sulla fotografia. Tre GIF: ordine sul MePA, inoltro, ricezione all'ufficio acquisti.
-- **Foto di prova**: 18 scene in 3D generate al computer, in `src/assets/prova/`, descritte e assegnate in `src/data/foto-prova.json`. Portano la scritta «Immagine di prova». Il sito pubblico (`--produzione`) non le contiene.
+- **Foto di prova** (sostituite da foto vere, decisione 0010): 18 scene in 3D generate al computer, in `src/assets/prova/`, descritte e assegnate in `src/data/foto-prova.json`. Portano la scritta «Immagine di prova». Il sito pubblico (`--produzione`) non le contiene.
 - Una foto vera caricata dal pannello su un servizio prende il posto di quella di prova.
 
 ## Foto da valutare per la bottega

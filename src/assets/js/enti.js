@@ -135,5 +135,9 @@
     chiusura.hidden = (chiusura.dataset.dal && oggi < chiusura.dataset.dal) || (chiusura.dataset.al && oggi > chiusura.dataset.al) || false;
   }
 
+  // Un collegamento che porta a una tendina la apre
+  function apri() { var t = location.hash && document.getElementById(location.hash.slice(1)); if (t && t.tagName === "DETAILS") t.open = true; }
+  addEventListener("hashchange", apri); apri();
+
   try { navigator.serviceWorker.register(radice + "sw.js").catch(function () {}); } catch (e) { /* browser o cornice senza service worker */ }
 })();

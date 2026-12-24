@@ -339,7 +339,7 @@ def main() -> None:
             continue
         out = DIST / sito["cartella"]
         shutil.copytree(SRC / "assets", out / "assets")
-        if sito["slug"] != "istituzioni" or not staging:  # le foto generate non escono dalla prova (decisione 0009)
+        if sito["slug"] != "istituzioni" or not staging:  # le foto provvisorie non escono dalla prova (decisione 0010)
             shutil.rmtree(out / "assets" / "prova")
         for f in [*(out / "assets" / "foto").iterdir(), *(out / "assets" / "documenti").iterdir()]:
             if sito["slug"] != "istituzioni" or f"{f.parent.name}/{f.name}" not in caricati:

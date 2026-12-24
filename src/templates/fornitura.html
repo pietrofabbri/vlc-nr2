@@ -11,7 +11,7 @@
   <div class="testa-scheda">
     <div>
       <h1>{{ titolo }}</h1>
-      <p class="sezione__intro">{{ p.risposta }}</p>
+      <p class="sezione__intro">{{ p.breve }}</p>
       <div class="azioni">
         <a class="bottone" href="../preventivo.html?prodotto={{ p.slug }}">Chieda un preventivo</a>
         {% if not p.senza_tempi %}<a class="bottone bottone--chiaro" href="../preventivo.html?prodotto={{ p.slug }}&amp;tipo=campione">Chieda un campione</a>{% endif %}
@@ -22,47 +22,35 @@
   </div>
 
   <dl class="cartellino">
-    <div><dt>Prezzo</dt><dd>{{ da_prezzo(p)|replace("Prezzo su preventivo", "Su preventivo") }}{% if p.prezzi.da is defined and p.prezzi.da is not none %} <small>{{ dati.prezzi.unita }}</small>{% endif %}</dd></div>
-    {% if p.mepa %}<div><dt>Nome sul MePA</dt><dd>{{ p.nome }}{% if p.prezzi.codice %}<br><small>codice {{ p.prezzi.codice }}</small>{% endif %}</dd></div>{% endif %}
-    <div><dt>Ordine minimo</dt><dd>{{ dati.forniture.ordine_minimo }} € <small>salvo casi particolari</small></dd></div>
+    <div><dt>Prezzo</dt><dd>{{ da_prezzo(p)|replace("Prezzo su preventivo", "Su preventivo") }}{% if p.prezzi.da is defined and p.prezzi.da is not none %} <small>{{ dati.prezzi.unita }}, IVA esclusa</small>{% endif %}</dd></div>
+    {% if p.mepa %}<div><dt>Sul MePA</dt><dd>{{ p.nome }}{% if p.prezzi.codice %} <small>codice {{ p.prezzi.codice }}</small>{% endif %}</dd></div>{% endif %}
+    <div><dt>Ordine minimo</dt><dd>{{ dati.forniture.ordine_minimo }} €</dd></div>
   </dl>
 
-  {% if p.voci %}<section class="voce"><h2>Che cosa comprende</h2>
-  <ul class="comprende">{% for v in p.voci %}<li>{{ v }}</li>{% endfor %}</ul></section>{% endif %}
-
   {% if not p.senza_tempi %}
-  <section class="voce"><h2>Tre tempi di consegna</h2>
-  <div><div class="tempi">
+  <section class="voce"><h2>Consegna</h2>
+  <div class="tempi">
     {% for t in dati.forniture.tempi %}
     {% set f = p.prezzi[t.id] or {} %}
     <div class="tempo">
       <span class="durata" style="--d:{{ {"programmata": 100, "normale": 55, "urgente": 20}[t.id] }}%" aria-hidden="true"></span>
       <h3>{{ t.nome }}</h3>
       <p class="tempo__prezzo">{{ fascia(p, t.id) or "Su preventivo" }}{% if f.giorni %}, {{ f.giorni }} giorni lavorativi{% endif %}</p>
-      <p>{{ t.testo }}</p>
     </div>
     {% endfor %}
-  </div>
-  <p class="nota" style="margin-top:1.25rem">Fasce indicative, IVA esclusa. L'importo esatto è nel preventivo.</p></div></section>
-  {% endif %}
-
-  <section class="voce"><h2>Prima di decidere</h2>
-  <div class="garanzie">
-    <p><strong>Vede il materiale</strong>Chiede un campione e lo riceve in ufficio.</p>
-    <p><strong>Approva la bozza</strong>Senza il suo sì non si produce.</p>
-    <p><strong>Riceve il lavoro</strong>In ufficio, con la fattura elettronica.</p>
   </div></section>
+  {% endif %}
 
   {% if p.lavori %}<section class="voce"><h2>Un lavoro eseguito</h2>{{ lavori(p.lavori[:3]) }}</section>{% endif %}
 
-  <section class="voce"><h2>Se acquista per un ente pubblico</h2>
-  <div><p>{% if p.mepa %}Può comprarlo sul MePA{% else %}Può affidarlo sul MePA con una trattativa diretta{% endif %}, con ordine diretto o su preventivo. <a class="collegamento" href="../acquisti-pa.html">Come acquistare</a></p>
-  {{ mepa_light() }}
-  {{ rotazione() }}</div></section>
-
   {{ inoltra(p) }}
 
-  {% if p.faq %}<section class="voce"><h2>Domande frequenti</h2>
-  {{ domande(p.faq) }}</section>{% endif %}
+  <section class="voce"><h2>Dettagli</h2>
+  <div>
+  {% if p.voci %}<details class="tendina"><summary>Che cosa comprende</summary><div><ul>{% for v in p.voci %}<li>{{ v }}</li>{% endfor %}</ul></div></details>{% endif %}
+  {{ domande(p.faq) }}
+  {{ mepa_light() }}
+  {{ rotazione() }}
+  </div></section>
 </div>
 {% endblock %}

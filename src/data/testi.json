@@ -2,7 +2,7 @@
  "nota": "Testi delle pagine del sito enti e aziende, modificabili dal pannello. Tra graffe i dati che si aggiornano da soli: {ordine_minimo}, {risposta}, {dal}, {mepa}, {piva}.",
  "home": {
   "titolo": "Stampa, legatoria e pubblicazioni in un solo laboratorio",
-  "sotto": "Per aziende ed enti pubblici, nella nostra bottega di Ferrara. Dal {dal}.",
+  "sotto": "Per aziende ed enti pubblici, a Ferrara dal {dal}.",
   "aziende": "Registri, cataloghi, quaderni e doni, anche in pochi esemplari.",
   "enti": "Delibere, riviste, registri e attestati, con le carte pronte per l'ufficio acquisti.",
   "in_evidenza": [
@@ -62,24 +62,24 @@
  },
  "chi_siamo": {
   "titolo": "Una bottega aperta, dal {dal}",
-  "intro": "Legatoria artigiana, stampa digitale e casa editrice nella stessa sede, in via Voltapaletto 25 a Ferrara.",
+  "intro": "Legatoria, stampa e casa editrice nella stessa sede, in via Voltapaletto 25 a Ferrara.",
   "foto": [],
   "punti": [
    {
     "titolo": "Un solo interlocutore.",
-    "testo": "Chi stampa, chi rilega e chi cura i testi lavorano insieme."
+    "testo": "Stampa, legatura e testi insieme."
    },
    {
     "titolo": "Anche poche copie.",
-    "testo": "La stampa digitale permette di produrre quello che serve e di ristampare in seguito."
+    "testo": "E ristampe quando servono."
    },
    {
     "titolo": "Lavori adatti a durare.",
-    "testo": "Tela, pelle e carte fatte a mano senza acidi, scelte in base all'uso."
+    "testo": "Tela, pelle e carte senza acidi."
    },
    {
     "titolo": "Pratiche in ordine.",
-    "testo": "Siamo sul MePA dal {mepa} e prepariamo i documenti per l'affidamento."
+    "testo": "Sul MePA dal {mepa}."
    }
   ]
  },

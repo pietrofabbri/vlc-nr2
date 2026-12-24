@@ -1,24 +1,105 @@
 {
- "nota": "Fotografie di prova generate al computer (scene in 3D, decisione 0009), da sostituire con foto scattate in bottega. Si vedono solo in prova, con la scritta «Immagine di prova»; nel sito pubblico non ci sono. «servizi»: quale foto usa ogni servizio finché non ne ha una vera. «parti»: posizione dei numeri sulla tavola del volume, in percento.",
+ "nota": "Fotografie vere per la prova (decisione 0010), da sostituire con foto scattate in bottega. Quelle con «autore» vengono da raccolte libere: non sono lavori nostri, le dichiara la barra in cima a ogni pagina con l'elenco degli autori in «Lavori eseguiti» e non entrano nel sito pubblico. Quelle senza «autore» sono lavori della bottega, dall'archivio del titolare. «servizi»: quale foto usa ogni servizio finché non ne ha una sua. «parti»: posizione dei numeri sulla foto «riviste», in percento.",
  "foto": {
-  "banco": "Banco di lavoro con volumi rilegati in tela e in pelle, campioni e attrezzi da legatore",
-  "delibere": "Otto volumi di delibere in tela bordeaux con titolo e anno in oro, accanto a una pila di atti da rilegare",
-  "riviste": "Cinque annate di una rivista rilegate in tela verde, accanto ai fascicoli sciolti",
-  "registro": "Registro aperto con colonne stampate e pagine numerate",
-  "campioni": "Campioni di tela e di pelle in vari colori",
-  "cucitura": "Fascicoli cuciti a filo su fettucce",
-  "pressa": "Tre volumi nella pressa da legatore",
-  "dono": "Libro firma in pelle con fregi in oro, nella sua custodia",
-  "laboratorio": "Quaderno di laboratorio aperto, con pagine quadrettate e numerate",
-  "attestato": "Attestato in cartella di tela blu",
-  "convegno": "Copie degli atti di un convegno in brossura",
-  "consegna": "Scatola con cinque volumi pronti per la consegna e documento di trasporto",
-  "sociali": "Libri sociali in tela blu con tassello bordeaux",
-  "quaderni": "Quaderno, agenda e diario con copertina rigida",
-  "restauro": "Volume antico con nervi in rilievo accanto a un libro aperto",
-  "anatomia": "Volume in tela blu con titolo e anno sul dorso",
-  "catalogo": "Catalogo aperto con fotografie a colori",
-  "album": "Album di fotografie aperto con pagine scure"
+  "banco": {
+   "testo": "Mani che misurano un foglio con la riga su un tappeto da taglio, tra carte e attrezzi",
+   "autore": "Antoni Shkraba",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/6620987/"
+  },
+  "delibere": {
+   "testo": "Pila alta di registri rilegati in mezza tela con dorsi chiari e tasselli rossi",
+   "autore": "Michel Stockman",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1730998043691-2f47aabf24c7"
+  },
+  "riviste": {
+   "testo": "Volumi blu tutti uguali su uno scaffale, con titolo e numero in oro sul dorso",
+   "autore": "Janet Lindenmuth",
+   "raccolta": "Flickr",
+   "fonte": "https://www.flickr.com/photos/j3net/6685181829"
+  },
+  "registro": {
+   "testo": "Grande registro antico in pelle e carta arancione, con centinaia di pagine",
+   "autore": "Andreas Conrad",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1797397088443-ee57cb0ff2ac"
+  },
+  "campioni": {
+   "testo": "Rotoli di tela naturale in toni chiari e grigi",
+   "autore": "Kaja Reichardt",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1621882844178-fa8129633ce4"
+  },
+  "cucitura": {
+   "testo": "Mani che forano con un punteruolo i fascicoli di un quaderno da cucire",
+   "autore": "Nur Demirbaş",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/31435379/"
+  },
+  "stampa": {
+   "testo": "Una mano stende inchiostro arancione sui rulli di una macchina da stampa",
+   "autore": "Antoni Shkraba",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/6620992/"
+  },
+  "dono": {
+   "testo": "Tre quaderni in pelle impilati su un tavolo di legno",
+   "autore": "Tim Wildsmith",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1720534195942-d55d1760df95"
+  },
+  "laboratorio": {
+   "testo": "Quaderno cucito aperto, con le pagine bianche",
+   "autore": "Ranurte",
+   "raccolta": "Unsplash",
+   "fonte": "https://unsplash.com/photos/an-open-book-with-blank-pages-is-visible-a5WMWvb2la8"
+  },
+  "attestato": {
+   "testo": "Sigillo per ceralacca e buste su un tavolo di legno",
+   "autore": "Raymond Petrik",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1774891937497-96df6a794bd9"
+  },
+  "convegno": {
+   "testo": "Volumi in tela nera, blu e grigia impilati",
+   "autore": "LUM3N",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/326624/"
+  },
+  "consegna": {
+   "testo": "Una persona chiude una scatola di cartone su un tavolo da lavoro",
+   "autore": "Bench Accounting",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1449247666642-264389f5f5b1"
+  },
+  "sociali": {
+   "testo": "Registro dei soci in tela grigia con angoli blu, appoggiato su una sedia di legno",
+   "autore": "Mick Haupt",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1595014361820-91c39c0cf800"
+  },
+  "quaderni": {
+   "testo": "Tre quaderni rilegati in carta verde a fiori, uno con elastico e uno con segnalibro"
+  },
+  "restauro": {
+   "testo": "Libri rilegati visti dal taglio delle pagine",
+   "autore": "Emily",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/768125/"
+  },
+  "catalogo": {
+   "testo": "Catalogo a colori aperto a ventaglio, con copertina rossa",
+   "autore": "Pontus Wellgraf",
+   "raccolta": "Unsplash",
+   "fonte": "https://unsplash.com/photos/black-red-and-white-striped-textile-Ov7uQoarS7w"
+  },
+  "album": {
+   "testo": "Grande album con dorso in tela verde e carta fiorentina"
+  },
+  "canapa": {
+   "testo": "Volume in carta di canapa con dorso in pelle bronzo"
+  }
  },
  "servizi": {
   "rilegatura-riviste": "riviste",
@@ -37,24 +118,16 @@
  },
  "parti": {
   "titolo": [
-   39.8,
-   39.3
+   52.2,
+   27.5
   ],
-  "anno": [
-   40.3,
-   67.8
+  "numero": [
+   52.2,
+   50.5
   ],
-  "fogli": [
-   50.6,
-   13.1
-  ],
-  "copertina": [
-   55.8,
-   43.9
-  ],
-  "canaletto": [
-   46.3,
-   80.8
+  "contenuto": [
+   52.2,
+   68
   ]
  }
 }

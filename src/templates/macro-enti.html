@@ -27,12 +27,12 @@
 {% if p.prezzi.da is not none and p.prezzi.da is defined %}da {{ p.prezzi.da|euro }}{% else %}Prezzo su preventivo{% endif %}
 {% endmacro %}
 
-{# Foto di prova generate al computer (decisione 0009): solo in prova, sempre dichiarate. Nel sito pubblico non esistono. #}
+{# Foto di prova (decisione 0010): solo in prova. Quelle con «autore» vengono da raccolte libere: le dichiara la barra in cima alla pagina. Senza «autore» sono lavori della bottega. #}
 {% macro prova(nome, pigra=true) %}
-{% if staging %}{% set f = dati["foto-prova"].foto[nome] %}<figure class="foto"><img src="{{ radice }}assets/prova/{{ nome }}.jpg" alt="{{ f }}" width="1500" height="1000"{% if pigra %} loading="lazy"{% endif %}><figcaption class="foto__prova">Immagine di prova</figcaption></figure>{% endif %}
+{% if staging %}{% set f = dati["foto-prova"].foto[nome] %}<figure class="foto"><img src="{{ radice }}assets/prova/{{ nome }}.jpg" alt="{{ f.testo }}" width="1500" height="1000"{% if pigra %} loading="lazy"{% endif %}></figure>{% endif %}
 {% endmacro %}
 
-{# La foto vera, se c'è; altrimenti, in prova, quella generata. #}
+{# La foto vera, se c'è; altrimenti, in prova, quella provvisoria. #}
 {% macro figura(p) %}
 {% set f = (p.foto or (p.lavori|selectattr("foto")|map(attribute="foto")|first))|first %}
 {% if f %}<figure class="foto">{{ immagine(f, p.nome) }}</figure>{% else %}{{ prova(dati["foto-prova"].servizi.get(p.slug, "banco")) }}{% endif %}
@@ -42,8 +42,7 @@
 <li class="fornitura">
   {{ figura(p) }}
   <h3><a href="{{ radice }}servizi/{{ p.slug }}.html">{{ p.nome }}</a></h3>
-  <p>{{ p.breve }}</p>
-  <p class="fornitura__prezzo">{{ da_prezzo(p) }}{% if p.mepa %}. Anche sul MePA{% endif %}</p>
+  {% if p.prezzi.da is defined and p.prezzi.da is not none %}<p>{{ da_prezzo(p) }}</p>{% endif %}
 </li>
 {% endmacro %}
 
@@ -55,33 +54,29 @@
 {# Chi fa che cosa, dalla richiesta alla consegna. #}
 {% macro tragitto() %}
 <div class="corsie">
-  <div class="corsie__chi" aria-hidden="true"><span>Lei</span><span>Volta la carta</span></div>
+  <div class="corsie__chi" aria-hidden="true"><span>Lei</span><span>Noi</span></div>
   <ol>
-    <li class="lei"><small>Lei</small><strong>Invia la richiesta</strong><span>con il modulo guidato</span></li>
-    <li class="noi"><small>Volta la carta</small><strong>Prepara il preventivo</strong><span>entro {{ dati.forniture.risposta }}</span></li>
-    <li class="lei"><small>Lei</small><strong>Approva la bozza</strong><span>prima non si produce</span></li>
-    <li class="noi"><small>Volta la carta</small><strong>Esegue il lavoro</strong><span>nel proprio laboratorio</span></li>
-    <li class="lei"><small>Lei</small><strong>Riceve i volumi</strong><span>con la fattura elettronica</span></li>
+    <li class="lei"><small>Lei</small><strong>Richiesta</strong></li>
+    <li class="noi"><small>Noi</small><strong>Preventivo</strong><span>{{ dati.forniture.risposta }}</span></li>
+    <li class="lei"><small>Lei</small><strong>Sì alla bozza</strong></li>
+    <li class="noi"><small>Noi</small><strong>Lavorazione</strong></li>
+    <li class="lei"><small>Lei</small><strong>Consegna</strong></li>
   </ol>
 </div>
 {% endmacro %}
 
-{# Le parti di un volume, numerate sulla fotografia. #}
+{# Che cosa si scrive sul dorso, numerato sulla fotografia. #}
 {% macro tavola() %}
-{% set parti = [["titolo", "Titolo", "Come nei volumi che ha già"], ["anno", "Anno e numeri", "Per ritrovare subito l'atto"], ["fogli", "Fogli", "Già stampati, oppure in PDF"], ["copertina", "Copertina rigida", "Tela, similpelle o pelle"], ["canaletto", "Cerniera", "Permette di aprire bene il volume"]] %}
+{% set parti = [["titolo", "Titolo"], ["numero", "Numero o anno"], ["contenuto", "Contenuto"]] %}
 <div class="tavola">
-  {% if staging %}<div class="foto">{{ prova("anatomia") }}{% for id, n, t in parti %}{% set c = dati["foto-prova"].parti[id] %}<i aria-hidden="true" style="left:{{ c[0] }}%;top:{{ c[1] }}%">{{ loop.index }}</i>{% endfor %}</div>{% endif %}
-  <ol>{% for id, n, t in parti %}<li><div><strong>{{ n }}</strong><span>{{ t }}</span></div></li>{% endfor %}</ol>
+  {% if staging %}<div class="foto">{{ prova("riviste") }}{% for id, n in parti %}{% set c = dati["foto-prova"].parti[id] %}<i aria-hidden="true" style="left:{{ c[0] }}%;top:{{ c[1] }}%">{{ loop.index }}</i>{% endfor %}</div>{% endif %}
+  <ol>{% for id, n in parti %}<li>{{ n }}</li>{% endfor %}</ol>
 </div>
 {% endmacro %}
 
-{# Quattro fotografie del laboratorio con una riga ciascuna. #}
+{# Fotografie del laboratorio, senza didascalie: parlano da sole, il testo alternativo le descrive. #}
 {% macro lavorazione() %}
-<ul class="fotografie">
-  {% for f, n, t in [["cucitura", "Cucitura", "I fascicoli si cuciono a filo"], ["campioni", "Materiale", "Tela, similpelle o pelle, dal campione"], ["pressa", "Pressa", "La copertina aderisce e il volume resta piano"], ["consegna", "Consegna", "Volumi controllati e imballati"]] %}
-  <li>{{ prova(f) }}<strong>{{ n }}</strong><p>{{ t }}</p></li>
-  {% endfor %}
-</ul>
+<div class="fotografie">{% for f in ["cucitura", "stampa", "campioni", "consegna"] %}{{ prova(f) }}{% endfor %}</div>
 {% endmacro %}
 
 {% macro lavoro(l) %}
@@ -139,7 +134,7 @@
          data-documenti='{{ dati.documenti.documenti|selectattr("file")|list|tojson }}'>
   <h2>Se decide un altro ufficio</h2>
   <div>
-  <p>L'email è già scritta e <strong>contiene tutti i documenti utili</strong>: scheda del lavoro, passaggi per il MePA, scheda fornitore e listino da scaricare.</p>
+  <p>L'email è già scritta e <strong>contiene tutti i documenti utili</strong>.</p>
   <div class="azioni">
     <a class="bottone" href="#inoltra" data-inoltra-posta>Inoltri all'ufficio acquisti</a>
     <button type="button" class="bottone bottone--chiaro" data-inoltra-file hidden>Condivida con i PDF allegati</button>

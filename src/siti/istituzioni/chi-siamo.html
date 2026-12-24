@@ -11,15 +11,14 @@
       <p class="sezione__intro">{{ dati.testi.chi_siamo.intro }}</p>
       <div class="azioni"><a class="bottone" href="contatti.html">Contatti e orari</a><a class="bottone bottone--chiaro" href="preventivo.html">Chieda un preventivo</a></div>
     </div>
-    <div>{% if dati.testi.chi_siamo.foto %}<div class="galleria">{% for f in dati.testi.chi_siamo.foto %}{{ immagine(f, "La bottega") }}{% endfor %}</div>{% else %}{{ prova("pressa", false) }}{% endif %}</div>
+    <div>{% if dati.testi.chi_siamo.foto %}<div class="galleria">{% for f in dati.testi.chi_siamo.foto %}{{ immagine(f, "La bottega") }}{% endfor %}</div>{% else %}{{ prova("banco", false) }}{% endif %}</div>
   </div>
   <section class="voce"><h2>Come lavoriamo</h2>
   <ul class="comprende">{% for x in dati.testi.chi_siamo.punti %}<li><strong>{{ x.titolo }}</strong> {{ x.testo }}</li>{% endfor %}</ul></section>
 {% if staging and not dati.testi.chi_siamo.foto %}
-  <section class="voce"><h2>In laboratorio</h2>
-  {{ lavorazione() }}</section>
+  <div style="margin-top:3rem">{{ lavorazione() }}</div>
 {% endif %}
   <section class="voce"><h2>Aperti al pubblico</h2>
-  <div><p>{{ dati.bottega.orari|capitalize }}. Può vedere i materiali e parlare con chi farà il suo lavoro.</p></div></section>
+  <div><p>{{ dati.bottega.orari|capitalize }}.</p></div></section>
 </div>
 {% endblock %}
