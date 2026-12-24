@@ -1,0 +1,109 @@
+{# Pezzi del sito per enti e aziende. Si importano «with context». #}
+{% macro mepa_light() %}
+<details class="tendina"><summary>MEPA Light: sotto i 5.000 € è ancora più semplice</summary>
+  <div>
+    <p>Dal 29 ottobre 2026, per gli affidamenti diretti sotto i 5.000 € (IVA esclusa), il suo ente può usare MEPA Light:</p>
+    <ol>
+      <li>l'ente sceglie il fornitore e inserisce la proposta sulla piattaforma;</li>
+      <li>noi riceviamo una PEC con il collegamento e la scadenza per rispondere;</li>
+      <li>il legale rappresentante della bottega entra con SPID, completa la dichiarazione e conferma.</li>
+    </ol>
+    <p>Per i lavori di importo superiore si usano l'ordine diretto o la trattativa diretta sul MePA. <a href="{{ radice }}foglio-mepa.html">Tutti i passaggi</a></p>
+  </div>
+</details>
+{% endmacro %}
+
+{% macro rotazione() %}
+<details class="tendina"><summary>Rotazione: ha già affidato a noi l'ultimo lavoro?</summary>
+  <div><p>La regola evita due affidamenti consecutivi allo stesso fornitore nello stesso settore, ma sotto i 5.000 € l'ente può derogare; sopra, può farlo con una motivazione (<a href="https://www.codiceappalti.it/DLGS_36_2023/Articolo_49__Principio_di_rotazione_degli_affidamenti_/12656" rel="noopener" target="_blank">art. 49 del codice dei contratti pubblici</a>).</p></div>
+</details>
+{% endmacro %}
+
+{% macro foto(testo="foto di un lavoro vero") %}
+{% if staging %}<div class="foto-manca">{{ manca(testo) }}</div>{% endif %}
+{% endmacro %}
+
+{% macro da_prezzo(p) %}
+{% if p.prezzi.da is not none and p.prezzi.da is defined %}da {{ p.prezzi.da|euro }}{% else %}{{ manca("da … €", "Prezzo su preventivo") }}{% endif %}
+{% endmacro %}
+
+{% macro scheda(p) %}
+<li class="fornitura">
+  {% if p.lavori and p.lavori[0].foto %}<img src="{{ radice }}assets/lavori/{{ p.lavori[0].foto }}" alt="{{ p.lavori[0].titolo }}" loading="lazy">{% else %}{{ foto() }}{% endif %}
+  <h3><a href="{{ radice }}servizi/{{ p.slug }}.html">{{ p.nome }}</a></h3>
+  <p>{{ p.breve }}</p>
+  <p class="fornitura__prezzo">{{ da_prezzo(p) }}</p>
+  {% if p.mepa %}<p class="fornitura__mepa">Anche sul MePA</p>{% endif %}
+</li>
+{% endmacro %}
+
+{% macro lavoro(l) %}
+<li class="fornitura">
+  {% if l.foto %}<img src="{{ radice }}assets/lavori/{{ l.foto }}" alt="{{ l.titolo }}" loading="lazy">{% endif %}
+  <h3>{{ l.titolo }}</h3>
+  <p>{{ l.testo }}</p>
+  <dl class="dati">
+    <dt>Per</dt><dd>{{ l.nome or l.per }}</dd>
+    {% if l.quantita %}<dt>Quantità</dt><dd>{{ l.quantita }}</dd>{% endif %}
+    {% if l.tempi %}<dt>Tempi</dt><dd>{{ l.tempi }}</dd>{% endif %}
+  </dl>
+</li>
+{% endmacro %}
+
+{% macro lavori_o_segnaposto(elenco) %}
+{% if elenco %}<ul class="forniture">{% for l in elenco %}{{ lavoro(l) }}{% endfor %}</ul>
+{% elif staging %}<ul class="forniture"><li class="fornitura">{{ foto() }}<h3>{{ manca("Che cos'è il lavoro") }}</h3><p>{{ manca("tipo di ente o azienda, quantità, tempi") }}</p></li></ul>{% endif %}
+{% endmacro %}
+
+{# Ogni pagina che elenca domande le pubblica anche per i motori (FAQPage). #}
+{% macro domande(elenco) %}
+<div class="domande">
+{% for d, r in elenco %}<details class="tendina"><summary>{{ d }}</summary><div><p>{{ r }}</p></div></details>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro strutturati(titolo, briciole=[], faq=[], servizio=none) %}
+{% set b = dati.bottega %}
+{% set org = {"@type": ["Organization", "LocalBusiness"], "@id": base ~ "#bottega", "name": "Volta la carta", "legalName": b.ragione_sociale, "vatID": "IT" ~ b.piva, "foundingDate": b.dal|string,
+  "address": {"@type": "PostalAddress", "streetAddress": b.indirizzo, "postalCode": b.cap_citta[:5], "addressLocality": "Ferrara", "addressRegion": "FE", "addressCountry": "IT"},
+  "openingHours": ["Mo-Fr 09:00-12:30", "Mo-Fr 15:00-18:30"], "areaServed": "IT"} %}
+{% if base %}{% set _ = org.update({"url": base}) %}{% endif %}
+{% set grafo = [org] %}
+{% if briciole %}
+{% set voci = [] %}
+{% for n, u in briciole %}{% set _ = voci.append({"@type": "ListItem", "position": loop.index, "name": n, "item": base ~ u}) %}{% endfor %}
+{% set _ = grafo.append({"@type": "BreadcrumbList", "itemListElement": voci}) %}
+{% endif %}
+{% if servizio %}
+{% set s = {"@type": "Service", "name": titolo, "serviceType": servizio.nome, "description": servizio.risposta, "provider": {"@id": base ~ "#bottega"}, "areaServed": "IT"} %}
+{% if servizio.prezzi.da is defined and servizio.prezzi.da is not none %}{% set _ = s.update({"offers": {"@type": "Offer", "priceCurrency": "EUR", "priceSpecification": {"@type": "PriceSpecification", "minPrice": servizio.prezzi.da, "priceCurrency": "EUR", "valueAddedTaxIncluded": false}}}) %}{% endif %}
+{% set _ = grafo.append(s) %}
+{% endif %}
+{% if faq %}
+{% set q = [] %}
+{% for d, r in faq %}{% set _ = q.append({"@type": "Question", "name": d, "acceptedAnswer": {"@type": "Answer", "text": r}}) %}{% endfor %}
+{% set _ = grafo.append({"@type": "FAQPage", "mainEntity": q}) %}
+{% endif %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": grafo}|tojson }}</script>
+{% endmacro %}
+
+{# «Inoltri all'ufficio acquisti»: enti.js compone l'email con i collegamenti completi. #}
+{% macro inoltra(p) %}
+<section class="inoltra" id="inoltra" data-inoltra data-v="{{ cifrato }}" data-lavoro="{{ p.nome }}" data-codice="{{ p.prezzi.codice }}" data-risposta="{{ p.risposta }}"
+         data-documenti='{{ dati.documenti.documenti|selectattr("file")|list|tojson }}'>
+  <h2>Decide un altro ufficio? Inoltri la scheda</h2>
+  <p>L'email è già scritta e <strong>contiene tutto quello che serve all'ufficio acquisti</strong>: la scheda del lavoro, i passaggi per comprare sul MePA, la scheda fornitore e il listino da scaricare. Lei aggiunge solo il destinatario.</p>
+  <div class="azioni">
+    <a class="bottone" href="#inoltra" data-inoltra-posta>Inoltri all'ufficio acquisti</a>
+    <button type="button" class="bottone bottone--chiaro" data-inoltra-file hidden>Condivida con i PDF allegati</button>
+    <button type="button" class="bottone bottone--chiaro" data-inoltra-copia>Copi il testo</button>
+  </div>
+  <p class="richiesta__nota" data-inoltra-esito aria-live="polite"></p>
+  <details class="tendina"><summary>Guardi due esempi</summary>
+    <div class="esempi">
+      <figure><img src="{{ radice }}assets/img/esempio-inoltro.gif" alt="Una bibliotecaria apre la scheda di un lavoro, preme «Inoltri all'ufficio acquisti» e trova l'email già scritta." width="640" height="400" loading="lazy"><figcaption>Chi sceglie il lavoro inoltra la scheda in pochi secondi.</figcaption></figure>
+      <figure><img src="{{ radice }}assets/img/esempio-ricevuta.gif" alt="L'ufficio acquisti riceve l'email, apre la scheda fornitore e trova i dati per l'ordine." width="640" height="400" loading="lazy"><figcaption>L'ufficio acquisti trova i documenti e prepara l'ordine.</figcaption></figure>
+    </div>
+  </details>
+</section>
+{% endmacro %}

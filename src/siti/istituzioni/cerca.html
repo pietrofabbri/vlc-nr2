@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titolo %}Cerchi nel sito · Volta la carta per enti e aziende{% endblock %}
+{% block descrizione %}Ricerca tra i servizi, i documenti e le pagine del sito per enti e aziende.{% endblock %}
+{% block head %}{% if not staging %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Cerchi nel sito</h1>
+  <form class="cerca-home" action="cerca.html" role="search"><label for="q" class="visivo-nascosto">Che cosa cerca?</label><input type="search" id="q" name="q" placeholder="Per esempio: registro"><button type="submit" class="bottone">Cerchi</button></form>
+  <p id="stato-ricerca" aria-live="polite"></p>
+  <ul id="risultati" class="risultati"></ul>
+  <p>Pagine principali: {% for v in sito.menu %}<a class="collegamento" href="{{ v.url }}">{{ v.nome }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{
+ "nota": "Documenti per gli uffici acquisti. «file»: PDF nella cartella documenti/ del sito (i primi tre li genera strumenti/documenti.py). Senza file il documento si chiede per email. «fiscali»: dati ancora da completare.",
+ "fiscali": {
+  "codice_destinatario": "",
+  "rea": "",
+  "ateco": "",
+  "pec": ""
+ },
+ "documenti": [
+  {
+   "nome": "Come acquistarci sul MePA",
+   "testo": "Un foglio da allegare alla pratica: categorie, passaggi e dati della bottega.",
+   "file": "documenti/come-acquistarci-sul-mepa.pdf"
+  },
+  {
+   "nome": "Scheda fornitore",
+   "testo": "Ragione sociale, partita IVA, sede e dati per la fattura elettronica.",
+   "file": "documenti/scheda-fornitore.pdf"
+  },
+  {
+   "nome": "Listino con codici MePA",
+   "testo": "Tutti i lavori con nome, codice e fasce di prezzo.",
+   "file": "documenti/listino.pdf"
+  },
+  {
+   "nome": "Dichiarazione sul conto corrente dedicato",
+   "testo": "Per la tracciabilità dei pagamenti.",
+   "file": ""
+  },
+  {
+   "nome": "Dichiarazioni per gli affidamenti diretti",
+   "testo": "Possesso dei requisiti, firmate digitalmente dal legale rappresentante.",
+   "file": ""
+  },
+  {
+   "nome": "Regolarità contributiva (DURC)",
+   "testo": "L'ultimo certificato in corso di validità.",
+   "file": ""
+  },
+  {
+   "nome": "Iscrizione al Registro delle imprese",
+   "testo": "Visura della Camera di commercio, con i codici ATECO.",
+   "file": ""
+  }
+ ]
+}

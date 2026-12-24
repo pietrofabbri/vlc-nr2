@@ -1,0 +1,121 @@
+// Sito per enti e aziende: inoltro all'ufficio acquisti, modulo guidato, configuratore, ricerca, uso senza rete.
+(function () {
+  var radice = document.currentScript.dataset.radice;
+  function assoluto(percorso) { return new URL(radice + percorso, location.href).href; }
+  function decodifica(v) {
+    var s = atob(v), b = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    return new TextDecoder().decode(b).split("").reverse().join("");
+  }
+
+  // Inoltri all'ufficio acquisti
+  document.querySelectorAll("[data-inoltra]").forEach(function (box) {
+    var d = box.dataset, documenti = JSON.parse(d.documenti);
+    var esito = box.querySelector("[data-inoltra-esito]");
+    var oggetto = "Fornitura: " + d.lavoro + " · Volta la carta, Ferrara";
+    var testo = ["Buongiorno,", "vi inoltro la scheda di un lavoro che ci interessa.", "",
+      "Lavoro: " + d.lavoro].concat(d.codice ? ["Codice MePA: " + d.codice] : [], [d.risposta, "Scheda e prezzi: " + location.href.split(/[?#]/)[0], "",
+      "Documenti per l'ordine, da scaricare:"],
+      documenti.map(function (x) { return "- " + x.nome + ": " + assoluto(x.file); }),
+      ["", "Come acquistare (MePA, ordine diretto o preventivo): " + assoluto("acquisti-pa.html"),
+        "Contatto della bottega: " + decodifica(d.v), "", "Cordiali saluti"]).join("\n");
+    box.querySelector("[data-inoltra-posta]").href = "mailto:?subject=" + encodeURIComponent(oggetto) + "&body=" + encodeURIComponent(testo);
+    box.querySelector("[data-inoltra-posta]").addEventListener("click", function () {
+      esito.textContent = "Se il programma di posta non si apre, usi «Copi il testo» e lo incolli in una nuova email.";
+    });
+    box.querySelector("[data-inoltra-copia]").addEventListener("click", function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(testo) : Promise.reject()).then(function () {
+        esito.textContent = "Testo copiato: lo incolli in una nuova email.";
+      }, function () { esito.textContent = "Il browser non permette di copiare. Usi «Inoltri all'ufficio acquisti»."; });
+    });
+    // Dove il dispositivo lo permette, i PDF partono come allegati veri
+    var allega = box.querySelector("[data-inoltra-file]");
+    var prova = new File([""], "prova.pdf", { type: "application/pdf" });
+    if (!navigator.canShare || !navigator.canShare({ files: [prova] })) return;
+    allega.hidden = false;
+    var file = null;
+    // I PDF si caricano prima del clic: alcuni browser rifiutano la condivisione se passa troppo tempo
+    function carica() {
+      file = file || Promise.all(documenti.map(function (x) {
+        return fetch(assoluto(x.file)).then(function (r) {
+          if (!r.ok) throw new Error(x.file);
+          return r.blob();
+        }).then(function (b) { return new File([b], x.file.split("/").pop(), { type: "application/pdf" }); });
+      }));
+      return file;
+    }
+    ["pointerenter", "focus"].forEach(function (e) { allega.addEventListener(e, function () { carica().catch(function () {}); }); });
+    allega.addEventListener("click", function () {
+      carica().then(function (f) { return navigator.share({ title: oggetto, text: testo, files: f }); }).catch(function (e) {
+        if (e.name === "AbortError") return;
+        file = null;
+        esito.textContent = "Gli allegati non sono partiti. Usi «Inoltri all'ufficio acquisti»: nell'email ci sono i collegamenti agli stessi documenti.";
+      });
+    });
+  });
+
+  // Modulo guidato: ?prodotto=<slug>&tipo=campione lo apre già compilato
+  var modulo = document.getElementById("preventivo");
+  if (modulo) {
+    var par = new URLSearchParams(location.search);
+    var scelta = modulo.querySelector('select[name="prodotto"]');
+    var opzione = par.get("prodotto") && scelta.querySelector('option[data-slug="' + CSS.escape(par.get("prodotto")) + '"]');
+    if (opzione) opzione.selected = true;
+    var tipo = par.get("tipo") && modulo.querySelector('input[name="tipo"][data-tipo="' + CSS.escape(par.get("tipo")) + '"]');
+    if (tipo) tipo.checked = true;
+    modulo.dispatchEvent(new Event("change"));
+  }
+
+  // Configuratore: l'anteprima segue le scelte
+  var conf = document.getElementById("configuratore");
+  if (conf) {
+    var libro = document.querySelector(".anteprima__libro"), scritta = document.querySelector(".anteprima__titolo"), riga = document.querySelector(".anteprima__riga");
+    var valore = function (n) { var c = conf.querySelector('[name="' + n + '"]:checked') || conf.querySelector('[name="' + n + '"]'); return c.value; };
+    var disegna = function () {
+      var colore = conf.querySelector('[name="colore"]:checked');
+      libro.style.setProperty("--copertina", colore.dataset.colore);
+      libro.style.setProperty("--scritta", colore.dataset.scritta);
+      libro.dataset.formato = valore("formato");
+      libro.dataset.materiale = valore("materiale");
+      scritta.textContent = valore("scritta");
+      riga.textContent = [valore("prodotto"), valore("formato"), valore("materiale").toLowerCase(), colore.value.toLowerCase()].join(" · ");
+    };
+    conf.addEventListener("input", disegna);
+    conf.addEventListener("change", disegna);
+    disegna();
+  }
+
+  // Ricerca nel sito
+  var risultati = document.getElementById("risultati");
+  if (risultati) {
+    var campo = document.getElementById("q"), stato = document.getElementById("stato-ricerca");
+    var piana = function (s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+    campo.value = new URLSearchParams(location.search).get("q") || "";
+    fetch(radice + "indice.json").then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (pagine) {
+      var cerca = function () {
+        var parole = piana(campo.value).split(/\s+/).filter(function (p) { return p.length > 1; });
+        risultati.textContent = "";
+        if (!parole.length) { stato.textContent = ""; return; }
+        var trovate = pagine.map(function (p) {
+          var t = piana(p.t), tutto = t + " " + piana(p.d + " " + p.x);
+          if (!parole.every(function (w) { return tutto.indexOf(w) !== -1; })) return null;
+          return { p: p, punti: parole.filter(function (w) { return t.indexOf(w) !== -1; }).length };
+        }).filter(Boolean).sort(function (a, b) { return b.punti - a.punti; }).slice(0, 12);
+        stato.textContent = trovate.length ? (trovate.length === 1 ? "Una pagina trovata." : trovate.length + " pagine trovate.")
+          : "Nessuna pagina contiene queste parole. Provi con una parola sola, per esempio «registro», oppure ci scriva.";
+        trovate.forEach(function (x) {
+          var li = document.createElement("li"), a = document.createElement("a"), d = document.createElement("p");
+          a.href = radice + x.p.u; a.textContent = x.p.t; a.className = "collegamento"; d.textContent = x.p.d;
+          li.append(a, d); risultati.append(li);
+        });
+      };
+      campo.addEventListener("input", cerca);
+      cerca();
+    }).catch(function () { stato.textContent = "La ricerca non si è caricata. Ricarichi la pagina, oppure parta dai collegamenti qui sotto."; });
+  }
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register(radice + "sw.js").catch(function () {});
+})();

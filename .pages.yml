@@ -1,0 +1,52 @@
+# Editor web (Pages CMS, app.pagescms.org): foto, prezzi, lavori eseguiti e documenti del sito enti e aziende.
+media:
+  - name: lavori
+    label: Foto dei lavori
+    input: src/assets/lavori
+    output: ""
+    categories: [image]
+content:
+  - name: lavori
+    label: Lavori eseguiti
+    type: file
+    path: src/data/lavori.json
+    format: json
+    fields:
+      - { name: nota, type: string, hidden: true }
+      - name: lavori
+        label: Lavori
+        type: object
+        list: true
+        fields:
+          - { name: titolo, label: Che cos'è, type: string, required: true }
+          - { name: prodotto, label: "Servizio (nome dell'indirizzo, per esempio rilegatura-delibere)", type: string, required: true }
+          - name: ente
+            label: Tipo di cliente
+            type: select
+            required: true
+            options: { values: [biblioteche, archivi, comuni, universita, musei, aziende] }
+          - { name: per, label: "Cliente senza nome (per esempio: biblioteca universitaria)", type: string, required: true }
+          - { name: nome, label: Nome del cliente (solo con autorizzazione scritta), type: string }
+          - { name: testo, label: Descrizione, type: text, required: true }
+          - { name: quantita, label: Quantità, type: string }
+          - { name: tempi, label: Tempi, type: string }
+          - { name: foto, label: Foto, type: image, options: { media: lavori } }
+  - name: prezzi
+    label: Prezzi e codici MePA
+    type: file
+    path: src/data/prezzi.json
+    format: json
+    fields:
+      - { name: nota, type: string, hidden: true }
+      - { name: unita, label: Unità, type: string }
+      - name: prodotti
+        label: Servizi
+        type: object
+        list: true
+        fields:
+          - { name: slug, label: Servizio, type: string, readonly: true }
+          - { name: codice, label: Codice MePA, type: string }
+          - { name: da, label: Prezzo di partenza (€), type: number }
+          - { name: programmata, label: Consegna programmata, type: object, fields: [{ name: giorni, label: Giorni lavorativi, type: number }, { name: da, label: Da (€), type: number }, { name: a, label: A (€), type: number }] }
+          - { name: normale, label: Consegna normale, type: object, fields: [{ name: giorni, label: Giorni lavorativi, type: number }, { name: da, label: Da (€), type: number }, { name: a, label: A (€), type: number }] }
+          - { name: urgente, label: Consegna urgente, type: object, fields: [{ name: giorni, label: Giorni lavorativi, type: number }, { name: da, label: Da (€), type: number }, { name: a, label: A (€), type: number }] }

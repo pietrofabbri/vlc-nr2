@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macro-enti.html" import mepa_light, rotazione, scheda, lavori_o_segnaposto, strutturati with context %}
+{% block titolo %}{{ ente.titolo }} · Volta la carta, Ferrara{% endblock %}
+{% block descrizione %}{{ ente.risposta }}{% endblock %}
+{% block head %}{{ strutturati(ente.titolo, [["Servizi", "servizi.html"], [ente.nome, percorso]]) }}{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--larga">
+  <nav class="briciole" aria-label="Percorso"><a href="../servizi.html">Servizi</a> › {{ ente.nome }}</nav>
+  <h1>{{ ente.titolo }}</h1>
+  <p class="sezione__intro">{{ ente.risposta }}</p>
+  <div class="azioni"><a class="bottone" href="../preventivo.html">Chieda un preventivo</a><a class="bottone bottone--chiaro" href="../acquisti-pa.html">Come acquistare</a></div>
+  <h2>I lavori più adatti</h2>
+  <ul class="forniture">{% for p in ente.prodotti %}{{ scheda(p) }}{% endfor %}</ul>
+  <div class="avviso"><p>{{ ente.consiglio }}</p></div>
+  {% if ente.lavori or staging %}<h2>Un lavoro eseguito</h2>{{ lavori_o_segnaposto(ente.lavori[:3]) }}{% endif %}
+  <h2>Acquisti sul MePA</h2>
+  {{ mepa_light() }}
+  {{ rotazione() }}
+</div>
+{% endblock %}

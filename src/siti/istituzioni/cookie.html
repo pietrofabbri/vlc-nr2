@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titolo %}Informativa sui cookie · Volta la carta per enti e aziende{% endblock %}
+{% block descrizione %}Questo sito non usa cookie di profilazione né servizi che tracciano chi lo visita.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Informativa sui cookie</h1>
+  {% if staging %}<div class="avviso"><p>{{ manca("Bozza da far controllare al consulente prima della pubblicazione") }}</p></div>{% endif %}
+  <p class="sezione__intro">Questo sito non usa cookie di profilazione né servizi che la seguono da un sito all'altro. Per questo non trova un avviso da accettare.</p>
+  <h2>Che cosa resta sul suo dispositivo</h2>
+  <ul>
+    <li><strong>Nome, ente e indirizzo</strong> scritti nei moduli, per non doverli riscrivere. Restano nel suo browser e non arrivano a noi finché non invia l'email.</li>
+    <li><strong>Una copia delle pagine e dei documenti</strong>, per consultarli anche senza rete.</li>
+  </ul>
+  <p>Può cancellare tutto dalle impostazioni del browser, alla voce «Dati dei siti».</p>
+</div>
+{% endblock %}

@@ -13,6 +13,8 @@ dist/index.html è il portale di prova; ogni sito sta in dist/<cartella>/ con le
 (src/siti/<slug>/*.html, modelli Jinja che estendono src/templates/base.html) e una sua copia degli
 assets, così potrà spostarsi da solo sul suo dominio. La casa editrice ha anche una scheda per
 ogni libro (libri/<isbn>.html) e una pagina per collana (collane/<slug>.html).
+Il sito per enti e aziende ha una scheda per ogni lavoro (servizi/<slug>.html), una pagina per tipo
+di ente (per/<slug>.html), i PDF in documenti/ (strumenti/documenti.py), la ricerca e l'uso senza rete.
 dati in src/data/ (libri.csv, collane.json, bottega.json), file statici in src/assets/.
 """
 
@@ -21,14 +23,20 @@ from __future__ import annotations
 import argparse
 import base64
 import csv
+import hashlib
 import json
 import os
+import re
 import shutil
+import sys
 from pathlib import Path
 from urllib.parse import quote
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from documenti import genera as genera_documenti  # noqa: E402
 
 RADICE = Path(__file__).resolve().parent.parent
 SRC = RADICE / "src"
@@ -89,6 +97,77 @@ def carica_libri(collane: list[dict]) -> list[dict]:
     return libri
 
 
+# Robot che addestrano modelli: fuori. Quelli che cercano e citano le pagine restano ammessi.
+ADDESTRAMENTO = ("GPTBot", "ClaudeBot", "anthropic-ai", "CCBot", "Google-Extended", "Applebot-Extended",
+                 "meta-externalagent", "Bytespider", "cohere-training-data-crawler")
+
+
+def robots(staging: bool, base: str = "") -> str:
+    if staging:
+        return "User-agent: *\nDisallow: /\n"
+    testo = "".join(f"User-agent: {b}\n" for b in ADDESTRAMENTO) + "Disallow: /\n\nUser-agent: *\nAllow: /\n"
+    return testo + (f"\nSitemap: {base}sitemap.xml\n" if base else "")
+
+
+def manca(staging: bool, testo: str, altrimenti: str = "") -> Markup:
+    """Dato ancora da completare: in prova si vede tra parentesi quadre, nel sito pubblico no."""
+    return Markup(f'<span class="manca">[{escape(testo)}]</span>') if staging else escape(altrimenti)
+
+
+def fascia_prezzo(prodotto: dict, tempo: str, staging: bool) -> str:
+    """Testo di una fascia: 'da 12 € a 18 €', 'da 12 €', oppure un segnaposto in prova."""
+    f = prodotto["prezzi"].get(tempo) or {}
+    if f.get("da") is None:
+        return "[da … €]" if staging else ""
+    return f"da {euro(f['da'])}" + (f" a {euro(f['a'])}" if f.get("a") is not None else "")
+
+
+def unisci_forniture(dati: dict) -> None:
+    """Collega a ogni prodotto i suoi prezzi e i lavori eseguiti; a ogni ente i suoi prodotti e lavori."""
+    prezzi = {p["slug"]: p for p in dati["prezzi"]["prodotti"]}
+    prodotti, lavori = dati["forniture"]["prodotti"], dati["lavori"]["lavori"]
+    slug = {p["slug"] for p in prodotti}
+    ignoti = (set(prezzi) | {x["prodotto"] for x in lavori}) - slug
+    if ignoti:
+        raise SystemExit(f"prezzi.json o lavori.json citano prodotti che non esistono: {', '.join(sorted(ignoti))}")
+    for p in prodotti:
+        p["prezzi"] = prezzi.get(p["slug"], {})
+        p["lavori"] = [x for x in lavori if x["prodotto"] == p["slug"]]
+    for e in dati["enti"]["enti"]:
+        e["prodotti"] = [p for p in prodotti if e["slug"] in p["enti"]]
+        e["lavori"] = [x for x in lavori if x["ente"] == e["slug"]]
+
+
+def rifinisci_enti(out: Path, dati: dict, base: str, staging: bool) -> None:
+    """Dopo le pagine: PDF, indice della ricerca, service worker, mappa del sito, llms.txt, reindirizzamenti."""
+    genera_documenti(out / "documenti", dati, base, staging, lambda p, t: fascia_prezzo(p, t, staging))
+    pagine = []
+    for f in sorted(out.rglob("*.html")):
+        html, percorso = f.read_text(encoding="utf-8"), f.relative_to(out).as_posix()
+        if percorso in ("404.html", "cerca.html"):
+            continue
+        corpo = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", html.split('<main id="contenuto">')[1].split("</main>")[0], flags=re.S)
+        testo = Markup(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", corpo))).unescape().strip()
+        pagine.append({"u": percorso, "t": Markup(re.search(r"<title>(.*?)</title>", html, re.S)[1]).unescape().split(" · ")[0],
+                       "d": Markup(re.search(r'name="description" content="(.*?)"', html, re.S)[1]).unescape(), "x": testo})
+    (out / "indice.json").write_text(json.dumps(pagine, ensure_ascii=False), encoding="utf-8")
+
+    da_tenere = [p["u"] for p in pagine] + [f.relative_to(out).as_posix() for f in sorted(out.rglob("*")) if f.suffix in (".css", ".js", ".woff2", ".pdf")]
+    versione = hashlib.sha256(b"".join((out / f).read_bytes() for f in da_tenere)).hexdigest()[:12]
+    sw = (SRC / "templates" / "sw.js").read_text(encoding="utf-8")
+    (out / "sw.js").write_text(sw.replace("__VERSIONE__", versione).replace("__FILE__", json.dumps(da_tenere)), encoding="utf-8")
+
+    (out / "_redirects").write_text("/pubblica-amministrazione.html /acquisti-pa.html 301\n/pubblica-amministrazione /acquisti-pa 301\n", encoding="utf-8")
+    (out / "robots.txt").write_text(robots(staging, base), encoding="utf-8")
+    if staging or not base:
+        return
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"<url><loc>{base}{'' if p['u'] == 'index.html' else p['u']}</loc></url>\n" for p in pagine) + "</urlset>\n", encoding="utf-8")
+    (out / "llms.txt").write_text("# Volta la carta per enti e aziende\n\n> Legatoria, stampa e pubblicazioni a Ferrara per aziende ed enti pubblici. "
+        f"Abilitata al MePA dal {dati['bottega']['mepa']}.\n\n## Pagine\n\n"
+        + "".join(f"- [{p['t']}]({base}{p['u']}): {p['d']}\n" for p in pagine), encoding="utf-8")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--produzione", action="store_true")
@@ -106,6 +185,8 @@ def main() -> None:
             "anni": sorted({b["anno"] for b in libri if b["anno"]})}
     for f in sorted((SRC / "data").glob("*.json")):  # dati dei singoli siti (negozio, materiali, servizi…)
         dati.setdefault(f.stem, leggi(f.name))
+
+    unisci_forniture(dati)
 
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -147,7 +228,10 @@ def main() -> None:
                 return s["prova"] + percorso
             return ""
 
-        return {"dati": dati, "staging": staging, "sito": sito, "radice": radice, "portale": portale, "vai": vai,
+        return {"base": sito.get("url") or (sito.get("anteprima", "") if a.anteprima else ""),
+                "manca": lambda testo, altrimenti="": manca(staging, testo, altrimenti),
+                "fascia": lambda p, t: fascia_prezzo(p, t, staging),
+                "dati": dati, "staging": staging, "sito": sito, "radice": radice, "portale": portale, "vai": vai,
                 "rivela": lambda tipo, etichetta="", oggetto="", testo="", classe="rivela": rivela(recapiti, tipo, etichetta, oggetto, testo, classe),
                 "cifrato": offusca(recapiti["email"])}
 
@@ -159,7 +243,7 @@ def main() -> None:
         shutil.copytree(SRC / "assets", out / "assets")
         n = 0
         for pagina in sorted(cartella.glob("*.html")):
-            html = env.get_template(f"{sito['slug']}/{pagina.name}").render(pagina=pagina.stem, **contesto(sito, ""))
+            html = env.get_template(f"{sito['slug']}/{pagina.name}").render(pagina=pagina.stem, percorso=pagina.name, **contesto(sito, ""))
             (out / pagina.name).write_text(html, encoding="utf-8")
             n += 1
         if sito["slug"] == "edizioni":
@@ -174,9 +258,18 @@ def main() -> None:
             for c in collane:
                 (out / "collane" / f"{c['slug']}.html").write_text(
                     pagina_collana.render(pagina="collana", collana=c, **contesto(sito, "../")), encoding="utf-8")
+        if sito["slug"] == "istituzioni":
+            for sotto, modello, chiave, voci in (("servizi", "fornitura.html", "prodotto", dati["forniture"]["prodotti"]),
+                                                 ("per", "ente.html", "ente", dati["enti"]["enti"])):
+                (out / sotto).mkdir()
+                for v in voci:
+                    (out / sotto / f"{v['slug']}.html").write_text(env.get_template(modello).render(
+                        pagina=modello[:-5], percorso=f"{sotto}/{v['slug']}.html", **{chiave: v}, **contesto(sito, "../")), encoding="utf-8")
+            indirizzo = sito.get("url") or sito["anteprima"]
+            rifinisci_enti(out, dati, indirizzo if staging else sito.get("url", ""), staging)
         if a.anteprima:  # pagina 404 propria, con percorsi assoluti
             (out / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(sito, "/")), encoding="utf-8")
-            (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+            (out / "robots.txt").write_text(robots(True), encoding="utf-8")
         conti.append(f"{sito['slug']} {n} pagine")
 
     # Portale di prova (dist/index.html) e pagina 404 con percorsi assoluti
@@ -187,8 +280,7 @@ def main() -> None:
     base = os.environ.get("SITO_BASE", "/")
     (DIST / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(portale, base)), encoding="utf-8")
 
-    robots = "User-agent: *\nDisallow: /\n" if staging else "User-agent: *\nAllow: /\n"
-    (DIST / "robots.txt").write_text(robots, encoding="utf-8")
+    (DIST / "robots.txt").write_text(robots(staging), encoding="utf-8")
     (DIST / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Ambiente generato in {DIST}: portale, " + ", ".join(conti) + f"; {len(libri)} libri, {len(collane)} collane")
 

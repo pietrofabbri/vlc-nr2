@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macro-enti.html" import mepa_light, rotazione, domande, strutturati with context %}
+{% set faq = [
+  ["Siete sul MePA?", "Sì, dal " ~ dati.bottega.mepa ~ ", nelle categorie Libri e pubblicazioni e Servizi di stampa e grafica. Ci trova con la partita IVA " ~ dati.bottega.piva ~ "."],
+  ["Emettete fattura elettronica?", "Sì, con codice univoco dell'ufficio, CIG ed eventuale CUP."],
+  ["Servono subito CIG e codice univoco?", "No. Per il preventivo bastano la descrizione del lavoro e la quantità. Gli altri dati servono dopo, per l'ordine e la fattura."],
+  ["E se il lavoro è urgente?", "Ci dica la data: le proponiamo la prima possibile e, se aiuta, una prima consegna parziale."]] %}
+{% block titolo %}Legatoria MePA: come acquistare per la pubblica amministrazione · Volta la carta{% endblock %}
+{% block descrizione %}Legatoria e stampa sul MePA dal {{ dati.bottega.mepa }}: ordine diretto, trattativa diretta, MEPA Light sotto i 5.000 €, documenti e modelli pronti per l'ufficio acquisti.{% endblock %}
+{% block head %}{{ strutturati("Acquisti per la PA", [["Acquisti per la PA", "acquisti-pa.html"]], faq) }}{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media">
+  <h1>Come vuole acquistare?</h1>
+  <p class="sezione__intro">Volta la carta è una legatoria e tipografia abilitata al MePA dal {{ dati.bottega.mepa }}. Può comprare sul MePA, con ordine diretto o partendo da un preventivo.</p>
+  <nav class="vie" aria-label="Come vuole acquistare?" style="margin-top:1.5rem">
+    <a class="via" href="#mepa"><strong>Sul MePA</strong><span>A catalogo o con trattativa diretta</span></a>
+    <a class="via" href="#ordine-diretto"><strong>Con ordine diretto</strong><span>Se il suo ente non usa il MePA</span></a>
+    <a class="via" href="#preventivo"><strong>Partendo da un preventivo</strong><span>Se deve ancora definire il lavoro</span></a>
+  </nav>
+
+  <h2 id="mepa">Sul MePA</h2>
+  <p>Ci cerchi con la partita IVA <strong>{{ dati.bottega.piva }}</strong>, nelle categorie <strong>Libri e pubblicazioni</strong> e <strong>Servizi di stampa e grafica</strong>.</p>
+  <p><a class="bottone" href="foglio-mepa.html">Tutti i passaggi</a></p>
+  {{ mepa_light() }}
+  <details class="tendina"><summary>Sopra i 5.000 €: la trattativa diretta</summary>
+    <div><p>L'ente invita un solo fornitore, descrive il lavoro e riceve un'offerta. Abbiamo preparato un testo da completare in pochi minuti, e possiamo aiutarla a compilarlo.</p><p><a href="modelli.html#trattativa">Apra il testo per la trattativa diretta</a></p></div>
+  </details>
+  {{ rotazione() }}
+
+  <h2 id="ordine-diretto">Con ordine diretto</h2>
+  <p>Se il suo ente non usa il MePA, può affidarci il lavoro con la piattaforma o la procedura che usa di solito. I documenti per la pratica sono qui sotto; per l'atto può partire dal <a class="collegamento" href="modelli.html#determina">testo per la determina</a>.</p>
+
+  <h2 id="preventivo">Partendo da un preventivo</h2>
+  <p>Ci descriva il lavoro: rispondiamo entro {{ dati.forniture.risposta }}, con un preventivo da usare per qualunque tipo di affidamento.</p>
+  <p><a class="bottone" href="preventivo.html">Chieda un preventivo</a></p>
+
+  <h2 id="documenti">Documenti per la pratica</h2>
+  <ul class="documenti">
+  {% for d in dati.documenti.documenti %}
+    <li><div><strong>{{ d.nome }}</strong><p>{{ d.testo }}</p></div>
+    {% if d.file %}<a class="bottone bottone--piccolo bottone--chiaro" href="{{ d.file }}" download aria-label="Scarichi il PDF: {{ d.nome }}">Scarichi il PDF</a>
+    {% else %}<div>{{ rivela("mail", "Lo chieda per email", "Richiesta documento: " ~ d.nome, "Buongiorno,\nper una pratica di acquisto ci serve questo documento: " ~ d.nome ~ ".\n\nEnte: \nUfficio: \n\nGrazie", "bottone bottone--piccolo bottone--chiaro") }}</div>{% endif %}</li>
+  {% endfor %}
+  </ul>
+
+  <h2 id="fine-anno">Lavori da chiudere entro l'anno</h2>
+  <p>A dicembre gli uffici chiudono gli impegni di spesa e i laboratori hanno più richieste. Per ricevere lavoro e fattura entro il 31 dicembre conviene partire in autunno.</p>
+  {% if staging %}<div class="tempi">
+    <section class="tempo"><h3>Richiesta di preventivo</h3><p>{{ manca("entro il …") }}</p></section>
+    <section class="tempo"><h3>Ordine</h3><p>{{ manca("entro il …") }}</p></section>
+    <section class="tempo"><h3>Consegna e fattura</h3><p>{{ manca("entro il …") }}</p></section>
+  </div>{% endif %}
+
+  <h2>Domande frequenti</h2>
+  {{ domande(faq) }}
+</div>
+{% endblock %}

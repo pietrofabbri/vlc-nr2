@@ -1,29 +1,30 @@
 {% extends "base.html" %}
-{% block titolo %}Contatti · Volta la carta per le istituzioni, via Voltapaletto 25, Ferrara{% endblock %}
-{% block descrizione %}Volta la carta, via Voltapaletto 25, 44121 Ferrara. Orari: {{ dati.bottega.orari }}. Per enti pubblici, università e aziende.{% endblock %}
+{% from "macro.html" import pronta with context %}
+{% from "macro-enti.html" import strutturati with context %}
+{% block titolo %}Contatti e orari · Volta la carta per enti e aziende, Ferrara{% endblock %}
+{% block descrizione %}Volta la carta, {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}. Bottega aperta al pubblico {{ dati.bottega.orari }}. Email, telefono e modulo di contatto.{% endblock %}
+{% block head %}{{ strutturati("Contatti", [["Contatti", "contatti.html"]]) }}{% endblock %}
 {% block contenuto %}
 {% set indirizzo = dati.bottega.indirizzo ~ ", " ~ dati.bottega.cap_citta %}
 <div class="pagina pagina--media">
   <h1>Contatti</h1>
-  <p class="sezione__intro">Per enti pubblici, università, fondazioni e aziende.</p>
+  <p class="sezione__intro">La bottega è aperta al pubblico {{ dati.bottega.orari }}, in {{ dati.bottega.indirizzo|lower }} a Ferrara.</p>
   <div class="contatti">
-    <section class="contatto">
-      <h2>Scriva</h2>
-      <p>La strada più comoda: le rispondiamo per email con tutti i dettagli.</p>
-      <p>{{ rivela("mail", "Mostra l'email", "", "", "bottone") }}</p>
-      <p class="contatto__piccolo">Per un preventivo c'è un modulo che prepara l'email: <a href="preventivo.html">chieda un preventivo</a>.</p>
-    </section>
-    <section class="contatto">
-      <h2>Chiami</h2>
-      <p>Negli orari della sede.</p>
-      <p>{{ rivela("tel", "Mostra il numero", "", "", "bottone bottone--chiaro") }}</p>
-    </section>
-    <section class="contatto">
-      <h2>Venga in sede</h2>
-      <p>{{ indirizzo }}<br>Nel centro storico, vicino all'università.</p>
-      <p><a class="bottone bottone--chiaro" href="https://www.google.com/maps/search/?api=1&query={{ ('Volta la carta, ' ~ indirizzo)|url }}" target="_blank" rel="noopener">Apri nelle mappe</a></p>
-      <p class="contatto__piccolo">Orari: {{ dati.bottega.orari }}. Su appuntamento le mostriamo campioni e lavori già fatti.</p>
-    </section>
+    <section class="contatto"><h2>Scriva</h2><p>Rispondiamo entro {{ dati.forniture.risposta }}.</p><p>{{ rivela("mail", "Mostri l'email", "", "", "bottone") }}</p></section>
+    <section class="contatto"><h2>Chiami</h2><p>Negli orari della bottega.</p><p>{{ rivela("tel", "Mostri il numero", "", "", "bottone bottone--chiaro") }}</p></section>
+    <section class="contatto"><h2>Venga in bottega</h2><p>{{ indirizzo }}</p><p><a class="bottone bottone--chiaro" href="https://www.google.com/maps/search/?api=1&query={{ ('Volta la carta, ' ~ indirizzo)|url }}" target="_blank" rel="noopener">Apra la mappa</a></p></section>
   </div>
+  <h2>Ci faccia una domanda</h2>
+  <p>Per un preventivo o un campione è più rapido il <a class="collegamento" href="preventivo.html">modulo guidato</a>.</p>
+  <form class="richiesta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Domanda da {nome}">
+    <div class="richiesta__campi">
+      <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Nome" required></label>
+      <label><span>Ente o azienda <span class="facoltativo">(facoltativo)</span></span><input type="text" name="ente" autocomplete="organization" data-etichetta="Ente o azienda"></label>
+      <label class="richiesta__largo">Domanda<textarea name="domanda" rows="4" data-etichetta="Domanda" required></textarea></label>
+    </div>
+    <button type="submit" class="bottone">Prepari l'email</button>
+    {{ pronta() }}
+  </form>
 </div>
 {% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

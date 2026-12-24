@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
+{% from "macro-enti.html" import strutturati with context %}
+{% block titolo %}Configuratore di quaderni, agende, diari e album personalizzati · Volta la carta{% endblock %}
+{% block descrizione %}Componga quaderni, agende, diari e album di fotografie con il nome o il logo della sua azienda o del suo ente: formato, materiale, colore e pagine.{% endblock %}
+{% block head %}{{ strutturati("Configuratore", [["Servizi", "servizi.html"], ["Configuratore", "configuratore.html"]]) }}{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--larga">
+  <nav class="briciole" aria-label="Percorso"><a href="servizi.html">Servizi</a> › Configuratore</nav>
+  <h1>Componga il suo quaderno o album</h1>
+  <p class="sezione__intro">Scelga formato, materiale e colore: l'anteprima si aggiorna a ogni scelta. Poi ci manda la richiesta e riceve il preventivo entro {{ dati.forniture.risposta }}.</p>
+  <div class="configuratore">
+    <div class="anteprima">
+      <div class="anteprima__scena"><div class="anteprima__libro"><span class="anteprima__titolo"></span></div></div>
+      <p class="anteprima__riga"></p>
+      <p class="nota">Anteprima indicativa: colori e materiali veri si vedono sul campione.</p>
+    </div>
+    <form class="richiesta" id="configuratore" data-richiesta data-v="{{ cifrato }}" data-oggetto="Preventivo: {prodotto} personalizzato · {ente}"
+          data-intro="Buongiorno, vorremmo un preventivo per l'oggetto composto sul sito.">
+      <div class="richiesta__campi">
+        <label>Oggetto<select name="prodotto" data-etichetta="Oggetto"><option>Quaderno</option><option>Agenda</option><option>Diario</option><option>Album di fotografie</option></select></label>
+        <label>Formato<select name="formato" data-etichetta="Formato"><option>A4</option><option selected>A5</option><option>A6</option></select></label>
+        <label>Materiale della copertina<select name="materiale" data-etichetta="Materiale"><option>Tela</option><option>Similpelle</option><option>Pelle</option><option>Seta</option><option>Carta fatta a mano</option></select></label>
+        <div data-se="prodotto=Quaderno|Diario" hidden><label>Pagine interne<select name="interno" data-etichetta="Pagine interne"><option>Righe</option><option>Quadretti</option><option>Bianche</option></select></label></div>
+        <div data-se="prodotto=Agenda" hidden><label>Pagine interne<select name="interno-agenda" data-etichetta="Pagine interne"><option>Un giorno per pagina</option><option>Una settimana su due pagine</option><option>Tracciato nostro</option></select></label></div>
+        <div data-se="prodotto=Album di fotografie" hidden><label>Pagine interne<select name="interno-album" data-etichetta="Pagine interne"><option>Fogli per foto da incollare</option><option>Pagine con le foto già stampate</option></select></label></div>
+      </div>
+      <fieldset class="colori"><legend>Colore</legend>
+        {% for n, c, t in [["Blu", "#26466D", "#E7D6A8"], ["Bordeaux", "#6B1E2A", "#E7D6A8"], ["Verde", "#1F4D45", "#E7D6A8"], ["Cuoio", "#8A4B2A", "#F6E8C8"], ["Nero", "#24262A", "#E7D6A8"], ["Naturale", "#D9CBB0", "#4A3520"]] %}
+        <label><input type="radio" name="colore" value="{{ n }}" data-colore="{{ c }}" data-scritta="{{ t }}" data-etichetta="Colore"{% if loop.first %} checked{% endif %}><i style="--c:{{ c }}"></i>{{ n }}</label>
+        {% endfor %}
+      </fieldset>
+      <div class="richiesta__campi">
+        <label>Scritta in copertina<input type="text" name="scritta" maxlength="60" value="Il vostro nome" data-etichetta="Scritta in copertina"></label>
+        <label>Logo o stemma<select name="logo" data-etichetta="Logo"><option>No</option><option>Sì, lo mandiamo in risposta</option></select></label>
+        <label>Quantità<input type="text" name="quantita" placeholder="Per esempio: 30" data-etichetta="Quantità" required></label>
+        <label>Data entro cui le serve<input type="text" name="scadenza" data-etichetta="Entro il"></label>
+        <label>Ente o azienda<input type="text" name="ente" autocomplete="organization" data-etichetta="Ente o azienda" required></label>
+        <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Referente" required></label>
+        <label class="richiesta__largo">Altre indicazioni<textarea name="note" rows="3" data-etichetta="Indicazioni"></textarea></label>
+      </div>
+      <p class="nota">Ordine minimo {{ dati.forniture.ordine_minimo }} €, salvo casi particolari che valutiamo insieme.</p>
+      <button type="submit" class="bottone">Chieda il preventivo</button>
+      {{ pronta() }}
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

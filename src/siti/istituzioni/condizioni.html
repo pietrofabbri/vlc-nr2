@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titolo %}Condizioni di vendita e recesso · Volta la carta per enti e aziende{% endblock %}
+{% block descrizione %}Preventivi, bozze, consegne, pagamenti e recesso per gli ordini di enti e aziende.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Condizioni di vendita</h1>
+  {% if staging %}<div class="avviso"><p>{{ manca("Bozza da far controllare al consulente prima della pubblicazione") }}</p></div>{% endif %}
+  <p class="sezione__intro">Queste condizioni valgono per gli ordini di enti pubblici, aziende e professionisti. Per gli acquisti sul MePA prevalgono le regole della piattaforma.</p>
+  <h2>Preventivo e ordine</h2>
+  <p>I prezzi del sito sono fasce indicative, IVA esclusa. L'ordine nasce quando accetta per iscritto il preventivo o quando accettiamo l'ordine sul MePA. L'ordine minimo è di {{ dati.forniture.ordine_minimo }} €, salvo casi particolari che valutiamo insieme.</p>
+  <h2>Bozza</h2>
+  <p>Prima di produrre un lavoro personalizzato le mandiamo una bozza. La produzione comincia dopo la sua approvazione scritta.</p>
+  <h2>Consegna</h2>
+  <p>Data, luogo e costo di spedizione sono nel preventivo. Fuori dall'Unione europea dazi e tasse sono a carico di chi riceve.</p>
+  <h2>Pagamento</h2>
+  <p>Per gli enti pubblici, entro 30 giorni dalla fattura elettronica. Per le aziende, secondo quanto scritto nel preventivo.</p>
+  <h2>Se qualcosa non va</h2>
+  <p>Ci scriva appena se ne accorge, con qualche foto: controlliamo e le diciamo come rimediamo.</p>
+  <h2 id="recesso">Recesso</h2>
+  <p>Il diritto di ripensamento entro 14 giorni riguarda i consumatori, cioè chi compra per scopi estranei al proprio lavoro. Non si applica agli acquisti di enti, aziende e professionisti.</p>
+  <p>Anche per i consumatori è escluso sui prodotti su misura o chiaramente personalizzati (art. 59, comma 1, lett. c del Codice del consumo), come un quaderno con il proprio nome o un volume rilegato su richiesta.</p>
+</div>
+{% endblock %}

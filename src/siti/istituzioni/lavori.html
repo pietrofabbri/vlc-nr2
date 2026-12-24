@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macro-enti.html" import lavori_o_segnaposto, strutturati with context %}
+{% block titolo %}Lavori eseguiti per enti e aziende · Volta la carta{% endblock %}
+{% block descrizione %}Lavori di legatoria e stampa realizzati per enti pubblici e aziende: che cosa abbiamo fatto, quantità e tempi.{% endblock %}
+{% block head %}{{ strutturati("Lavori eseguiti", [["Lavori eseguiti", "lavori.html"]]) }}{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--larga">
+  <h1>Lavori eseguiti</h1>
+  <p class="sezione__intro">Per ogni lavoro indichiamo che cos'è, quantità e tempi. Il nome del cliente compare solo se ci ha autorizzati per iscritto.</p>
+  {{ lavori_o_segnaposto(dati.lavori.lavori) }}
+  <div class="avviso"><p>Cerca un lavoro simile al suo? <a class="collegamento" href="preventivo.html?tipo=informazioni">Ce lo descriva</a>: le mandiamo esempi e, se serve, un campione.</p></div>
+  <p class="nota">Abbiamo lavorato per lei e possiamo citare il suo ente? <a href="autorizzazione.html">Il modulo di autorizzazione</a>.</p>
+</div>
+{% endblock %}

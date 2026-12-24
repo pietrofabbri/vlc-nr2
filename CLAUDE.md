@@ -16,8 +16,9 @@ Ambiente di prova dei siti di Volta la carta (decisione 0004): portale + casa ed
 - Telefono ed email mai in chiaro: si usa `rivela(...)` nei template.
 - Fuori dall'Unione europea dazi e tasse sono a carico di chi riceve: va detto dove si parla di spedizioni.
 - Ogni attività sta nel suo sito: niente pagine della bottega nel sito della casa editrice e viceversa.
-- Selettore «I siti di Volta la carta» in cima a ogni pagina: dati in `src/data/siti.json` (menu, piè di pagina, email di ogni sito). Quando un sito passa al suo dominio si scrive `url` lì.
-- Dati dei siti: `negozio.json` e `materiali.json` (bottega), `servizi.json` (istituzioni).
+- Selettore «I siti di Volta la carta» in cima a ogni pagina, tranne nel sito enti e aziende, dove sta solo nel piè di pagina (decisione 0006): dati in `src/data/siti.json` (menu, piè di pagina, email di ogni sito). Quando un sito passa al suo dominio si scrive `url` lì.
+- Dati dei siti: `negozio.json` e `materiali.json` (bottega); `forniture.json`, `prezzi.json`, `lavori.json`, `documenti.json`, `enti.json`, `servizi.json` (istituzioni).
+- Enti e aziende: prezzi, codici e lavori mancanti restano segnaposto (`manca(...)`), mai inventati. Nome di un cliente solo con autorizzazione scritta.
 - Catalogo dei libri in `src/data/libri.csv` (copia dal second brain), collane in `src/data/collane.json`.
 - Anteprima: `python3 strumenti/build.py`, poi apri `dist/index.html` con un server locale.
 - Domini temporanei (decisione 0005): casa editrice ed enti su Cloudflare Pages, indirizzi nel campo `anteprima` di `siti.json`, build con `--anteprima`; li pubblica l'Action a ogni push su `main`.
