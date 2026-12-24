@@ -3,7 +3,7 @@ name: Pubblica lo staging
 on:
   push:
     branches: [main]
-    paths: ["src/**", "strumenti/build.py", "strumenti/documenti.py", "strumenti/disegni.py", ".github/workflows/pages.yml"]
+    paths: ["src/**", "strumenti/build.py", "strumenti/documenti.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -33,11 +33,11 @@ jobs:
       - name: Scarica i font (ospitati nel sito, non da Google)
         run: |
           mkdir -p /tmp/font && cd /tmp/font && npm init -y >/dev/null
-          npm i @fontsource/libre-caslon-display @fontsource-variable/hanken-grotesk @fontsource/alegreya-sans >/dev/null
+          npm i @fontsource/libre-caslon-display @fontsource-variable/hanken-grotesk @fontsource-variable/libre-franklin >/dev/null
           D="$GITHUB_WORKSPACE/src/assets/fonts"; mkdir -p "$D"
           cp node_modules/@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2 "$D/caslon.woff2"
           cp node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2 "$D/hanken.woff2"
-          for p in 400 500 700 800; do cp "node_modules/@fontsource/alegreya-sans/files/alegreya-sans-latin-$p-normal.woff2" "$D/alegreya-$p.woff2"; done
+          cp node_modules/@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2 "$D/franklin.woff2"
           ls -la "$D"
       # Con la repo privata GitHub Pages si spegne: l'ambiente di prova completo passa su Cloudflare (decisione 0008)
       - run: python strumenti/build.py

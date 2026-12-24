@@ -8,14 +8,14 @@
   <h1>Servizi</h1>
   <p class="sezione__intro">Per enti e per aziende, con gli stessi materiali e gli stessi tempi.</p>
   <ul class="forniture">{% for p in dati.forniture.prodotti %}{{ scheda(p) }}{% endfor %}</ul>
-  {{ mepa_light() }}
-  <h2>Facciamo anche</h2>
-  <div class="aree">
+  <div style="margin-top:2.5rem">{{ mepa_light() }}</div>
+  <section class="voce"><h2>Facciamo anche</h2>
+  <div class="aree aree--due">
   {% for s in dati.servizi.servizi if s.id in ("pubblicazioni", "stampa", "archivi", "gadget") %}
     <section class="area" id="{{ s.id }}"><h3>{{ s.nome }}</h3><p>{{ s.breve }}</p>
     {% if s.collegamento %}{% set dest = dati.siti.siti|selectattr("slug", "equalto", s.collegamento.sito)|first %}{% if vai(dest) %}<a class="collegamento" href="{{ vai(dest, s.collegamento.pagina) }}">{{ s.collegamento.nome }}</a>{% endif %}{% endif %}</section>
   {% endfor %}
-  </div>
-  <p style="margin-top:2rem"><a class="bottone" href="preventivo.html">Chieda un preventivo</a></p>
+  </div></section>
+  <p style="margin-top:2.5rem"><a class="bottone" href="preventivo.html">Chieda un preventivo</a></p>
 </div>
 {% endblock %}

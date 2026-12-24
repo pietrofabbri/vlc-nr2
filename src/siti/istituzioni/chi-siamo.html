@@ -1,17 +1,25 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import immagine, gif, strutturati with context %}
+{% from "macro-enti.html" import immagine, prova, lavorazione, strutturati with context %}
 {% block titolo %}Chi siamo: la bottega di Ferrara · Volta la carta per enti e aziende{% endblock %}
 {% block descrizione %}Volta la carta è una bottega di Ferrara, in attività dal {{ dati.bottega.dal }}: legatoria artigiana, stampa digitale e casa editrice nella stessa sede, aperta al pubblico.{% endblock %}
 {% block head %}{{ strutturati("Chi siamo", [["Chi siamo", "chi-siamo.html"]]) }}{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
-  <h1>{{ dati.testi.chi_siamo.titolo }}</h1>
-  <p class="sezione__intro">{{ dati.testi.chi_siamo.intro }}</p>
-  {% if dati.testi.chi_siamo.foto %}<div class="galleria">{% for f in dati.testi.chi_siamo.foto %}{{ immagine(f, "La bottega") }}{% endfor %}</div>
-  {% else %}{{ gif("come-nasce-un-volume", "Come nasce un volume: i fogli arrivano, si mettono in ordine, ricevono una copertina rigida con titolo e anno, e vanno in scaffale accanto agli altri.") }}{% endif %}
-  <ul class="comprende" style="margin-top:2.5rem">{% for x in dati.testi.chi_siamo.punti %}<li><strong>{{ x.titolo }}</strong> {{ x.testo }}</li>{% endfor %}</ul>
-  <h2>La porta è aperta</h2>
-  <p>{{ dati.bottega.orari|capitalize }}. Può vedere i materiali e parlare con chi farà il suo lavoro.</p>
-  <div class="azioni"><a class="bottone" href="contatti.html">Contatti e orari</a><a class="bottone bottone--chiaro" href="preventivo.html">Chieda un preventivo</a></div>
+  <div class="testa-scheda">
+    <div>
+      <h1>{{ dati.testi.chi_siamo.titolo }}</h1>
+      <p class="sezione__intro">{{ dati.testi.chi_siamo.intro }}</p>
+      <div class="azioni"><a class="bottone" href="contatti.html">Contatti e orari</a><a class="bottone bottone--chiaro" href="preventivo.html">Chieda un preventivo</a></div>
+    </div>
+    <div>{% if dati.testi.chi_siamo.foto %}<div class="galleria">{% for f in dati.testi.chi_siamo.foto %}{{ immagine(f, "La bottega") }}{% endfor %}</div>{% else %}{{ prova("pressa", false) }}{% endif %}</div>
+  </div>
+  <section class="voce"><h2>Come lavoriamo</h2>
+  <ul class="comprende">{% for x in dati.testi.chi_siamo.punti %}<li><strong>{{ x.titolo }}</strong> {{ x.testo }}</li>{% endfor %}</ul></section>
+{% if staging and not dati.testi.chi_siamo.foto %}
+  <section class="voce"><h2>In laboratorio</h2>
+  {{ lavorazione() }}</section>
+{% endif %}
+  <section class="voce"><h2>Aperti al pubblico</h2>
+  <div><p>{{ dati.bottega.orari|capitalize }}. Può vedere i materiali e parlare con chi farà il suo lavoro.</p></div></section>
 </div>
 {% endblock %}

@@ -17,8 +17,8 @@
   {{ gif("ordine-mepa", "Esempio semplificato di ordine sul MePA: si cerca la partita IVA, si sceglie Volta la carta, si sceglie l'ordine diretto, si indicano quantità, data e CIG, si invia.") }}</div>
   <div class="azioni"><a class="bottone" href="documenti/come-acquistarci-sul-mepa.pdf" download>Scarichi il foglio in PDF</a><a class="bottone bottone--chiaro" href="modelli.html">Testi pronti per gli atti</a></div>
   <div style="margin-top:1.5rem">{{ mepa_light() }}</div>
-  <h2>I lavori con il nome usato sul MePA</h2>
-  <ul>{% for p in dati.forniture.prodotti if p.mepa %}<li><a href="servizi/{{ p.slug }}.html">{{ p.nome }}</a>{% if p.prezzi.codice%}, codice {{ p.prezzi.codice }}{% endif %}</li>{% endfor %}</ul>
-  <p>Qualcosa non torna? <a class="collegamento" href="contatti.html">Ci scriva</a>: la aiutiamo a completare l'ordine.</p>
+  <section class="voce"><h2>I lavori con il nome usato sul MePA</h2>
+  <div><ul class="registro">{% for p in dati.forniture.prodotti if p.mepa %}<li><a href="servizi/{{ p.slug }}.html">{{ p.nome }}{% if p.prezzi.codice %} <span>codice {{ p.prezzi.codice }}</span>{% endif %}</a></li>{% endfor %}</ul>
+  <p style="margin-top:1.25rem">Qualcosa non torna? <a class="collegamento" href="contatti.html">Ci scriva</a>: la aiutiamo a completare l'ordine.</p></div></section>
 </div>
 {% endblock %}

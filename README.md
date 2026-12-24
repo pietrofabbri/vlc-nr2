@@ -32,7 +32,7 @@ Nuovo sito della casa editrice Volta la carta, via Voltapaletto 25, Ferrara. Sol
 | Selettore dei siti di Volta la carta (indirizzi da cambiare quando arrivano i domini) | `src/data/siti.json` |
 | Enti e aziende: servizi, prezzi, lavori eseguiti, documenti | `src/data/forniture.json`, `prezzi.json`, `lavori.json`, `documenti.json`, `testi.json`, `avviso.json` |
 | Pannello del titolare e suo servizio | `src/pannello/`, `src/pannello/_worker.js` |
-| Enti e aziende: aspetto, disegni e GIF | `src/assets/css/enti.css`, `strumenti/disegni.py`, `strumenti/gif.py` |
+| Enti e aziende: aspetto, foto di prova e GIF | `src/assets/css/enti.css`, `src/data/foto-prova.json`, `src/assets/prova/`, `strumenti/gif.py` |
 | Generatore, e PDF per gli uffici acquisti | `strumenti/build.py`, `strumenti/documenti.py` (`pip install jinja2 markupsafe reportlab`) |
 
 ## Come si lavora

@@ -17,6 +17,8 @@
 <body>
 <a class="salta" href="#contenuto">Vai al contenuto</a>
 {% if staging %}<div class="staging"><p>Ambiente di prova dei siti di Volta la carta: niente di quello che vede qui è ancora pubblico. <a href="{{ portale }}index.html">Tutti i siti in prova</a></p></div>{% endif %}
+{% if sito.slug == "istituzioni" %}<div class="fascetta"><p><span>{{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}</span><span>Aperti {{ dati.bottega.orari }}</span></p></div>
+{% endif %}
 <header class="testata">
   {% if sito.selettore != "piede" %}{% include "megamenu.html" %}{% endif %}
   <div class="testata__in">

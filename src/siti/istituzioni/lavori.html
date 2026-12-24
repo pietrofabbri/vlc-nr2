@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import lavori, strutturati with context %}
+{% from "macro-enti.html" import lavori, tavola, strutturati with context %}
 {% block titolo %}Lavori eseguiti per enti e aziende · Volta la carta{% endblock %}
 {% block descrizione %}Lavori di legatoria e stampa realizzati per enti pubblici e aziende: che cosa abbiamo fatto, quantità e tempi.{% endblock %}
 {% block head %}{{ strutturati("Lavori eseguiti", [["Lavori eseguiti", "lavori.html"]]) }}{% endblock %}
@@ -11,15 +11,15 @@
   {{ lavori(dati.lavori.lavori) }}
   <p>Cerca un lavoro simile al suo? <a class="collegamento" href="preventivo.html?tipo=informazioni">Ce lo descriva</a>.</p>
   {% else %}
-  <p class="sezione__intro">Qui pubblicheremo le foto dei lavori, con quantità e tempi. Intanto può toccarli con mano.</p>
-  <div class="tranquillo" style="margin-top:1.5rem">
-    <div>{{ schema("campione") }}<p><strong><a href="preventivo.html?tipo=campione">Chieda un campione</a></strong>Glielo spediamo in ufficio</p></div>
-    <div>{{ schema("lavoro") }}<p><strong><a href="contatti.html">Venga in bottega</a></strong>È sempre aperta al pubblico</p></div>
-    <div>{{ schema("richiesta") }}<p><strong><a href="preventivo.html?tipo=informazioni">Ci descriva il lavoro</a></strong>Le mandiamo esempi simili</p></div>
+  <p class="sezione__intro">Qui pubblicheremo le foto dei lavori, con quantità e tempi. Intanto può vederli di persona.</p>
+  <div class="garanzie" style="margin-top:2rem">
+    <p><strong><a href="preventivo.html?tipo=campione">Chieda un campione</a></strong>Lo riceve in ufficio.</p>
+    <p><strong><a href="contatti.html">Venga in bottega</a></strong>È sempre aperta al pubblico.</p>
+    <p><strong><a href="preventivo.html?tipo=informazioni">Ci descriva il lavoro</a></strong>Le mandiamo esempi simili.</p>
   </div>
   {% endif %}
-  <h2>Com'è fatto un volume</h2>
-  {{ schema("volume") }}
+  <section class="voce"><h2>Com'è fatto un volume</h2>
+  {{ tavola() }}</section>
   <p class="nota" style="margin-top:2rem">Il nome di un cliente compare solo con il suo sì scritto. <a href="autorizzazione.html">Il modulo di autorizzazione</a></p>
 </div>
 {% endblock %}

@@ -38,7 +38,6 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from disegni import disegno, schema, tela  # noqa: E402
 from documenti import genera as genera_documenti  # noqa: E402
 
 RADICE = Path(__file__).resolve().parent.parent
@@ -298,7 +297,6 @@ def main() -> None:
     env.filters["euro"] = euro
     env.filters["giorno"] = giorno
     env.filters["scritta"] = scritta_su
-    env.globals.update(disegno=lambda *a: Markup(disegno(*a)), schema=lambda n: Markup(schema(n)), tela=tela)
     env.filters["url"] = lambda s: quote(s, safe="")
     staging = not a.produzione
     conti = []
@@ -341,6 +339,8 @@ def main() -> None:
             continue
         out = DIST / sito["cartella"]
         shutil.copytree(SRC / "assets", out / "assets")
+        if sito["slug"] != "istituzioni" or not staging:  # le foto generate non escono dalla prova (decisione 0009)
+            shutil.rmtree(out / "assets" / "prova")
         for f in [*(out / "assets" / "foto").iterdir(), *(out / "assets" / "documenti").iterdir()]:
             if sito["slug"] != "istituzioni" or f"{f.parent.name}/{f.name}" not in caricati:
                 f.unlink()
@@ -379,7 +379,7 @@ def main() -> None:
     # Portale di prova (dist/index.html) e pagina 404 con percorsi assoluti
     portale = {"slug": "portale", "marchio": "Volta la carta", "firma": "i siti · ambiente di prova",
                "cartella": "", "email": bottega["email"], "menu": [], "piede": []}
-    shutil.copytree(SRC / "assets", DIST / "assets")
+    shutil.copytree(SRC / "assets", DIST / "assets", ignore=shutil.ignore_patterns("prova"))
     (DIST / "index.html").write_text(env.get_template("portale.html").render(pagina="portale", **contesto(portale, "")), encoding="utf-8")
     base = os.environ.get("SITO_BASE", "/")
     (DIST / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(portale, base)), encoding="utf-8")

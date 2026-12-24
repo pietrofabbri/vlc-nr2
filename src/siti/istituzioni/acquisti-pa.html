@@ -6,25 +6,28 @@
 {% block head %}{{ strutturati("Acquisti per la PA", [["Acquisti per la PA", "acquisti-pa.html"]], faq) }}{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
-  <h1>Come vuole acquistare?</h1>
+  <h1>Acquisti per la pubblica amministrazione</h1>
   <p class="sezione__intro">Volta la carta è una legatoria e tipografia abilitata al MePA dal {{ dati.bottega.mepa }}.</p>
   <div class="albero">
-    <div class="ramo"><p>Il suo ente usa il MePA</p><div>
+    <p class="albero__domanda">Il suo ente usa il MePA?</p>
+    <div class="rami">
+    <div class="ramo"><p>Sì</p><div>
       <a class="foglia" href="#mepa-light"><small>Sotto 5.000 €</small><strong>MEPA Light</strong></a>
       <a class="foglia" href="#mepa"><small>Lavoro a catalogo</small><strong>Ordine diretto</strong></a>
       <a class="foglia" href="modelli.html#trattativa"><small>Lavoro su misura</small><strong>Trattativa diretta</strong></a>
     </div></div>
-    <div class="ramo"><p>Non usa il MePA</p><div>
+    <div class="ramo"><p>No</p><div>
       <a class="foglia" href="#ordine-diretto"><small>Con la procedura del suo ente</small><strong>Ordine diretto, documenti pronti</strong></a>
     </div></div>
-    <div class="ramo"><p>Non sa ancora</p><div>
+    <div class="ramo"><p>Non so ancora</p><div>
       <a class="foglia" href="#preventivo"><small>Decide dopo</small><strong>Preventivo entro {{ dati.forniture.risposta }}</strong></a>
     </div></div>
+    </div>
   </div>
   <p class="nota" style="margin-top:.8rem">Importi IVA esclusa.</p>
 
-  <h2 id="mepa">Sul MePA</h2>
-  <div class="coppia">
+  <section class="voce" id="mepa"><h2>Sul MePA</h2>
+  <div>  <div class="coppia">
     <div>
       <p>Ci trova con la partita IVA <strong>{{ dati.bottega.piva }}</strong>, in <strong>Libri e pubblicazioni</strong> e <strong>Servizi di stampa e grafica</strong>.</p>
       <p><a class="bottone" href="foglio-mepa.html">Tutti i passaggi</a></p>
@@ -35,34 +38,34 @@
       {{ rotazione() }}
     </div>
     {{ gif("ordine-mepa", "Esempio semplificato di ordine sul MePA: si cerca la partita IVA, si sceglie Volta la carta, si sceglie l'ordine diretto, si indicano quantità, data e CIG, si invia.") }}
-  </div>
+  </div></div></section>
 
-  <h2 id="ordine-diretto">Con ordine diretto, fuori dal MePA</h2>
-  <p>Usa la piattaforma o la procedura del suo ente. Per l'atto può partire dal <a class="collegamento" href="modelli.html#determina">testo per la determina</a>.</p>
+  <section class="voce" id="ordine-diretto"><h2>Con ordine diretto, fuori dal MePA</h2>
+  <div>  <p>Usa la piattaforma o la procedura del suo ente. Per l'atto può partire dal <a class="collegamento" href="modelli.html#determina">testo per la determina</a>.</p></div></section>
 
-  <h2 id="documenti">Documenti per la pratica</h2>
-  <ul class="documenti">
+  <section class="voce" id="documenti"><h2>Documenti per la pratica</h2>
+  <div>  <ul class="documenti">
   {% for d in dati.documenti.documenti %}
     <li{% if d.file %} class="pronto"{% endif %}><div><strong>{{ d.nome }}</strong><p>{{ d.testo }}</p></div>
     {% if d.file %}<a class="bottone bottone--piccolo bottone--chiaro" href="{{ d.file }}" download aria-label="Scarichi il PDF: {{ d.nome }}">Scarichi il PDF</a>
     {% else %}<div>{{ rivela("mail", "Lo chieda per email", "Richiesta documento: " ~ d.nome, "Buongiorno,\nper una pratica di acquisto ci serve questo documento: " ~ d.nome ~ ".\n\nEnte: \nUfficio: \n\nGrazie", "bottone bottone--piccolo bottone--chiaro") }}</div>{% endif %}</li>
   {% endfor %}
-  </ul>
+  </ul></div></section>
 
-  <h2 id="preventivo">Partendo da un preventivo</h2>
-  {{ tragitto() }}
-  <p style="margin-top:1.5rem"><a class="bottone" href="preventivo.html">Chieda un preventivo</a></p>
+  <section class="voce" id="preventivo"><h2>Partendo da un preventivo</h2>
+  <div>  {{ tragitto() }}
+  <p style="margin-top:1.5rem"><a class="bottone" href="preventivo.html">Chieda un preventivo</a></p></div></section>
 
-  <h2 id="fine-anno">Da chiudere entro l'anno?</h2>
-  <p>A dicembre i laboratori hanno più richieste: per avere lavoro e fattura entro il 31 conviene partire in autunno.</p>
+  <section class="voce" id="fine-anno"><h2>Da chiudere entro l'anno?</h2>
+  <div>  <p>A dicembre i laboratori hanno più richieste: per avere lavoro e fattura entro il 31 conviene partire in autunno.</p>
   {% set fa = dati.testi.pa.fine_anno %}
   {% if fa.preventivo and fa.ordine and fa.consegna %}<div class="tempi">
     {% for nome, data, i in [["Preventivo", fa.preventivo, "preventivo"], ["Ordine", fa.ordine, "ordine"], ["Consegna e fattura", fa.consegna, "consegna"]] %}
-    <section class="tempo">{{ schema(i) }}<h3>{{ nome }}</h3><p>entro il {{ data|giorno }}</p></section>
+    <div class="tempo"><h3>{{ nome }}</h3><p>entro il {{ data|giorno }}</p></div>
     {% endfor %}
-  </div>{% endif %}
+  </div>{% endif %}</div></section>
 
-  {% if faq %}<h2>Domande frequenti</h2>
-  {{ domande(faq) }}{% endif %}
+  {% if faq %}<section class="voce"><h2>Domande frequenti</h2>
+  {{ domande(faq) }}</section>{% endif %}
 </div>
 {% endblock %}

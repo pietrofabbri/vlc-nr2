@@ -27,10 +27,15 @@
 {% if p.prezzi.da is not none and p.prezzi.da is defined %}da {{ p.prezzi.da|euro }}{% else %}Prezzo su preventivo{% endif %}
 {% endmacro %}
 
-{# La foto vera, se c'è; altrimenti il disegno (strumenti/disegni.py). #}
+{# Foto di prova generate al computer (decisione 0009): solo in prova, sempre dichiarate. Nel sito pubblico non esistono. #}
+{% macro prova(nome, pigra=true) %}
+{% if staging %}{% set f = dati["foto-prova"].foto[nome] %}<figure class="foto"><img src="{{ radice }}assets/prova/{{ nome }}.jpg" alt="{{ f }}" width="1500" height="1000"{% if pigra %} loading="lazy"{% endif %}><figcaption class="foto__prova">Immagine di prova</figcaption></figure>{% endif %}
+{% endmacro %}
+
+{# La foto vera, se c'è; altrimenti, in prova, quella generata. #}
 {% macro figura(p) %}
 {% set f = (p.foto or (p.lavori|selectattr("foto")|map(attribute="foto")|first))|first %}
-{% if f %}{{ immagine(f, p.nome) }}{% else %}{{ disegno(p.slug, p.nome) }}{% endif %}
+{% if f %}<figure class="foto">{{ immagine(f, p.nome) }}</figure>{% else %}{{ prova(dati["foto-prova"].servizi.get(p.slug, "banco")) }}{% endif %}
 {% endmacro %}
 
 {% macro scheda(p) %}
@@ -38,23 +43,45 @@
   {{ figura(p) }}
   <h3><a href="{{ radice }}servizi/{{ p.slug }}.html">{{ p.nome }}</a></h3>
   <p>{{ p.breve }}</p>
-  <p class="fornitura__prezzo">{{ da_prezzo(p) }}{% if p.mepa %} <span class="fornitura__mepa">Anche sul MePA</span>{% endif %}</p>
+  <p class="fornitura__prezzo">{{ da_prezzo(p) }}{% if p.mepa %}. Anche sul MePA{% endif %}</p>
 </li>
 {% endmacro %}
 
 {# Animazione: si vede l'ultimo fotogramma, enti.js la fa partire e mette il pulsante per fermarla. #}
 {% macro gif(nome, alt) %}
-<figure class="gif" data-gif="{{ radice }}assets/img/{{ nome }}.gif"><img src="{{ radice }}assets/img/{{ nome }}.png" alt="{{ alt }}" width="640" height="400" loading="lazy"></figure>
+<figure class="gif" data-gif="{{ radice }}assets/img/{{ nome }}.gif"><img src="{{ radice }}assets/img/{{ nome }}.png" alt="{{ alt }}" width="960" height="600" loading="lazy"></figure>
 {% endmacro %}
 
+{# Chi fa che cosa, dalla richiesta alla consegna. #}
 {% macro tragitto() %}
-<ol class="tragitto">
-  <li>{{ schema("richiesta") }}<div><strong>Ci scrive</strong><span>con il modulo guidato</span></div></li>
-  <li>{{ schema("preventivo") }}<div><strong>Riceve il preventivo</strong><span>entro {{ dati.forniture.risposta }}</span></div></li>
-  <li>{{ schema("bozza") }}<div><strong>Approva la bozza</strong><span>prima non si produce</span></div></li>
-  <li>{{ schema("lavoro") }}<div><strong>Facciamo il lavoro</strong><span>nel nostro laboratorio</span></div></li>
-  <li>{{ schema("consegna") }}<div><strong>Lo riceve</strong><span>con fattura elettronica</span></div></li>
-</ol>
+<div class="corsie">
+  <div class="corsie__chi" aria-hidden="true"><span>Lei</span><span>Volta la carta</span></div>
+  <ol>
+    <li class="lei"><small>Lei</small><strong>Invia la richiesta</strong><span>con il modulo guidato</span></li>
+    <li class="noi"><small>Volta la carta</small><strong>Prepara il preventivo</strong><span>entro {{ dati.forniture.risposta }}</span></li>
+    <li class="lei"><small>Lei</small><strong>Approva la bozza</strong><span>prima non si produce</span></li>
+    <li class="noi"><small>Volta la carta</small><strong>Esegue il lavoro</strong><span>nel proprio laboratorio</span></li>
+    <li class="lei"><small>Lei</small><strong>Riceve i volumi</strong><span>con la fattura elettronica</span></li>
+  </ol>
+</div>
+{% endmacro %}
+
+{# Le parti di un volume, numerate sulla fotografia. #}
+{% macro tavola() %}
+{% set parti = [["titolo", "Titolo", "Come nei volumi che ha già"], ["anno", "Anno e numeri", "Per ritrovare subito l'atto"], ["fogli", "Fogli", "Già stampati, oppure in PDF"], ["copertina", "Copertina rigida", "Tela, similpelle o pelle"], ["canaletto", "Cerniera", "Permette di aprire bene il volume"]] %}
+<div class="tavola">
+  {% if staging %}<div class="foto">{{ prova("anatomia") }}{% for id, n, t in parti %}{% set c = dati["foto-prova"].parti[id] %}<i aria-hidden="true" style="left:{{ c[0] }}%;top:{{ c[1] }}%">{{ loop.index }}</i>{% endfor %}</div>{% endif %}
+  <ol>{% for id, n, t in parti %}<li><div><strong>{{ n }}</strong><span>{{ t }}</span></div></li>{% endfor %}</ol>
+</div>
+{% endmacro %}
+
+{# Quattro fotografie del laboratorio con una riga ciascuna. #}
+{% macro lavorazione() %}
+<ul class="fotografie">
+  {% for f, n, t in [["cucitura", "Cucitura", "I fascicoli si cuciono a filo"], ["campioni", "Materiale", "Tela, similpelle o pelle, dal campione"], ["pressa", "Pressa", "La copertina aderisce e il volume resta piano"], ["consegna", "Consegna", "Volumi controllati e imballati"]] %}
+  <li>{{ prova(f) }}<strong>{{ n }}</strong><p>{{ t }}</p></li>
+  {% endfor %}
+</ul>
 {% endmacro %}
 
 {% macro lavoro(l) %}
@@ -108,9 +135,10 @@
 
 {# «Inoltri all'ufficio acquisti»: enti.js compone l'email con i collegamenti completi. #}
 {% macro inoltra(p) %}
-<section class="inoltra" id="inoltra" data-inoltra data-v="{{ cifrato }}" data-lavoro="{{ p.nome }}" data-codice="{{ p.prezzi.codice }}" data-risposta="{{ p.risposta }}"
+<section class="inoltra voce" id="inoltra" data-inoltra data-v="{{ cifrato }}" data-lavoro="{{ p.nome }}" data-codice="{{ p.prezzi.codice }}" data-risposta="{{ p.risposta }}"
          data-documenti='{{ dati.documenti.documenti|selectattr("file")|list|tojson }}'>
-  <h2>Decide un altro ufficio?</h2>
+  <h2>Se decide un altro ufficio</h2>
+  <div>
   <p>L'email è già scritta e <strong>contiene tutti i documenti utili</strong>: scheda del lavoro, passaggi per il MePA, scheda fornitore e listino da scaricare.</p>
   <div class="azioni">
     <a class="bottone" href="#inoltra" data-inoltra-posta>Inoltri all'ufficio acquisti</a>
@@ -122,5 +150,6 @@
     <div>{{ gif("esempio-inoltro", "Chi sceglie il lavoro preme «Inoltri all'ufficio acquisti»: l'email è già scritta, con i documenti, e basta aggiungere il destinatario.") }}<p class="nota">Lei, in biblioteca</p></div>
     <div>{{ gif("esempio-ricevuta", "L'ufficio acquisti apre l'email, trova i documenti e compila l'ordine con i dati del fornitore.") }}<p class="nota">I colleghi, all'ufficio acquisti</p></div>
   </div>
+</div>
 </section>
 {% endmacro %}
