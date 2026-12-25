@@ -381,7 +381,7 @@ html[data-sito="istituzioni"] { --accent: #26466D; --accent-hover: #1B3452; --pa
 @media (max-width: 760px) { .aree--due { grid-template-columns: 1fr; } }
 .prodotto li { margin-bottom: .25rem; }
 
-/* ---- Casa editrice: contemporanea, senza grazie, sempre chiara (decisione 0006) ---- */
+/* ---- Casa editrice: contemporanea, senza grazie, sempre chiara (decisione 0013) ---- */
 html[data-sito="edizioni"] { --display: var(--body); --paper: #FFFFFF; --surface: #F4F7F5; --line: #D5DDD8; --gold: #7A5C14; --h1: clamp(2.1rem, 1.5rem + 2.6vw, 3.5rem); --h2: clamp(1.45rem, 1.2rem + 1vw, 2rem); }
 [data-sito="edizioni"] :is(h1, h2, .marchio__nome, .piede__marchio) { font-weight: 680; letter-spacing: -.015em; }
 [data-sito="edizioni"] :is(.bottone, .richiesta, .contatto, .cerca-home input, .richiesta input, .richiesta textarea, .richiesta select, .filtri input, .filtri select) { border-radius: 8px; }

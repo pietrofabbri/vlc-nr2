@@ -8,7 +8,7 @@ sintesi: Sito in tu, menu a cinque voci, catalogo a elenco, prezzi da 700 €, n
 collegati: [0003, 0005]
 ---
 
-# 0006 · Casa editrice: scelte del titolare per il nuovo sito
+# 0013 · Casa editrice: scelte del titolare per il nuovo sito
 
 ## Contesto
 

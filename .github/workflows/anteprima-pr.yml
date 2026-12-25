@@ -1,11 +1,11 @@
 name: Anteprima della richiesta di modifica
 
-# Pubblica casa editrice ed enti su un indirizzo di prova separato (ramo «anteprima» di Cloudflare Pages),
-# così si guarda il sito prima di unire la richiesta. I siti di prova ufficiali non cambiano.
+# Pubblica la casa editrice su un indirizzo di prova separato (ramo «anteprima» di Cloudflare Pages),
+# così si guarda il sito prima di unire la richiesta. Il sito di prova principale non cambia.
 on:
   pull_request:
     branches: [main]
-    paths: ["src/**", "strumenti/build.py", ".github/workflows/anteprima-pr.yml"]
+    paths: ["src/siti/edizioni/**", "src/data/**", "src/templates/**", "src/assets/**", "strumenti/build.py", ".github/workflows/anteprima-pr.yml"]
 
 permissions:
   contents: read
@@ -42,4 +42,3 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
           npx --yes wrangler@3 pages deploy dist/edizioni --project-name voltalacarta-edizioni --branch anteprima --commit-dirty=true
-          npx --yes wrangler@3 pages deploy dist/istituzioni --project-name voltalacarta-enti --branch anteprima --commit-dirty=true
