@@ -38,8 +38,27 @@
 {% if f %}<figure class="foto">{{ immagine(f, p.nome) }}</figure>{% else %}{{ prova(dati["foto-prova"].servizi.get(p.slug, "banco")) }}{% endif %}
 {% endmacro %}
 
-{% macro scheda(p, azienda=false) %}
-<li class="fornitura">
+{# Posto in fila per aziende ed enti: enti.js riordina quando si sceglie. #}
+{% macro fila(p) %} data-aziende="{{ p.fila.aziende }}" data-enti="{{ p.fila.enti }}"{% endmacro %}
+
+{# «Per chi compri?»: la scelta riordina i servizi qui e nelle pagine successive. #}
+{% macro per_chi() %}
+<div class="perchi" data-perchi hidden><span id="perchi">Mostra prima per</span>
+  <div role="group" aria-labelledby="perchi"><button type="button" data-profilo="" aria-pressed="true">Tutti</button><button type="button" data-profilo="aziende" aria-pressed="false">Aziende</button><button type="button" data-profilo="enti" aria-pressed="false">Enti pubblici</button></div>
+</div>
+{% endmacro %}
+
+{# Prodotto di legatoria: porta al configuratore, se si può comporre, oppure al preventivo già avviato. #}
+{% macro prodotto(a, nascosta=false) %}
+<li class="fornitura"{{ fila(a) }}{% if nascosta %} hidden{% endif %}>
+  {% if a.foto %}<figure class="foto">{{ immagine(a.foto[0], a.nome) }}</figure>{% endif %}
+  <h3><a href="{{ radice }}{% if a.configura %}configuratore.html?oggetto={{ a.configura|url }}{% for k, v in (a.scelte or {}).items() %}&amp;{{ k }}={{ v|url }}{% endfor %}&amp;idea={{ a.nome|url }}{% else %}preventivo.html?prodotto={{ a.servizio }}&amp;idea={{ a.nome|url }}{% endif %}">{{ a.nome }}</a></h3>
+  <p>{{ a.testo }}</p>
+</li>
+{% endmacro %}
+
+{% macro scheda(p, azienda=false, nascosta=false) %}
+<li class="fornitura"{{ fila(p) }}{% if nascosta %} hidden{% endif %}>
   {{ figura(p) }}
   <h3><a href="{{ radice }}servizi/{{ p.slug }}.html">{{ p.nome_aziende if azienda and p.nome_aziende else p.nome }}</a></h3>
   {% if p.prezzi.da is defined and p.prezzi.da is not none %}<p>{{ da_prezzo(p) }}</p>{% endif %}

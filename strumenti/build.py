@@ -62,12 +62,6 @@ def giorno(data: str) -> str:
     return f"{d.day}{'º' if d.day == 1 else ''} {MESI[d.month - 1]}"
 
 
-def scritta_su(colore: str) -> str:
-    """Oro sulle copertine scure, marrone su quelle chiare."""
-    r, g, b = (int(colore[i:i + 2], 16) for i in (1, 3, 5))
-    return "#4A3520" if (r * 299 + g * 587 + b * 114) / 1000 > 150 else "#F0DDAA"
-
-
 def offusca(testo: str) -> str:
     """Rovescia e codifica in base64: chi legge l'HTML senza eseguire il codice non vede il recapito."""
     return base64.b64encode(testo[::-1].encode("utf-8")).decode("ascii")
@@ -142,7 +136,7 @@ def fascia_prezzo(prodotto: dict, tempo: str) -> str:
 GIORNI = {"lun": "lunedì", "mar": "martedì", "mer": "mercoledì", "gio": "giovedì", "ven": "venerdì", "sab": "sabato", "dom": "domenica"}
 GIORNI_SCHEMA = dict(zip(GIORNI, ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")))
 # Modificabili dal pannello: sono i soli file che _worker.js accetta
-DATI_PANNELLO = ("forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso")
+DATI_PANNELLO = ("forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti")
 
 
 def orari_in_parole(orari: dict) -> str:
@@ -175,15 +169,21 @@ def completa_testi(nodo, valori: dict):
     return nodo
 
 
-def prepara_forniture(dati: dict) -> None:
+def prepara_forniture(dati: dict, staging: bool) -> None:
     """Dati del sito enti e aziende: testi completati, tolti i servizi nascosti e i documenti privati o scaduti."""
     b, forn = dati["bottega"], dati["forniture"]
     b["orari_schema"] = [f"{GIORNI_SCHEMA[g]} {f}" for g, fasce in b["orari"].items() for f in fasce]
     b["orari"] = orari_in_parole(b["orari"])
     valori = {"ordine_minimo": euro(forn["ordine_minimo"]), "risposta": forn["risposta"], "dal": b["dal"], "mepa": b["mepa"], "piva": b["piva"]}
-    for nome in ("forniture", "testi", "enti", "avviso", "lavori"):
+    for nome in ("forniture", "testi", "enti", "avviso", "lavori", "prodotti"):
         dati[nome] = completa_testi(dati[nome], valori)
     dati["forniture"]["prodotti"] = [p for p in dati["forniture"]["prodotti"] if not p["nascosto"]]
+    dati["prodotti"]["prodotti"] = [p for p in dati["prodotti"]["prodotti"] if not p["nascosto"] and (staging or p["confermato"])]
+    prima = dati["testi"]["aziende"]["prima"]
+    for i, p in enumerate(dati["forniture"]["prodotti"]):  # posto in fila per chi compra: vuoto = dopo gli altri
+        p["fila"] = {"aziende": prima.index(p["slug"]) if p["slug"] in prima else 50 + i if p["aziende"] else "", "enti": i if p["mepa"] else ""}
+    for p in dati["prodotti"]["prodotti"]:
+        p["fila"] = {"aziende": prima.index(p["slug"]) if p["slug"] in prima else 90, "enti": ""}
     oggi = dt.date.today().isoformat()
     for d in dati["documenti"]["documenti"]:
         if not d["pubblico"] or (d["scadenza"] and d["scadenza"] < oggi):
@@ -192,8 +192,10 @@ def prepara_forniture(dati: dict) -> None:
 
 def file_caricati(dati: dict) -> set[str]:
     """Foto e documenti citati nei dati: gli altri caricamenti restano nella repo ma non vanno sul sito."""
-    con_foto = [*dati["forniture"]["prodotti"], *dati["lavori"]["lavori"], dati["testi"]["chi_siamo"]]
-    return {f"foto/{x['file']}" for v in con_foto for x in v["foto"]} | {
+    con_foto = [*dati["forniture"]["prodotti"], *dati["lavori"]["lavori"], *dati["prodotti"]["prodotti"], dati["testi"]["chi_siamo"]]
+    conf = dati["configuratore"]
+    campioni = [c["foto"] for m in conf["materiali"] for c in m["colori"]] + conf["pagine_album"]
+    return {f"foto/{x['file']}" for v in con_foto for x in v["foto"]} | {f"foto/{c}" for c in campioni} | {
         d["file"].removeprefix("assets/") for d in dati["documenti"]["documenti"] if d["file"]}
 
 
@@ -205,6 +207,7 @@ def pubblica_pannello(out: Path, originali: dict) -> None:
     originali["bottega"] = {k: v for k, v in originali["bottega"].items() if k not in ("telefono", "email")}  # mai in chiaro
     originali["lavori"] = {**originali["lavori"], "lavori": [x if x["autorizzato"] else {**x, "nome": ""} for x in originali["lavori"]["lavori"]]}
     visibili = [p for p in originali["forniture"]["prodotti"] if not p["nascosto"]]
+    originali["prodotti"]["prodotti"] = [p for p in originali["prodotti"]["prodotti"] if not p["nascosto"]]
     slug = {p["slug"] for p in visibili}
     originali["forniture"]["prodotti"] = visibili
     originali["prezzi"]["prodotti"] = [p for p in originali["prezzi"]["prodotti"] if p["slug"] in slug]
@@ -280,7 +283,8 @@ def main() -> None:
         dati.setdefault(f.stem, leggi(f.name))
 
     originali = {n: leggi(f"{n}.json") for n in DATI_PANNELLO}
-    prepara_forniture(dati)
+    staging = not a.produzione
+    prepara_forniture(dati, staging)
     unisci_forniture(dati)
     caricati = file_caricati(dati)
 
@@ -296,9 +300,7 @@ def main() -> None:
     )
     env.filters["euro"] = euro
     env.filters["giorno"] = giorno
-    env.filters["scritta"] = scritta_su
     env.filters["url"] = lambda s: quote(s, safe="")
-    staging = not a.produzione
     conti = []
 
     def contesto(sito: dict, radice: str) -> dict:
@@ -341,6 +343,8 @@ def main() -> None:
         shutil.copytree(SRC / "assets", out / "assets")
         if sito["slug"] != "istituzioni" or not staging:  # le foto provvisorie non escono dalla prova (decisione 0010)
             shutil.rmtree(out / "assets" / "prova")
+        if sito["slug"] != "istituzioni":
+            shutil.rmtree(out / "assets" / "libro")  # le scene del configuratore servono solo qui
         for f in [*(out / "assets" / "foto").iterdir(), *(out / "assets" / "documenti").iterdir()]:
             if sito["slug"] != "istituzioni" or f"{f.parent.name}/{f.name}" not in caricati:
                 f.unlink()
@@ -379,7 +383,7 @@ def main() -> None:
     # Portale di prova (dist/index.html) e pagina 404 con percorsi assoluti
     portale = {"slug": "portale", "marchio": "Volta la carta", "firma": "i siti · ambiente di prova",
                "cartella": "", "email": bottega["email"], "menu": [], "piede": []}
-    shutil.copytree(SRC / "assets", DIST / "assets", ignore=shutil.ignore_patterns("prova"))
+    shutil.copytree(SRC / "assets", DIST / "assets", ignore=shutil.ignore_patterns("prova", "libro"))
     (DIST / "index.html").write_text(env.get_template("portale.html").render(pagina="portale", **contesto(portale, "")), encoding="utf-8")
     base = os.environ.get("SITO_BASE", "/")
     (DIST / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(portale, base)), encoding="utf-8")

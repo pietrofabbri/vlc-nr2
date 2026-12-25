@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import mepa_light, scheda, rapidi, strutturati with context %}
+{% from "macro-enti.html" import mepa_light, scheda, prodotto, per_chi, rapidi, strutturati with context %}
 {% block titolo %}Servizi di legatoria e stampa per enti e aziende · Volta la carta{% endblock %}
 {% block descrizione %}Rilegatura di riviste, libri e delibere, registri numerati, doni istituzionali, attestati, atti di convegno, quaderni e album personalizzati, per aziende ed enti pubblici.{% endblock %}
 {% block head %}{{ strutturati("Servizi", [["Servizi", "servizi.html"]]) }}{% endblock %}
@@ -7,7 +7,8 @@
 <div class="pagina pagina--larga">
   <h1>Servizi</h1>
   <p class="sezione__intro">Per aziende ed enti. Se il tuo lavoro non c'è, <a class="collegamento" href="preventivo.html?tipo=informazioni&amp;prodotto=altro">descrivicelo</a>.</p>
-  <ul class="forniture forniture--due">{% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}{{ scheda(p) }}{% endfor %}</ul>
+  {{ per_chi() }}
+  <ul class="forniture forniture--due" data-ordina>{% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}{{ scheda(p) }}{% endfor %}{% for a in dati.prodotti.prodotti %}{{ prodotto(a) }}{% endfor %}</ul>
   <div style="margin-top:2.5rem">{{ mepa_light() }}</div>
   <section class="voce"><h2>Rapidi e flessibili</h2>
   {{ rapidi() }}</section>

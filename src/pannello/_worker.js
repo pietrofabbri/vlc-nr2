@@ -7,7 +7,7 @@
 
 const REPO = "pietrofabbri/vlc-nr2";
 const RAMO = "main";
-const DATI = ["forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso"];
+const DATI = ["forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti"];
 const FIRMA = "Pannello:"; // inizio dei messaggi di commit scritti dal pannello
 const ORE = 12;
 const MAX_FILE = 8 * 1024 * 1024;
@@ -107,8 +107,11 @@ const FORMA = {
   prezzi: (d) => elenco(d.prodotti) && d.prodotti.every((p) => /^[a-z0-9-]{1,80}$/.test(p.slug)),
   lavori: (d) => elenco(d.lavori) && d.lavori.every((l) => l.titolo && elenco(l.foto) && typeof l.autorizzato === "boolean" && (l.autorizzato || !l.nome)),
   documenti: (d) => elenco(d.documenti) && d.documenti.every((x) => x.nome && typeof x.pubblico === "boolean" && /^((assets\/)?documenti\/[a-z0-9-]+\.pdf)?$/.test(x.file)),
-  testi: (d) => ["home", "aziende", "pa", "chi_siamo", "configuratore"].every((k) => d[k] && typeof d[k] === "object")
-    && d.configuratore.colori.every((c) => /^#[0-9a-f]{6}$/i.test(c.colore)),
+  testi: (d) => ["home", "aziende", "pa", "chi_siamo"].every((k) => d[k] && typeof d[k] === "object") && elenco(d.aziende.prima),
+  configuratore: (d) => elenco(d.materiali) && d.materiali.length > 0 && elenco(d.formati) && elenco(d.pagine_album) && d.formati.every((f) => f.nome && f.l > 0 && f.h > 0 && elenco(f.per))
+    && d.materiali.every((m) => m.nome && elenco(m.colori) && m.colori.length && m.colori.every((c) => c.nome && /^[a-z0-9-]+\.(jpg|png|webp)$/.test(c.foto))),
+  prodotti: (d) => elenco(d.prodotti) && d.prodotti.every((p) => /^[a-z0-9-]{1,80}$/.test(p.slug) && p.nome && elenco(p.foto) && typeof p.confermato === "boolean")
+    && new Set(d.prodotti.map((p) => p.slug)).size === d.prodotti.length,
   enti: (d) => elenco(d.enti) && d.enti.every((e) => /^[a-z0-9-]{1,80}$/.test(e.slug)),
   bottega: (d) => ["lun", "mar", "mer", "gio", "ven", "sab", "dom"].every((g) => elenco(d.orari?.[g]) && d.orari[g].every((f) => /^\d\d:\d\d-\d\d:\d\d$/.test(f))),
   avviso: (d) => typeof d.attivo === "boolean" && [d.dal, d.al].every((x) => /^(\d{4}-\d\d-\d\d)?$/.test(x)),

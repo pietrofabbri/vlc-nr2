@@ -1,4 +1,4 @@
-// Sito per enti e aziende: inoltro all'ufficio acquisti, modulo guidato, configuratore, ricerca, uso senza rete.
+// Sito per enti e aziende: inoltro all'ufficio acquisti, modulo guidato, ricerca, uso senza rete.
 (function () {
   var radice = document.currentScript.dataset.radice;
   function assoluto(percorso) { return new URL(radice + percorso, location.href).href; }
@@ -54,6 +54,28 @@
     });
   });
 
+  // Aziende o enti: la scelta mette in testa i lavori più adatti e vale finché la scheda del browser resta aperta
+  function profilo(nuovo) {
+    try { if (nuovo !== undefined) sessionStorage.setItem("profilo", nuovo); return sessionStorage.getItem("profilo") || ""; } catch (e) { return nuovo || ""; }
+  }
+  function ordina(chi) {
+    var posto = function (x) { var n = chi && x.dataset[chi]; return n ? Number(n) : 1000; };
+    document.querySelectorAll("[data-ordina]").forEach(function (l) {
+      l.voci = l.voci || Array.from(l.children).map(function (x) { return [x, x.hidden]; });
+      var fila = l.voci.map(function (v) { return v[0]; }), quante = Number(l.dataset.ordina) || Infinity;
+      if (chi) fila = fila.map(function (x, i) { return [posto(x), i, x]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (v) { return v[2]; });
+      fila.forEach(function (x, i) { l.append(x); x.hidden = chi ? i >= quante : l.voci[i][1]; });
+    });
+    document.querySelectorAll("[data-profilo]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.profilo === chi); });
+    var menu = chi && document.querySelector('form#preventivo select[name="prodotto"]');
+    if (menu) Array.from(menu.options).filter(function (o) { return o.dataset[chi]; }).sort(function (a, b) { return a.dataset[chi] - b.dataset[chi]; }).reverse().forEach(function (o) { menu.options[0].after(o); });
+  }
+  var chiesto = new URLSearchParams(location.search).get("per"), segna = document.querySelector("[data-segna]");
+  if (segna) profilo(segna.dataset.segna); else if (chiesto === "aziende" || chiesto === "enti") profilo(chiesto);
+  document.querySelectorAll("[data-perchi]").forEach(function (box) { box.hidden = false; });
+  document.querySelectorAll("[data-profilo]").forEach(function (b) { b.addEventListener("click", function () { ordina(profilo(b.dataset.profilo)); }); });
+  ordina(profilo());
+
   // Modulo guidato: ?prodotto=<slug>&tipo=campione lo apre già compilato
   var modulo = document.querySelector("form#preventivo");
   if (modulo) {
@@ -61,6 +83,8 @@
     var scelta = modulo.querySelector('select[name="prodotto"]');
     var opzione = par.get("prodotto") && scelta.querySelector('option[data-slug="' + CSS.escape(par.get("prodotto")) + '"]');
     if (opzione) opzione.selected = true;
+    var idea = modulo.querySelector('[name="descrizione"]');
+    if (par.get("idea") && !idea.value) idea.value = "Mi interessa: " + par.get("idea").slice(0, 80) + ".\n";
     var tipo = par.get("tipo") && modulo.querySelector('input[name="tipo"][data-tipo="' + CSS.escape(par.get("tipo")) + '"]');
     if (tipo) tipo.checked = true;
     if (par.get("prodotto") === "consegna-urgente") modulo.querySelector('[name="consegna"]').value = "Urgente";
@@ -68,25 +92,6 @@
     var intitola = function () { titolo.textContent = TITOLI[modulo.querySelector('input[name="tipo"]:checked').dataset.tipo]; };
     modulo.addEventListener("change", intitola); intitola();
     modulo.dispatchEvent(new Event("change"));
-  }
-
-  // Configuratore: l'anteprima segue le scelte
-  var conf = document.getElementById("configuratore");
-  if (conf) {
-    var libro = document.querySelector(".anteprima__libro"), scritta = document.querySelector(".anteprima__titolo"), riga = document.querySelector(".anteprima__riga");
-    var valore = function (n) { var c = conf.querySelector('[name="' + n + '"]:checked') || conf.querySelector('[name="' + n + '"]'); return c.value; };
-    var disegna = function () {
-      var colore = conf.querySelector('[name="colore"]:checked');
-      libro.style.setProperty("--copertina", colore.dataset.colore);
-      libro.style.setProperty("--scritta", colore.dataset.scritta);
-      libro.dataset.formato = valore("formato");
-      libro.dataset.materiale = valore("materiale");
-      scritta.textContent = valore("scritta");
-      riga.textContent = [valore("prodotto"), valore("formato"), valore("materiale").toLowerCase(), colore.value.toLowerCase()].join(" · ");
-    };
-    conf.addEventListener("input", disegna);
-    conf.addEventListener("change", disegna);
-    disegna();
   }
 
   // Ricerca nel sito

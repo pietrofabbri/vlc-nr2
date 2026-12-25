@@ -38,6 +38,22 @@
  },
  "aziende": {
   "intro": "Libri sociali, cataloghi, agende e doni con il tuo logo. Anche in pochi esemplari.",
+  "prima": [
+   "agende-con-logo",
+   "quaderni-coordinati",
+   "libri-sociali",
+   "biglietti-amalfi",
+   "doni-istituzionali",
+   "quaderno-canapa",
+   "cataloghi-libri-aziendali",
+   "album-pelle",
+   "quaderno-con-elastico",
+   "atti-convegno",
+   "quaderno-17x24",
+   "buste-amalfi",
+   "ricettari",
+   "attestati-pergamene"
+  ],
   "faq": [
    {
     "domanda": "Qual è l'ordine minimo?",
@@ -102,46 +118,6 @@
    {
     "titolo": "Pratiche in ordine.",
     "testo": "Sul MePA dal {mepa}."
-   }
-  ]
- },
- "configuratore": {
-  "materiali": [
-   "Tela",
-   "Similpelle",
-   "Pelle",
-   "Seta",
-   "Carta fatta a mano"
-  ],
-  "formati": [
-   "A4",
-   "A5",
-   "A6"
-  ],
-  "colori": [
-   {
-    "nome": "Blu",
-    "colore": "#26466D"
-   },
-   {
-    "nome": "Bordeaux",
-    "colore": "#6B1E2A"
-   },
-   {
-    "nome": "Verde",
-    "colore": "#1F4D45"
-   },
-   {
-    "nome": "Cuoio",
-    "colore": "#8A4B2A"
-   },
-   {
-    "nome": "Nero",
-    "colore": "#24262A"
-   },
-   {
-    "nome": "Naturale",
-    "colore": "#D9CBB0"
    }
   ]
  }

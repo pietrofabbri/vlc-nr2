@@ -19,7 +19,7 @@
       <label>Lavoro
         <select name="prodotto" data-etichetta="Lavoro" required>
           <option value="">Scegli</option>
-          {% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}<option value="{{ p.nome }}" data-slug="{{ p.slug }}">{{ p.nome }}</option>{% endfor %}
+          {% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}<option value="{{ p.nome }}" data-slug="{{ p.slug }}" data-aziende="{{ p.fila.aziende }}" data-enti="{{ p.fila.enti }}">{{ p.nome }}</option>{% endfor %}
           <option value="Altro lavoro" data-slug="altro">Altro lavoro</option>
         </select>
       </label>

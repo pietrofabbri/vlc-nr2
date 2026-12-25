@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import mepa_light, immagine, tragitto, scheda, prova, figura, lavori, rapidi, strutturati with context %}
+{% from "macro-enti.html" import mepa_light, immagine, tragitto, scheda, prodotto, per_chi, prova, figura, lavori, rapidi, strutturati with context %}
 {% block titolo %}Volta la carta per aziende ed enti · legatoria e stampa a Ferrara, anche sul MePA{% endblock %}
 {% block descrizione %}Rilegature, registri, pubblicazioni e doni istituzionali per aziende ed enti pubblici, realizzati in un solo laboratorio a Ferrara. Acquisti sul MePA, con ordine diretto o su preventivo.{% endblock %}
 {% block head %}{{ strutturati("Volta la carta per aziende ed enti") }}{% endblock %}
@@ -33,7 +33,8 @@
   {{ rapidi() }}
 
   <h2 class="titolo-sezione">Che cosa facciamo</h2>
-  <ul class="forniture forniture--fitte">{% for p in dati.forniture.prodotti if p.slug in dati.testi.home.in_evidenza and p.slug != "rilegatura-delibere" %}{% if loop.index <= 8 %}{{ scheda(p) }}{% endif %}{% endfor %}</ul>
+  {{ per_chi() }}
+  <ul class="forniture forniture--fitte" data-ordina="8">{% for p in dati.forniture.prodotti if p.slug in dati.testi.home.in_evidenza and p.slug != "rilegatura-delibere" %}{{ scheda(p, nascosta=loop.index > 8) }}{% endfor %}{% for a in dati.prodotti.prodotti %}{{ prodotto(a, true) }}{% endfor %}</ul>
   <p class="segue"><a class="collegamento" href="servizi.html">Tutti i servizi e le lavorazioni</a></p>
 
   {% if dati.lavori.lavori %}<h2 class="titolo-sezione">Lavori usciti dalla bottega</h2>

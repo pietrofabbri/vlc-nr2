@@ -4,7 +4,7 @@
 {% block descrizione %}{{ ente.risposta }}{% endblock %}
 {% block head %}{{ strutturati(ente.titolo, [["Servizi", "servizi.html"], [ente.nome, percorso]]) }}{% endblock %}
 {% block contenuto %}
-<div class="pagina pagina--larga">
+<div class="pagina pagina--larga" data-segna="enti">
   <nav class="briciole" aria-label="Percorso"><a href="../servizi.html">Servizi</a> › {{ ente.nome }}</nav>
   <h1>{{ ente.titolo }}</h1>
   <div class="azioni"><a class="bottone" href="../preventivo.html">Chiedi un preventivo</a><a class="bottone bottone--chiaro" href="../acquisti-pa.html">Come acquistare</a></div>
