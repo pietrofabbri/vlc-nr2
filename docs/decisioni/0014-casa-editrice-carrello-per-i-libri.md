@@ -5,7 +5,7 @@ creato: 2026-12-25
 aggiornato: 2026-12-25
 tag: [decisioni, edizioni, ordini, pagamenti]
 sintesi: I libri si ordinano con un carrello e lo stesso pagamento online delle tesi; supera la 0002 solo per i libri.
-collegati: [0002, 0013]
+collegati: [2, 13]
 ---
 
 # 0014 · Casa editrice: carrello per i libri
