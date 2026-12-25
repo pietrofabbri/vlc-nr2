@@ -1,0 +1,45 @@
+name: Anteprima della richiesta di modifica
+
+# Pubblica casa editrice ed enti su un indirizzo di prova separato (ramo «anteprima» di Cloudflare Pages),
+# così si guarda il sito prima di unire la richiesta. I siti di prova ufficiali non cambiano.
+on:
+  pull_request:
+    branches: [main]
+    paths: ["src/**", "strumenti/build.py", ".github/workflows/anteprima-pr.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: anteprima-pr
+  cancel-in-progress: true
+
+jobs:
+  anteprima:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jinja2 markupsafe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Scarica i font
+        run: |
+          mkdir -p /tmp/font && cd /tmp/font && npm init -y >/dev/null
+          npm i @fontsource/libre-caslon-display @fontsource-variable/hanken-grotesk >/dev/null
+          D="$GITHUB_WORKSPACE/src/assets/fonts"; mkdir -p "$D"
+          cp node_modules/@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2 "$D/caslon.woff2"
+          cp node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2 "$D/hanken.woff2"
+      - run: python strumenti/build.py --anteprima
+      - name: Pubblica l'anteprima
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: |
+          npx --yes wrangler@3 pages deploy dist/edizioni --project-name voltalacarta-edizioni --branch anteprima --commit-dirty=true
+          npx --yes wrangler@3 pages deploy dist/istituzioni --project-name voltalacarta-enti --branch anteprima --commit-dirty=true
