@@ -121,7 +121,7 @@
 {% macro rapidi() %}
 <div class="rapidi">
   <ul>{% for x in dati.testi.home.rapidi %}<li><strong>{{ x.titolo }}</strong><span>{{ x.testo }}</span></li>{% endfor %}</ul>
-  <p><a class="collegamento" href="{{ radice }}servizi/consegna-urgente.html">Hai una data vicina? Scrivicela</a></p>
+  {% if dati.forniture.prodotti|selectattr("slug", "equalto", "consegna-urgente")|list %}<p><a class="collegamento" href="{{ radice }}servizi/consegna-urgente.html">Hai una data vicina? Scrivicela</a></p>{% endif %}
 </div>
 {% endmacro %}
 

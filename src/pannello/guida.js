@@ -1,0 +1,290 @@
+// Spiegazioni del pannello, in parole semplici. Le mostra pannello.js.
+// GUIDA: una «i» per voce. Chiave = percorso del dato, con * al posto dei numeri, oppure un nome scelto in pannello.js.
+//   [titolo, spiegazione, [[caso particolare, risposta], …]]
+// AIUTO: la pagina «Aiuto». Ogni domanda: [domanda, risposta, pagina da aprire, testo del collegamento]
+window.GUIDA = {
+  // ---- Pannello e pubblicazione ----
+  prova: ["Pannello in prova", "Serve per prendere confidenza. Puoi cambiare, cancellare e premere «Pubblica»: il sito resta com'è.", [
+    ["Le mie prove restano salvate?", "Sì, ma solo in questo browser. Per ripartire da zero apri «Versioni» e scegli «Cancella le mie modifiche»."],
+    ["Come capisco quando è vero?", "Questo riquadro giallo sparisce e il pannello ti chiede la password."]]],
+  inizio: ["Come funziona il pannello", "Cambi quello che vuoi, con calma. Il sito si aggiorna solo quando premi «Pubblica». L'unica eccezione è l'avviso di chiusura, che va online subito.", [
+    ["E se sbaglio?", "Prima di pubblicare annulli la singola modifica da «Rivedi». Dopo, torni a com'era prima da «Versioni»."],
+    ["Devo salvare?", "No. Quello che scrivi si conserva da solo in questo browser, anche se chiudi la pagina."],
+    ["Devo compilare tutto?", "No. Quello che manca il sito non lo mostra, oppure scrive «su preventivo»."]]],
+  pubblica: ["Pubblicare", "Manda online tutte le modifiche in attesa. Il sito si aggiorna di solito in pochi minuti: intanto puoi chiudere questa pagina.", [
+    ["Voglio pubblicarne solo una", "Apri «Rivedi» e premi «Annulla» accanto a quelle che non vuoi. Attenzione: quelle annullate andranno riscritte."],
+    ["Il sito mostra ancora la versione vecchia", "Aspetta qualche minuto e ricarica la pagina del sito."],
+    ["E se qualcosa va storto?", "Il sito resta com'era e il pannello te lo scrive in questa barra."]]],
+  rivedi: ["Rivedere prima di pubblicare", "Qui trovi ogni modifica: in rosso com'era, in verde come diventa. Clicca sul titolo per tornare a quel punto.", [
+    ["Compare un riquadro rosso", "Manca qualcosa di necessario, per esempio un nome. Clicca sulla riga: ti porta al punto da sistemare."],
+    ["C'è una modifica che non ricordo", "Premi «Annulla» accanto: quella voce torna com'è oggi sul sito, le altre restano."]]],
+  mancanti: ["Da completare", "È un promemoria, non un elenco di errori. Il sito funziona anche così: completa quando hai i dati.", [
+    ["Per un servizio non voglio dare un prezzo", "Va bene: lascia vuoto, il sito scrive «su preventivo». La voce resta in questo elenco e puoi ignorarla."],
+    ["«In scadenza» che cosa vuol dire?", "Che un documento con una data di scadenza sta per finire la sua validità, o l'ha già finita. Carica quello nuovo e cambia la data."]]],
+  versioni: ["Tornare indietro", "Ogni volta che pubblichi, il pannello conserva una copia. «Torna a questa versione» rimette testi, prezzi e foto com'erano quel giorno.", [
+    ["Perdo quello che ho fatto dopo?", "No: anche il ritorno indietro diventa una versione, quindi puoi tornare di nuovo avanti."],
+    ["Ho modifiche non ancora pubblicate", "Pubblicale prima: tornando a una versione precedente si cancellano."],
+    ["Quante versioni vedo?", "Le ultime trenta."]]],
+  ricomincia: ["Ripartire dal sito attuale", "Butta via le modifiche in attesa e ricarica quello che si vede oggi sul sito. Il sito non cambia.", [
+    ["Quando serve?", "Quando hai fatto delle prove e vuoi ripartire pulito, oppure quando il pannello avvisa che qualcun altro ha pubblicato nella stessa sezione."]]],
+
+  // ---- Avviso di chiusura ----
+  avviso: ["Avviso di chiusura", "Una striscia in cima a tutte le pagine di questo sito, per ferie, malattia o chiusure improvvise. Chi vuole può comunque chiederti un preventivo.", [
+    ["Lo preparo prima delle ferie", "Scrivi le due date e accendilo oggi: compare e sparisce da solo nei giorni giusti."],
+    ["Non so quando riapro", "Lascia vuota la data di fine e spegnilo quando torni."],
+    ["Chiudo solo una mattina", "Metti la stessa data in «Dal» e «Al» e scrivi l'orario nel testo."],
+    ["Compare anche negli altri siti?", "No, solo in questo per aziende ed enti."],
+    ["Risponde anche alle email?", "Non ancora. Si potrà fare quando la posta sarà collegata al sito."]]],
+  "avviso.dal": ["Primo giorno", "Il giorno in cui l'avviso comincia a vedersi. Vuoto: si vede appena lo accendi."],
+  "avviso.al": ["Ultimo giorno", "L'ultimo giorno in cui si vede, compreso. Il giorno dopo sparisce da solo."],
+  "avviso.testo": ["Testo dell'avviso", "Bastano due frasi: fino a quando chiudi e quando rispondi. Per esempio: «Chiusi fino al 25 agosto. Rispondiamo ai preventivi dal 26».", [
+    ["Devo scrivere il motivo?", "No, non serve. Evita dettagli personali."]]],
+
+  // ---- Servizi ----
+  servizi: ["Servizi", "Ogni riga è una pagina del sito. Clicca sul nome per cambiarla; con le frecce decidi l'ordine in cui si vede.", [
+    ["Per ora non lo faccio più", "Non eliminarlo: aprilo, vai in «Dove compare» e spegni «Visibile sul sito». Resta qui, pronto per quando serve."],
+    ["Ne voglio uno simile a un altro", "Apri quello che c'è già e premi «Duplica»: cambi solo le differenze."],
+    ["Differenza con «Quaderni, doni e aziende»?", "Un servizio ha la sua pagina, con prezzi, tempi e domande. Un prodotto è solo una foto con il nome, che porta al configuratore o al preventivo."]]],
+  "nuovo-servizio": ["Un servizio nuovo", "Nasce nascosto: lo prepari con calma e lo rendi visibile alla fine, da «Dove compare».", [
+    ["È anche sul MePA", "Dagli lo stesso nome che ha nel catalogo MePA: gli uffici lo cercano così."]]],
+  servizio: ["La pagina di un servizio", "Le schede qui sotto dividono prezzi, foto, descrizione, dove compare e domande. Puoi compilarne una sola e tornare un altro giorno.", [
+    ["«Duplica» che cosa copia?", "Tutto tranne il codice MePA, che è diverso per ogni articolo. La copia nasce nascosta."],
+    ["«Elimina» è definitivo?", "Puoi premere «Annulla» subito, oppure annullare da «Rivedi» finché non pubblichi. Dopo, da «Versioni». Se hai dubbi, nascondilo e basta."],
+    ["Che cosa succede ai suoi lavori eseguiti?", "Restano nella pagina dei lavori, solo senza il collegamento a questo servizio."]]],
+  "prezzi.prodotti.*.da": ["Prezzo di partenza", "Il prezzo più basso a cui fai questo lavoro, a pezzo e senza IVA. Nel sito si legge «da 18 €».", [
+    ["Dipende troppo dal lavoro", "Lascia vuoto: il sito scrive «su preventivo»."],
+    ["È un prezzo che mi impegna?", "No: le condizioni di vendita dicono che i prezzi del sito sono indicativi. Vale il preventivo che mandi."],
+    ["Lo offro gratis", "Non scrivere 0, si leggerebbe «da 0 €». Lascia vuoto e spiegalo nella descrizione."],
+    ["Come scrivo i centesimi?", "Con la virgola: 12,50."]]],
+  "prezzi.prodotti.*.codice": ["Codice MePA", "Il codice che questo articolo ha nel tuo catalogo sul MePA. Aiuta gli uffici pubblici a trovarlo senza sbagliare.", [
+    ["Dove lo trovo?", "Nel tuo catalogo su acquistinretepa.it, accanto all'articolo."],
+    ["Non ce l'ho ancora", "Lascia vuoto: nel sito il codice non compare."],
+    ["L'ho cambiato sul MePA", "Cambialo anche qui: i due non sono collegati."]]],
+  tempi: ["Tre tempi di consegna", "Lo stesso lavoro a tre velocità. Programmata: la data si decide molto prima e costa meno. Normale: una scadenza ordinaria. Urgente: data vicina, prezzo più alto.", [
+    ["Come conto i giorni?", "In giorni lavorativi: sabato, domenica e feste non si contano. Se hai dubbi, scrivine qualcuno in più."],
+    ["«Da» e «A»?", "Il prezzo più basso e il più alto per quella consegna. Se ne hai uno solo, scrivi «Da» e lascia vuoto «A»."],
+    ["Un tempo non lo offro", "Lascia vuote le sue caselle: si legge «su preventivo». Per questo lavoro non ne offri nessuno? Spegni l'interruttore qui sotto."]]],
+  "forniture.prodotti.*.senza_tempi": ["Mostrare i tre tempi", "Spegnilo per i lavori in cui i tre tempi non hanno senso. Spariscono dalla pagina, e con loro il pulsante «Chiedi un campione».", [
+    ["Perdo i numeri già scritti?", "No, tornano se lo riaccendi."]]],
+  "forniture.prodotti.*.foto": ["Foto del servizio", "La prima è quella che si vede negli elenchi. Meglio foto orizzontali, con luce naturale e uno sfondo semplice. Con le frecce cambi l'ordine.", [
+    ["Non ho una foto di questo lavoro", "Lascia vuoto: se c'è un lavoro eseguito collegato, il sito usa la foto di quello."],
+    ["Nella foto si legge un nome o un documento", "Non caricarla, oppure copri la parte che si legge. Vale anche per i volti di chi non ti ha dato il permesso."],
+    ["La foto è pesante", "Non importa: il pannello la rimpicciolisce e toglie i dati nascosti, come il luogo dello scatto. L'originale resta a te."],
+    ["Il pannello non la legge", "Alcune foto dell'iPhone hanno un formato particolare. Salvala come JPG e riprova."]]],
+  "foto.testo": ["Che cosa si vede", "Una frase che descrive la foto. La ascolta chi non vede e la legge Google. Per esempio: «Dorsi in tela blu con titolo in oro».", [
+    ["È obbligatorio?", "No, ma bastano poche parole e rende il sito accessibile a tutti."]]],
+  "forniture.prodotti.*.nome": ["Nome del servizio", "È il titolo negli elenchi, nel menu del preventivo e nella pagina.", [
+    ["È sul MePA", "Usa lo stesso nome del catalogo, così l'ufficio acquisti lo riconosce."],
+    ["Se lo cambio, i vecchi collegamenti funzionano?", "Sì, l'indirizzo della pagina resta lo stesso."]]],
+  "forniture.prodotti.*.breve": ["Descrizione breve", "Una frase sotto il titolo, in cima alla pagina del servizio. Di' che cosa riceve il cliente, non come lavori."],
+  "forniture.prodotti.*.risposta": ["Presentazione", "Una o due frasi per chi non è ancora sul sito: si leggono nei risultati di Google e nell'email che il cliente inoltra al suo ufficio acquisti.", [
+    ["Nella pagina non la vedo", "È giusto così: nella pagina si legge la descrizione breve."],
+    ["Google mostra ancora il testo vecchio", "Decide Google quando aggiornarsi: possono volerci giorni o settimane."]]],
+  "forniture.prodotti.*.voci": ["Che cosa comprende", "Un elenco puntato: materiali, finiture, quello che è incluso nel prezzo. Il cliente lo apre nei dettagli della pagina.", [
+    ["Una cosa è a parte", "Scrivilo: «Spedizione esclusa» evita malintesi."]]],
+  "forniture.prodotti.*.titolo": ["Titolo diverso dal nome", "Serve se il nome del MePA è troppo tecnico. Negli elenchi resta il nome, in cima alla pagina si legge questo.", [
+    ["Non mi serve", "Lascia vuoto."]]],
+  "forniture.prodotti.*.nascosto": ["Visibile sul sito", "Spento, il servizio sparisce dal sito ma resta qui con tutti i dati. È il modo più sicuro per toglierlo.", [
+    ["È un lavoro solo di stagione", "Spegnilo quando finisce e riaccendilo l'anno dopo."],
+    ["Chi aveva salvato il collegamento?", "Trova una pagina che dice che l'indirizzo non c'è più, con il modo per proseguire."]]],
+  "forniture.prodotti.*.mepa": ["È nel catalogo MePA", "Accendilo se un ente può ordinarlo sul MePA. La pagina lo dice e aggiunge le spiegazioni per chi compra.", [
+    ["L'ho tolto dal MePA", "Spegnilo anche qui: un ufficio potrebbe cercarlo e non trovarlo."],
+    ["È ancora in approvazione", "Aspetta ad accenderlo."]]],
+  "forniture.prodotti.*.aziende": ["Nella pagina per le aziende", "Accendilo per i lavori che interessano alle aziende. Uno stesso servizio può stare sia lì sia nelle pagine per gli enti.", [
+    ["Voglio che sia tra i primi", "L'ordine si decide in «Quaderni, doni e aziende», scheda «Che cosa vedono prima le aziende»."]]],
+  "forniture.prodotti.*.configura": ["Collegato al configuratore", "Aggiunge alla pagina il collegamento per comporre quaderni e album. Accendilo solo per quel tipo di lavori."],
+  in_evidenza: ["Pagina iniziale", "Mette il servizio tra quelli della pagina iniziale. Se ne vedono otto, nell'ordine dell'elenco dei servizi.", [
+    ["Ne ho scelti più di otto", "Si vedono i primi otto. Per far salire un servizio usa le frecce in «Servizi e prezzi»."],
+    ["Le delibere non compaiono lì", "Hanno già il riquadro grande per gli enti pubblici."],
+    ["Un'azienda vede altro", "Se il visitatore sceglie «Aziende», compaiono i primi otto che hai messo in fila per le aziende."]]],
+  "forniture.prodotti.*.enti": ["Pagine per tipo di ente", "Il sito ha una pagina per biblioteche, archivi, comuni, università e musei. Scegli in quali mostrare questo servizio: anche più di una, o nessuna."],
+  "forniture.prodotti.*.domande": ["Domande nel preventivo", "Quello che ti serve sapere per fare il prezzo. Il cliente risponde nel modulo e tu eviti un giro di email.", [
+    ["Quante ne metto?", "Due o tre. Con troppe domande si rinuncia."],
+    ["Il cliente non sa rispondere", "Aggiungi tra le risposte «Non so ancora» oppure «Mi consigliate voi»."]]],
+  faq: ["Domande frequenti", "Le domande che ti fanno sempre al telefono, con la tua risposta. Si aprono con un clic in fondo alla pagina.", [
+    ["Non ne ho", "Lascia vuoto: il blocco non compare."],
+    ["Ci sono parole fra graffe", "Per esempio {ordine_minimo}: il sito ci mette il dato aggiornato. Lasciale come sono."]]],
+  anteprima: ["Anteprima", "Il riquadro come si vede negli elenchi del sito. Cambia mentre scrivi, ma il sito vero cambia solo quando pubblichi."],
+
+  // ---- Listino ----
+  listino: ["Il listino", "Tutti i prezzi in una tabella sola. Sono gli stessi che trovi dentro ogni servizio: cambiarli qui o là è uguale.", [
+    ["Posso lasciare dei vuoti?", "Sì, diventano «su preventivo»."],
+    ["Devo scrivere il simbolo dell'euro?", "No, bastano i numeri. Per i centesimi usa la virgola."],
+    ["Sono con o senza IVA?", "Senza. Il sito lo scrive accanto al prezzo."]]],
+  "listino-tempi": ["Giorni, da e a", "Per ogni consegna: quanti giorni lavorativi servono e tra quale prezzo e quale prezzo si sta. Se il prezzo è uno solo, compila «da» e lascia vuoto «a»."],
+  aumenta: ["Cambiare tutti i prezzi insieme", "Per un aumento generale: scrivi 5 per aumentare del 5%, -3 per ridurre del 3%. Cambia solo i prezzi già scritti; le caselle vuote restano vuote.", [
+    ["Ho sbagliato percentuale", "Premi «Annulla» nel messaggio che compare. Non togliere il 5% per rimediare a un aumento del 5%: i conti non tornano uguali."],
+    ["L'ho premuto due volte", "L'aumento si è sommato. Annulla la seconda, oppure annulla le modifiche ai prezzi da «Rivedi»."],
+    ["Cambiano anche sul MePA?", "No, là vanno aggiornati a parte. Ricordati di tenerli uguali."]]],
+  arrotonda: ["Arrotondare", "Dopo l'aumento un prezzo può diventare 18,37 €. Con «50 centesimi» diventa 18,50 €, con «1 euro» 18 €."],
+  "giorni-insieme": ["Giorni uguali per tutti", "Scrive lo stesso numero di giorni in tutti i servizi. Con «Solo dove mancano» quelli che hai già scritto non si toccano."],
+
+  // ---- Prodotti per aziende ----
+  prodotti: ["Quaderni, doni e prodotti", "Pezzi della legatoria mostrati con una foto e una frase. Chi clicca li compone nel configuratore oppure chiede il preventivo.", [
+    ["«Da confermare» che cosa vuol dire?", "Che nel sito pubblico non c'è ancora. Aprilo e accendi «Va nel sito pubblico» quando sei d'accordo."],
+    ["Dove metto il prezzo?", "Qui non c'è: chi è interessato riceve un preventivo."],
+    ["Ne ho uno solo, è un pezzo unico", "Meglio tra i «Lavori eseguiti»: qui vanno le cose che puoi rifare."]]],
+  "prodotti.prodotti.*.foto": ["Foto del prodotto", "Ne basta una bella: il sito mostra la prima. Senza foto un prodotto visibile non si può pubblicare.", [
+    ["C'è il logo di un cliente", "Serve il suo permesso scritto. Altrimenti fotografa un pezzo senza logo."]]],
+  "prodotti.prodotti.*.nome": ["Nome del prodotto", "Come lo chiamerebbe un cliente: «Agende con il tuo logo» è meglio di «Agenda modello 3»."],
+  "prodotti.prodotti.*.testo": ["Una frase", "Che cos'è o che cosa si può personalizzare, in meno di dieci parole."],
+  "prodotti.prodotti.*.configura": ["Quando si clicca", "Scegli il configuratore se il cliente può comporlo da solo, con materiale, colore e scritta. Altrimenti scegli il preventivo.", [
+    ["È una busta, una scatola o altro", "Scegli il preventivo: il configuratore conosce solo quaderni, agende, diari e album."]]],
+  "prodotti.prodotti.*.servizio": ["Servizio collegato", "Serve al modulo di preventivo, per partire già con il servizio giusto. Se nessuno va bene scegli «Altro lavoro»."],
+  "prodotti.prodotti.*.confermato": ["Va nel sito pubblico", "È il tuo sì. Finché è spento il prodotto si vede solo nel sito di prova.", [
+    ["Quando lo accendo?", "Quando sei d'accordo su foto e testo e sai di poterlo rifare per chi lo chiede."]]],
+  "prodotti.prodotti.*.nascosto": ["Visibile", "Spento, sparisce ovunque, anche dalla prova, ma resta qui con foto e testi."],
+  "in-prima-fila": ["In prima fila", "Lo mette tra le cose che un'azienda vede per prime. L'ordine lo decidi nella scheda «Che cosa vedono prima le aziende»."],
+  fila: ["L'ordine per le aziende", "Quando qualcuno dice di essere un'azienda, il sito gli mostra prima queste cose, in quest'ordine. Gli altri visitatori non notano differenze.", [
+    ["Che cosa metto in cima?", "Quello che vendi volentieri e che un'azienda capisce al volo da una foto."],
+    ["Togliere con la ✕ cancella il prodotto?", "No, lo toglie solo dalla fila. Lo rimetti dal riquadro «Aggiungi in fila»."],
+    ["Uno è segnato «nascosto»", "Sul sito non si vede, anche se è in fila. Per mostrarlo aprilo e rendilo visibile."]]],
+
+  // ---- Configuratore ----
+  configuratore: ["Il configuratore", "È la pagina in cui il cliente sceglie formato, materiale, colore e scritta e vede il suo quaderno. Poi ti chiede il preventivo: non è un ordine.", [
+    ["Un materiale è finito", "Togli quel colore con la ✕. Se torna, lo rimetti con la sua foto."],
+    ["Quello che vede è identico al vero?", "Il materiale è la foto del campione, la forma è simulata. La pagina lo dice."],
+    ["Il cliente vuole qualcosa che non c'è", "Può scriverlo nelle indicazioni del modulo."]]],
+  "configuratore.materiali.*.nome": ["Nome del materiale", "Come lo legge il cliente: tela, pelle, carta decorata. Due materiali non possono avere lo stesso nome."],
+  "configuratore.materiali.*.superficie": ["Superficie", "Decide quanto riflette la luce nell'anteprima. Opaca per tele e carte, satinata per molte pelli, lucida per i materiali che brillano.", [
+    ["Non so quale scegliere", "Prova, apri il configuratore e guarda. Non cambia nulla nel materiale vero."]]],
+  "configuratore.materiali.*.cm": ["Larghezza vera nella foto", "Quanti centimetri di materiale si vedono da sinistra a destra. Serve a disegnare la grana alla misura giusta.", [
+    ["Come la misuro?", "Appoggia un righello accanto al campione prima di scattare. Il sito tiene il quadrato al centro: misura quello."],
+    ["Nell'anteprima la trama è enorme", "Il numero è troppo alto: abbassalo. Se è troppo fitta, alzalo."]]],
+  colori: ["I colori", "Ogni colore è una foto del campione. Clicca sulla foto per cambiarla.", [
+    ["Come fotografo il campione?", "Dritto, dall'alto, vicino a una finestra e senza flash. Il materiale deve riempire tutta la foto."],
+    ["Il colore sullo schermo è diverso", "Ogni schermo lo mostra a modo suo. Per i lavori importanti manda un campione vero."]]],
+  "configuratore.formati": ["I formati", "Le misure tra cui il cliente sceglie, separate per quaderni e per album. Il disegno cambia proporzioni con la larghezza e l'altezza.", [
+    ["«Misure da leggere» e «Larghezza»?", "Le prime sono il testo che legge il cliente, le seconde i numeri per il disegno. Devono dire la stessa cosa."],
+    ["Un formato fuori misura", "Non serve aggiungerlo: il cliente può chiederlo nelle indicazioni."],
+    ["Posso toglierli tutti?", "Ne serve almeno uno per i quaderni e uno per gli album."]]],
+
+  // ---- Lavori ----
+  lavori: ["Lavori eseguiti", "Le cose che hai già fatto: sono la prova migliore per chi non ti conosce. Bastano una foto e un titolo.", [
+    ["Dove si vedono?", "Tutti nella pagina «Lavori eseguiti», e anche nel servizio e nell'ente a cui li colleghi. La pagina iniziale ne mostra quattro, dal quarto al settimo: i primi tre fanno già da foto ad altri riquadri."],
+    ["Serve il permesso del cliente?", "Per il nome sì, scritto. Per la foto controlla che non si leggano nomi, stemmi o dati riservati."],
+    ["Un cliente mi chiede di toglierlo", "Eliminalo e pubblica: sparisce dal sito in pochi minuti."]]],
+  "lavori.lavori.*.foto": ["Foto del lavoro", "La prima si vede nell'elenco, le altre quando si apre in grande. Con due o tre si mostrano anche dorso e dettagli.", [
+    ["Si leggono nomi o dati", "Coprili o scatta di nuovo, soprattutto con delibere, registri e documenti di persone."]]],
+  "lavori.lavori.*.titolo": ["Che cos'è", "Il titolo, l'unica cosa obbligatoria. Di' l'oggetto e il materiale, senza il nome del cliente."],
+  "lavori.lavori.*.testo": ["Descrizione", "Facoltativa. Una frase su un dettaglio che la foto non dice."],
+  "lavori.lavori.*.quantita": ["Quantità", "Facoltativa. Aiuta il cliente a capire se il suo ordine è alla tua portata.", [
+    ["Non me la ricordo", "Lascia vuoto: è meglio di un numero a caso."]]],
+  "lavori.lavori.*.tempi": ["Tempi", "Facoltativi. Quanto ci è voluto davvero, dalla conferma alla consegna."],
+  "lavori.lavori.*.prodotto": ["Servizio collegato", "Il lavoro compare anche nella pagina di quel servizio. Se il servizio non ha una sua foto, usa questa."],
+  "lavori.lavori.*.ente": ["Tipo di cliente", "Se scegli un tipo di ente, il lavoro compare anche nella sua pagina. Se non vuoi dirlo lascia «Nessuno in particolare»."],
+  "lavori.lavori.*.per": ["Senza dire il nome", "Una descrizione che non fa riconoscere il cliente: «un comune della provincia», «uno studio professionale».", [
+    ["Ce n'è solo uno così in zona", "Allora si capisce chi è. Resta più generico."]]],
+  "lavori.lavori.*.autorizzato": ["Autorizzazione al nome", "Accendilo solo se il cliente ha detto sì per iscritto. Anche un'email va bene: conservala.", [
+    ["Me l'ha detto a voce", "Non basta. Mandagli il modulo «Autorizzazione» che trovi nel sito, in fondo alla pagina dei lavori."],
+    ["Non mi ha mai risposto", "Il silenzio non vale come un sì: lascia spento."],
+    ["Ha cambiato idea", "Spegnilo e pubblica: il nome si cancella e resta la descrizione."]]],
+  "lavori.lavori.*.nome": ["Nome del cliente", "Come vuole essere chiamato, preso dalla sua autorizzazione."],
+
+  // ---- Documenti ----
+  documenti: ["Documenti per gli uffici", "I fogli che un ente chiede prima di comprare. Sul sito l'ufficio trova l'elenco: scarica quelli pubblici e ti chiede gli altri per email.", [
+    ["Quali rendo pubblici?", "Nel dubbio nessuno. Un documento privato si può sempre mandare dopo, uno pubblico può essere già stato copiato."],
+    ["«Si aggiorna da solo»?", "Quel foglio lo prepara il sito con i tuoi prezzi e i tuoi dati. Non devi fare niente."],
+    ["Un ente mi chiede un documento che non è qui", "Mandaglielo per email. Aggiungilo qui solo se te lo chiedono spesso."]]],
+  "doc-foglio-mepa": ["Come acquistarci sul MePA", "Un foglio per chi compra: categorie, passaggi e dati della bottega. Lo prepara il sito."],
+  "doc-scheda-fornitore": ["Scheda fornitore", "I dati che un ufficio copia per registrarti: ragione sociale, partita IVA, sede e fatturazione. Lo prepara il sito.", [
+    ["C'è un dato sbagliato", "I dati fiscali non si cambiano da qui: avvisa chi segue il sito."]]],
+  "doc-listino": ["Listino in PDF", "Il tuo listino, sempre uguale ai prezzi del sito. Quando pubblichi un prezzo nuovo si rifà da solo."],
+  "doc-conto-dedicato": ["Conto corrente dedicato", "La dichiarazione con cui dici all'ente su quale conto pagarti e chi può usarlo. La legge la chiede per i lavori pubblici.", [
+    ["Lo rendo pubblico?", "No: contiene IBAN e codice fiscale. Mandalo solo all'ente che lo chiede."],
+    ["Ho cambiato banca", "Carica la dichiarazione nuova e avvisa gli enti con un ordine aperto."]]],
+  "doc-dichiarazioni": ["Dichiarazioni per gli affidamenti", "Il foglio in cui dichiari di avere i requisiti per lavorare con un ente. Va firmato, di solito con la firma digitale.", [
+    ["Lo rendo pubblico?", "Meglio di no: contiene dati personali e la tua firma."],
+    ["L'ente mi manda il suo modulo", "Compila quello: molti enti accettano solo il proprio."]]],
+  "doc-durc": ["DURC", "Il certificato che dice che i contributi sono in regola. Vale 120 giorni: scrivi la scadenza che trovi sul foglio.", [
+    ["È scaduto", "Chiedine uno nuovo dal sito dell'INPS o al consulente, caricalo e cambia la data."],
+    ["Devo mandarlo ogni volta?", "Spesso no: gli enti pubblici possono controllarlo da soli."]]],
+  "doc-visura": ["Visura camerale", "Il foglio della Camera di commercio con i dati dell'impresa e i codici ATECO, cioè le attività che svolgi.", [
+    ["È di qualche anno fa", "Gli enti ne chiedono spesso una recente: scaricane una nuova."],
+    ["Lo rendo pubblico?", "Meglio di no: ci sono dati personali del titolare."]]],
+  "documenti.documenti.*.nome": ["Nome del documento", "Quello che legge l'ufficio acquisti. Usa il nome che conoscono, per esempio «DURC»."],
+  "documenti.documenti.*.testo": ["A che cosa serve", "Un promemoria per te, che ti aiuta a riconoscerlo in questo pannello. Nella pagina del sito si legge solo il nome."],
+  "documenti.documenti.*.scadenza": ["Scadenza", "La data scritta sul documento. Un mese prima lo trovi tra le cose da completare, in «Inizio».", [
+    ["Non scade", "Lascia vuoto."],
+    ["Passata la data sparisce da solo?", "Sparisce la prima volta che il sito si aggiorna dopo quella data. Se vuoi toglierlo subito, premi «Togli il file» e pubblica."]]],
+  "documenti.documenti.*.pubblico": ["Scaricabile dal sito", "Acceso: chiunque può scaricarlo. Spento: il sito mostra solo il nome e il pulsante per chiedertelo.", [
+    ["Quali tengo privati?", "Tutti quelli con IBAN, codice fiscale, firma o documento di identità."],
+    ["L'ho pubblicato per errore", "Spegnilo e pubblica subito. Se conteneva dati delicati avvisa chi segue il sito: qualcuno potrebbe averlo già scaricato."],
+    ["Il pannello rifiuta un PDF privato", "L'archivio del sito è ancora visibile a tutti e il pannello ti protegge. Va reso privato una volta sola, da chi segue il sito."]]],
+  pdf: ["Il file", "Solo PDF, fino a 8 MB. Se ne carichi uno nuovo prende il posto del vecchio.", [
+    ["Ho un foglio di carta", "Fotografalo con la funzione «scansiona documento» del telefono: crea un PDF."],
+    ["Ha la firma digitale e finisce in .p7m", "Qui non si può caricare. Mandalo all'ente per email così com'è, senza trasformarlo."]]],
+
+  // ---- Testi ----
+  testi: ["I testi delle pagine", "Le parole principali del sito, divise per pagina. Frasi brevi: chi compra legge in fretta.", [
+    ["Ci sono parole fra graffe", "{ordine_minimo}, {risposta}, {dal}, {mepa} e {piva} diventano il dato vero. Se lo cambi in «Condizioni», si aggiorna dappertutto."],
+    ["Ho cancellato una graffa per sbaglio", "Annulla la modifica da «Rivedi», oppure riscrivila uguale."],
+    ["Un testo non lo trovo qui", "Alcuni sono fissi, come le pagine legali e le spiegazioni sul MePA. Chiedi a chi segue il sito."]]],
+  "testi.home.titolo": ["Titolo della pagina iniziale", "La prima cosa che si legge. Di' che cosa fai, in meno di dieci parole."],
+  "testi.home.sotto": ["Sottotitolo", "Per chi lavori e dove. Una frase."],
+  "testi.home.aziende": ["Riquadro per le aziende", "Sotto la foto che porta alla pagina delle aziende. Nomina due o tre cose che comprano da te."],
+  "testi.home.enti": ["Riquadro per gli enti", "Sotto la foto che porta agli acquisti della pubblica amministrazione."],
+  "testi.home.rapidi": ["Rapidi e flessibili", "Quattro frasi brevi che si vedono in tre pagine: iniziale, servizi e aziende. Scrivi solo quello che puoi mantenere.", [
+    ["In questo periodo non riesco a fare urgenze", "Togli o cambia quella frase, e rimettila quando il lavoro cala."]]],
+  "testi.aziende.intro": ["Introduzione", "Sotto il titolo della pagina «Per le aziende»."],
+  "fine-anno": ["Lavori di fine anno", "Gli enti devono spendere e ricevere la fattura entro dicembre. Queste tre date dicono fino a quando possono scriverti.", [
+    ["Come le scelgo?", "Parti dall'ultima consegna che riesci a fare e torna indietro del tempo che ti serve per lavorare e per rispondere."],
+    ["Ne so solo una", "Il sito aspetta di averle tutte e tre."],
+    ["L'anno è finito", "Svuotale: a settembre metti quelle nuove."]]],
+  "testi.chi_siamo.titolo": ["Titolo di «Chi siamo»", "Una frase che dice chi siete."],
+  "testi.chi_siamo.intro": ["Introduzione di «Chi siamo»", "Che cosa fate e dove, in una o due frasi."],
+  "testi.chi_siamo.foto": ["Foto della bottega", "La prima diventa anche la foto grande della pagina iniziale: scegli la più bella, orizzontale.", [
+    ["Si vedono delle persone", "Va bene se sono d'accordo. Per i clienti chiedi il permesso scritto."],
+    ["Che cosa fotografo?", "Mani al lavoro, il banco, la cucitura, la facciata. Di giorno, senza flash."]]],
+  "testi.chi_siamo.punti": ["Punti di forza", "Tre o quattro fatti concreti. Meglio «Tela, pelle e carte senza acidi» di «Massima qualità»."],
+  "testi-enti": ["Pagine per tipo di ente", "Una pagina per ogni tipo di ente. Non sono nel menu: servono a chi cerca su Google, per esempio, «legatoria per biblioteche».", [
+    ["Come cambio i servizi mostrati?", "Dal servizio, scheda «Dove compare»."]]],
+  "enti.enti.*.titolo": ["Titolo", "In cima alla pagina e su Google. Tieni dentro le parole che l'ente cercherebbe."],
+  "enti.enti.*.risposta": ["Testo per Google", "Le due righe sotto il titolo nei risultati di Google. Nella pagina non si vede."],
+  "enti.enti.*.consiglio": ["Consiglio", "Un suggerimento pratico per chiederti il preventivo. Si apre con un clic. Se lo lasci vuoto non compare."],
+  "forniture.ordine_minimo": ["Ordine minimo", "L'importo sotto il quale di solito non accetti un lavoro. Cambiandolo si aggiorna in tutte le pagine e nei testi.", [
+    ["Per un cliente faccio un'eccezione", "Certo: il sito dice «salvo casi particolari che valutiamo insieme»."],
+    ["Non voglio un minimo", "Il sito lo scrive in più pagine: prima di toglierlo parlane con chi segue il sito."]]],
+  "forniture.risposta": ["Tempo di risposta", "Entro quanto rispondi a chi chiede un preventivo. Completa la frase «Rispondiamo entro…».", [
+    ["È un periodo pieno", "Scrivi un tempo più lungo: è meglio di una promessa mancata. Se sei via, usa l'avviso di chiusura."]]],
+
+  // ---- Orari ----
+  orari: ["Orari di apertura", "Gli orari normali della settimana. Si aggiornano nei contatti e in fondo a ogni pagina, anche nei siti della casa editrice e della bottega.", [
+    ["Chiudo a pranzo", "Usa «+ Orario» per avere due fasce: mattina e pomeriggio."],
+    ["Un giorno sono sempre chiuso", "Togli i suoi orari con la ✕: si legge «Chiuso» qui e il giorno non compare nel sito."],
+    ["Chiudo solo per qualche giorno", "Non toccare gli orari: usa l'avviso di chiusura in «Inizio»."],
+    ["Ricevo solo su appuntamento", "Togli tutti gli orari: il sito scrive «su appuntamento»."],
+    ["Cambia anche su Google Maps?", "No, là va cambiato a parte."]]],
+};
+
+window.AIUTO = [
+  ["Per stare tranquilli", [
+    ["Posso rovinare il sito?", "No. Quello che scrivi resta qui finché non premi «Pubblica», e anche dopo puoi tornare alla versione di prima."],
+    ["Ho cancellato una cosa per sbaglio", "Premi «Annulla» nel messaggio che compare in basso. Se è già sparito, apri «Rivedi» e premi «Annulla» accanto a quella voce.", "rivedi", "Apri Rivedi"],
+    ["Ho pubblicato un errore", "Correggilo e pubblica di nuovo. Se non ricordi com'era, apri «Versioni» e torna a quella precedente.", "versioni", "Apri Versioni"],
+    ["Ho chiuso la pagina senza pubblicare", "Riapri il pannello dallo stesso computer e dallo stesso browser: ritrovi tutto. In una finestra «in incognito» invece si perde."],
+    ["È caduto internet", "Continua pure a scrivere. Le modifiche restano in questo browser e pubblichi quando torna la linea."],
+  ]],
+  ["Entrare e usare il pannello", [
+    ["Posso usarlo dal telefono?", "Sì, e puoi caricare le foto appena scattate. Le modifiche non pubblicate però restano sul dispositivo dove le hai fatte."],
+    ["Mi chiede di nuovo la password", "È normale: dopo dodici ore devi rientrare. Le modifiche in attesa non si perdono."],
+    ["Ho dimenticato la password", "Dal pannello non si recupera. Chiedi a chi segue il sito di impostarne una nuova."],
+    ["Uso un computer non mio", "Quando hai finito pubblica, poi apri «Versioni» e premi «Esci dal pannello»."],
+    ["Lavoriamo in due", "Va bene, ma su sezioni diverse. Se pubblicate la stessa sezione, il pannello ferma il secondo e non cancella il lavoro del primo. Il secondo si segna le sue modifiche, sceglie «Riparti dal sito attuale» in «Versioni» e le riscrive."],
+    ["Non trovo una voce", "Scrivi una parola in «Cerca nel pannello», in cima al menu. Trova servizi, prodotti, lavori, documenti e anche queste domande."],
+  ]],
+  ["Casi particolari", [
+    ["Chiudo per ferie o per un imprevisto", "Accendi l'avviso di chiusura: basta un clic e va online subito.", "inizio", "Apri l'avviso"],
+    ["Aumentano i costi dei materiali", "Nel listino apri «Cambia più prezzi o giorni insieme» e scrivi la percentuale. Poi aggiorna anche il catalogo MePA.", "listino", "Apri il listino"],
+    ["Smetto per un po' di fare un lavoro", "Nascondi il servizio invece di eliminarlo: aprilo, scheda «Dove compare», e spegni «Visibile sul sito».", "servizi", "Apri i servizi"],
+    ["Un cliente vuole che tolga il suo nome", "Apri il lavoro, spegni l'autorizzazione e pubblica. Il nome sparisce, il lavoro resta.", "lavori", "Apri i lavori"],
+    ["Ho pubblicato un documento riservato", "Spegni «Scaricabile dal sito» e pubblica subito. Poi avvisa chi segue il sito, perché una copia può restare nell'archivio.", "documenti", "Apri i documenti"],
+    ["Devo caricare molte foto", "Caricane una trentina, pubblica, poi continua: tutte insieme potrebbero essere troppo pesanti."],
+  ]],
+  ["Che cosa non si cambia da qui", [
+    ["Telefono, email, indirizzo e partita IVA", "Non cambiano quasi mai e un errore creerebbe problemi con le fatture. Per aggiornarli chiedi a chi segue il sito."],
+    ["Il catalogo sul MePA", "Il pannello non è collegato al MePA. Prezzi, codici e articoli vanno aggiornati anche là."],
+    ["Le richieste di preventivo", "Non arrivano nel pannello: le ricevi per email."],
+    ["Pagine legali, colori e struttura del sito", "Restano fissi, così non si possono rompere. Se vuoi cambiarli chiedi a chi segue il sito."],
+  ]],
+];

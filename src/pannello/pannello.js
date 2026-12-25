@@ -6,7 +6,7 @@
   var GIORNI = [["lun", "Lunedì"], ["mar", "Martedì"], ["mer", "Mercoledì"], ["gio", "Giovedì"], ["ven", "Venerdì"], ["sab", "Sabato"], ["dom", "Domenica"]];
   var ENTI = [["biblioteche", "Biblioteche"], ["archivi", "Archivi"], ["comuni", "Comuni"], ["universita", "Università"], ["musei", "Musei"]];
   var TEMPI = [["programmata", "Programmata"], ["normale", "Normale"], ["urgente", "Urgente"]];
-  var MENU = [["inizio", "Inizio"], ["servizi", "Servizi e prezzi"], ["prodotti", "Quaderni, doni e aziende"], ["lavori", "Lavori eseguiti"], ["materiali", "Configuratore"], ["documenti", "Documenti"], ["testi", "Testi delle pagine"], ["orari", "Orari di apertura"], ["versioni", "Versioni"]];
+  var MENU = [["inizio", "Inizio"], ["servizi", "Servizi e prezzi"], ["prodotti", "Quaderni, doni e aziende"], ["lavori", "Lavori eseguiti"], ["materiali", "Configuratore"], ["documenti", "Documenti"], ["testi", "Testi delle pagine"], ["orari", "Orari di apertura"], ["versioni", "Versioni"], ["aiuto", "Aiuto"]];
   var API = "../api/";
 
   var S = { orig: null, dati: null, base: "", file: {}, prova: true, invio: false, stato: "" };
@@ -170,41 +170,64 @@
   }
   function problemiAvviso() { var a = S.dati.avviso; return a.attivo && a.dal && a.al && a.al < a.dal ? [{ testo: "Avviso di chiusura: la data di fine viene prima di quella di inizio.", vai: "inizio" }] : a.attivo && !a.testo.trim() ? [{ testo: "Avviso di chiusura: manca il testo.", vai: "inizio" }] : []; }
 
+  // ---- Spiegazioni: una «i» accanto alla voce apre il testo di guida.js ----
+  var GUIDA = window.GUIDA || {}, AIUTO = window.AIUTO || [], viste = {}, aperte = {}, contaGuida = 0;
+  function chiave(p) { return p.replace(/\.\d+(?=\.|$)/g, ".*"); }
+  function aiuto(k, sempre) { // la stessa spiegazione compare una volta per pagina, tranne dove serve sempre
+    if (!GUIDA[k] || viste[k] && !sempre) return "";
+    viste[k] = true;
+    return '<button type="button" class="aiuto" data-a="spiega" data-p="' + k + '" aria-expanded="false" aria-label="Spiegazione: ' + esc(GUIDA[k][0]) + '">i</button>';
+  }
+  function capo(html, k, sempre) { var i = aiuto(k, sempre); return i ? '<div class="capo">' + html + i + "</div>" : html; }
+  function spiega(x, apri) {
+    var g = GUIDA[x.dataset.p], posto = x.closest("[data-gruppo]"), riga = x.closest(".capo"), id = x.getAttribute("aria-controls"), d = id && document.getElementById(id);
+    x.setAttribute("aria-expanded", apri);
+    if (!apri) { if (d) d.remove(); x.removeAttribute("aria-controls"); return; }
+    if (d) return;
+    d = document.createElement("div"); d.className = "spiega"; d.id = "guida-" + (++contaGuida); d.dataset.di = x.dataset.p;
+    d.innerHTML = "<p><strong>" + esc(g[0]) + ".</strong> " + esc(g[1]) + "</p>" + (g[2] ? "<dl>" + g[2].map(function (c) { return "<dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd>"; }).join("") + "</dl>" : "") + '<button type="button" class="b b2" data-a="capito" data-p="' + d.id + '">Ho capito</button>';
+    x.setAttribute("aria-controls", d.id);
+    if (posto) posto.append(d); else riga.after(d);
+  }
+  function riapri(dentro) { dentro.querySelectorAll(".aiuto").forEach(function (x) { if (aperte[x.dataset.p]) { spiega(x, true); } }); }
+
   // ---- Campi ----
   var conta = 0;
   function campo(tipo, p, nome, o) {
     o = o || {};
     var v = prendi(p), id = "c" + (++conta), att = ' id="' + id + '" data-p="' + p + '" data-t="' + tipo + '"' + (o.largo ? ' maxlength="' + o.largo + '"' : "") + (o.es ? ' placeholder="' + esc(o.es) + '"' : ""), c;
-    if (tipo === "si") return '<label class="int"><input type="checkbox" role="switch"' + att + (o.rovescio ? ' data-r="1"' : "") + ((o.rovescio ? !v : v) ? " checked" : "") + "><span><b>" + esc(nome) + "</b>" + (o.nota ? "<small>" + esc(o.nota) + "</small>" : "") + "</span></label>";
+    var k = o.guida || chiave(p), guida = aiuto(k, o.sempre);
+    if (tipo === "si") return '<div class="capo capo--int"><label class="int"><input type="checkbox" role="switch"' + att + (o.rovescio ? ' data-r="1"' : "") + ((o.rovescio ? !v : v) ? " checked" : "") + "><span><b>" + esc(nome) + "</b>" + (o.nota ? "<small>" + esc(o.nota) + "</small>" : "") + "</span></label>" + guida + "</div>";
     if (tipo === "area") c = "<textarea rows=\"2\"" + att + ">" + esc(v) + "</textarea>";
     else if (tipo === "scelta") c = "<select" + att + ">" + o.voci.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === v ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>";
     else if (tipo === "numero") c = '<span class="euro" data-u="' + (o.unita || "€") + '"><input type="text" inputmode="decimal" autocomplete="off" value="' + (v == null ? "" : String(v).replace(".", ",")) + '"' + att + "></span>";
     else c = '<input type="' + (tipo === "data" ? "date" : tipo === "colore" ? "color" : "text") + '" value="' + esc(v) + '"' + att + ">";
-    return '<div class="campo"><label for="' + id + '">' + esc(nome) + "</label>" + c + (o.nota ? "<small>" + esc(o.nota) + "</small>" : "") + "</div>";
+    return '<div class="campo"><div class="capo"><label for="' + id + '">' + esc(nome) + "</label>" + guida + "</div>" + c + (o.nota ? "<small>" + esc(o.nota) + "</small>" : "") + "</div>";
   }
   function b(azione, p, testo, classe, nome) { return '<button type="button" class="b ' + (classe == null ? "b2" : classe) + '" data-a="' + azione + '" data-p="' + esc(p) + '"' + (nome ? ' aria-label="' + esc(nome) + '" title="' + esc(nome) + '"' : "") + ">" + testo + "</button>"; }
   function mosse(p, i, n, cosa) { return '<span class="mosse">' + (n > 1 ? b("su", p + "." + i, "↑", "b3 i", "Sposta in su: " + cosa).replace("<button", i ? "<button" : "<button disabled") + b("giu", p + "." + i, "↓", "b3 i", "Sposta in giù: " + cosa).replace("<button", i < n - 1 ? "<button" : "<button disabled") : "") + b("togli", p + "." + i, "✕", "b3 i no", "Elimina: " + cosa) + "</span>"; }
+  function gruppo(titolo, k) { var id = "g" + (++conta); return '<fieldset aria-labelledby="' + id + '"><legend class="capo"><span id="' + id + '">' + esc(titolo) + "</span>" + aiuto(k) + "</legend>"; }
   function lista(p, titolo, aggiungi, nota) { // elenco di testi brevi
     var l = prendi(p);
-    return '<fieldset><legend>' + esc(titolo) + "</legend>" + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<ul class="voci">' + l.map(function (x, i) {
+    return gruppo(titolo, chiave(p)) + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<ul class="voci">' + l.map(function (x, i) {
       return '<li><input type="text" value="' + esc(x) + '" data-t="testo" data-p="' + p + "." + i + '" aria-label="' + esc(titolo) + ", voce " + (i + 1) + '">' + mosse(p, i, l.length, x || "voce " + (i + 1)) + "</li>";
     }).join("") + "</ul>" + b("piu", p, "+ " + aggiungi) + "</fieldset>";
   }
   function blocchi(p, titolo, aggiungi, tipo, dentro, nota) { // elenco di voci con più campi
     var l = prendi(p);
-    return "<fieldset><legend>" + esc(titolo) + "</legend>" + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<ul class="voci">' + l.map(function (x, i) { return '<li class="blocco"><div>' + dentro(p + "." + i, x) + "</div>" + mosse(p, i, l.length, titolo.toLowerCase() + ", " + (i + 1)) + "</li>"; }).join("") + "</ul>" + b("piu:" + tipo, p, "+ " + aggiungi) + "</fieldset>";
+    return gruppo(titolo, tipo === "faq" ? "faq" : chiave(p)) + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<ul class="voci">' + l.map(function (x, i) { return '<li class="blocco"><div>' + dentro(p + "." + i, x) + "</div>" + mosse(p, i, l.length, titolo.toLowerCase() + ", " + (i + 1)) + "</li>"; }).join("") + "</ul>" + b("piu:" + tipo, p, "+ " + aggiungi) + "</fieldset>";
   }
   function faq(p) { return blocchi(p, "Domande frequenti", "Aggiungi una domanda", "faq", function (q) { return campo("testo", q + ".domanda", "Domanda") + campo("area", q + ".risposta", "Risposta"); }); }
   function fonte(nome) { return indirizzi[nome] || (S.file[nome] ? (indirizzi[nome] = URL.createObjectURL(S.file[nome])) : "../assets/" + (nome.endsWith(".pdf") ? "documenti/" : "foto/") + nome); }
   function img(f, classe) { return '<img src="' + esc(fonte(f.file)) + '" data-foto="' + esc(f.file) + '" alt="' + esc(f.testo) + '"' + (classe ? ' class="' + classe + '"' : "") + ">"; }
   function foto(p, nota) {
     var l = prendi(p);
-    return '<ul class="foto">' + l.map(function (f, i) { return "<li>" + img(f) + campo("testo", p + "." + i + ".testo", "Che cosa si vede", { es: "Per esempio: dorsi in tela blu" }) + mosse(p, i, l.length, "foto " + (i + 1)) + "</li>"; }).join("") + "</ul>" +
+    return '<ul class="foto">' + l.map(function (f, i) { return "<li>" + img(f) + campo("testo", p + "." + i + ".testo", "Che cosa si vede", { es: "Per esempio: dorsi in tela blu", guida: "foto.testo" }) + mosse(p, i, l.length, "foto " + (i + 1)) + "</li>"; }).join("") + "</ul>" +
       '<label class="carica"><input type="file" accept="image/*" multiple data-foto-in="' + p + '">+ Aggiungi foto<small>' + esc(nota || "Anche dal telefono. La prima è quella della copertina.") + "</small></label>";
   }
-  function pillole(p, titolo, voci, nota) {
+  function pillole(p, titolo, voci, nota, k) {
     var v = prendi(p);
-    return "<fieldset><legend>" + esc(titolo) + "</legend>" + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<div class="pillole">' + voci.map(function (x) { return '<label><input type="checkbox" data-t="tra" data-p="' + p + '" value="' + esc(x[0]) + '"' + (v.includes(x[0]) ? " checked" : "") + ">" + esc(x[1]) + "</label>"; }).join("") + "</div></fieldset>";
+    return gruppo(titolo, k || chiave(p)) + (nota ? '<p class="tenue">' + esc(nota) + "</p>" : "") + '<div class="pillole">' + voci.map(function (x) { return '<label><input type="checkbox" data-t="tra" data-p="' + p + '" value="' + esc(x[0]) + '"' + (v.includes(x[0]) ? " checked" : "") + ">" + esc(x[1]) + "</label>"; }).join("") + "</div></fieldset>";
   }
   function prezzoDi(s, solo) {
     var l = S.dati.prezzi.prodotti, z = l.find(function (x) { return x.slug === s; });
@@ -214,7 +237,7 @@
   function pPrezzo(s) { prezzoDi(s); return "prezzi.prodotti." + S.dati.prezzi.prodotti.findIndex(function (x) { return x.slug === s; }); }
 
   // ---- Pagine ----
-  function testata(titolo, sotto, azioni) { return '<div class="testata"><div><h1>' + esc(titolo) + "</h1>" + (sotto ? '<p class="tenue">' + esc(sotto) + "</p>" : "") + '</div><div class="riga">' + (azioni || "") + "</div></div>"; }
+  function testata(titolo, sotto, azioni, k) { return '<div class="testata"><div>' + capo("<h1>" + esc(titolo) + "</h1>", k) + (sotto ? '<p class="tenue">' + esc(sotto) + "</p>" : "") + '</div><div class="riga">' + (azioni || "") + "</div></div>"; }
   function link(v, t, classe) { return '<a href="#' + v + '"' + (classe ? ' class="' + classe + '"' : "") + ">" + t + "</a>"; }
 
   function mancanti() {
@@ -235,17 +258,17 @@
   var PAGINE = {
     inizio: function () {
       var a = S.dati.avviso, m = mancanti(), acceso = S.orig.avviso.attivo;
-      return testata("Che cosa vuoi fare?") +
+      return testata("Che cosa vuoi fare?", "Prova pure: il sito cambia solo quando premi «Pubblica».", link("aiuto", "Domande e casi particolari", "b b2"), "inizio") +
         '<div class="scorciatoie">' + link("listino", "Cambiare i prezzi<span>Tutti i servizi in una tabella</span>") + link("servizi", "Modificare un servizio<span>Foto, testi, dove compare</span>") + link("fila", "Scegliere che cosa vedono le aziende<span>Prodotti in prima fila</span>") + '<a href="#lavori" data-a="nuovo-lavoro">Aggiungere un lavoro<span>Foto, quantità e tempi</span></a>' + link("documenti", "Caricare un documento<span>DURC, visura, dichiarazioni</span>") + "</div>" +
-        '<section class="scheda chiusa' + (acceso ? " si" : "") + '"><h2>' + (acceso ? "L'avviso di chiusura è acceso" : "La bottega chiude per qualche giorno?") + "</h2><p>" + (acceso ? "Chi apre il sito legge il tuo avviso" + (S.orig.avviso.dal || S.orig.avviso.al ? " nei giorni indicati." : ".") : "Con un clic compare un avviso in cima a tutte le pagine del sito.") + "</p>" +
+        '<section class="scheda chiusa' + (acceso ? " si" : "") + '">' + capo("<h2>" + (acceso ? "L'avviso di chiusura è acceso" : "La bottega chiude per qualche giorno?") + "</h2>", "avviso") + "<p>" + (acceso ? "Chi apre il sito legge il tuo avviso" + (S.orig.avviso.dal || S.orig.avviso.al ? " nei giorni indicati." : ".") : "Con un clic compare un avviso in cima a tutte le pagine del sito.") + "</p>" +
         '<div class="griglia">' + campo("data", "avviso.dal", "Dal", { nota: "Facoltativo" }) + campo("data", "avviso.al", "Al", { nota: "Facoltativo: dopo questa data sparisce da solo" }) + "</div>" + campo("area", "avviso.testo", "Che cosa leggono i visitatori") +
         '<div class="riga">' + (acceso ? b("avviso", "no", "Siamo tornati: spegni l'avviso", "") + b("avviso", "si", "Aggiorna l'avviso") : b("avviso", "si", "Siamo via: accendi l'avviso", "")) + "</div>" +
         '<p class="tenue" style="margin-top:.8rem">Va online subito, senza pubblicare le altre modifiche. La risposta automatica alle email si aggiungerà qui quando la posta sarà collegata al sito.</p></section>' +
-        '<section class="scheda"><h2>' + (m.length ? "Da completare" : "È tutto completo") + "</h2>" + (m.length ? '<p class="tenue">Finché manca, il sito pubblico non lo mostra oppure scrive «su preventivo».</p><ul class="manca">' + m.map(function (x) { return "<li>" + link(x[2], "<span>" + esc(x[0]) + "</span>" + (x[1] ? '<span class="et g">' + x[1] + "</span>" : '<span class="et g">manca</span>')) + "</li>"; }).join("") + "</ul>" : "<p>Prezzi, foto, documenti e date sono tutti presenti.</p>") + "</section>";
+        '<section class="scheda">' + capo("<h2>" + (m.length ? "Da completare" : "È tutto completo") + "</h2>", "mancanti") + (m.length ? '<p class="tenue">Finché manca, il sito pubblico non lo mostra oppure scrive «su preventivo».</p><ul class="manca">' + m.map(function (x) { return "<li>" + link(x[2], "<span>" + esc(x[0]) + "</span>" + (x[1] ? '<span class="et g">' + x[1] + "</span>" : '<span class="et g">manca</span>')) + "</li>"; }).join("") + "</ul>" : "<p>Prezzi, foto, documenti e date sono tutti presenti.</p>") + "</section>";
     },
     servizi: function () {
       var l = S.dati.forniture.prodotti;
-      return testata("Servizi e prezzi", "L'ordine è quello del sito.", b("mostra-nuovo", "", "+ Nuovo servizio", "")) + vedute("servizi") + '<form class="scheda" id="nuovo" hidden><div class="campo"><label for="nuovo-nome">Come si chiama il servizio?</label><input id="nuovo-nome" type="text" required maxlength="80"><small>Resta nascosto finché non lo rendi visibile.</small></div><button class="b">Crea il servizio</button></form>' +
+      return testata("Servizi e prezzi", "L'ordine è quello del sito.", b("mostra-nuovo", "", "+ Nuovo servizio", ""), "servizi") + vedute("servizi") + '<form class="scheda" id="nuovo" hidden><div class="campo">' + capo('<label for="nuovo-nome">Come si chiama il servizio?</label>', "nuovo-servizio") + '<input id="nuovo-nome" type="text" required maxlength="80"><small>Resta nascosto finché non lo rendi visibile.</small></div><button class="b">Crea il servizio</button></form>' +
         '<ul class="elenco">' + l.map(function (p, i) {
           var z = prezzoDi(p.slug);
           return '<li class="' + (p.nascosto ? "via" : "") + '">' + mini("forniture.prodotti." + i, p) + "<div><h3>" + link("servizio-" + p.slug, esc(p.nome) || "Senza nome") + '</h3><p class="tenue">' + (z.da != null ? "da " + euro(z.da) : '<span class="et g">senza prezzo</span>') + (p.mepa ? " · MePA" + (z.codice ? " " + esc(z.codice) : "") : "") + (p.nascosto ? ' <span class="et">nascosto</span>' : "") + '</p></div><span class="mosse">' + b("su", "forniture.prodotti." + i, "↑", "b3 i", "Sposta in su: " + p.nome).replace("<button", i ? "<button" : "<button disabled") + b("giu", "forniture.prodotti." + i, "↓", "b3 i", "Sposta in giù: " + p.nome).replace("<button", i < l.length - 1 ? "<button" : "<button disabled") + "</span></li>";
@@ -253,7 +276,7 @@
     },
     listino: function () {
       var n = function (p, l, u, c) { var v = prendi(p); return '<td data-l="' + l + '"' + (c ? ' class="' + c + '"' : "") + '><input type="text" inputmode="decimal" autocomplete="off" data-t="numero" data-p="' + p + '" value="' + (v == null ? "" : String(v).replace(".", ",")) + '" aria-label="' + u + ", " + l + '"></td>'; };
-      return testata("Servizi e prezzi", "Importi in euro, IVA esclusa. Una casella vuota diventa «su preventivo».") + vedute("listino") + insieme() + '<div class="listino"><table><thead><tr><th>Servizio</th><th>Codice MePA</th><th>Da €</th>' + TEMPI.map(function (t) { return '<th class="inizio">' + t[1] + "<br>giorni</th><th>da €</th><th>a €</th>"; }).join("") + "</tr></thead><tbody>" +
+      return testata("Servizi e prezzi", "Importi in euro, IVA esclusa. Una casella vuota diventa «su preventivo».", "", "listino") + vedute("listino") + insieme() + '<div class="colonne" data-gruppo><span class="tenue">Che cosa vogliono dire le colonne:</span>' + [["Codice MePA", "prezzi.prodotti.*.codice"], ["Da €", "prezzi.prodotti.*.da"], ["Programmata, normale, urgente", "tempi"], ["Giorni, da e a", "listino-tempi"]].map(function (x) { return capo("<span>" + x[0] + "</span>", x[1]); }).join("") + "</div>" + '<div class="listino"><table><thead><tr><th>Servizio</th><th>Codice MePA</th><th>Da €</th>' + TEMPI.map(function (t) { return '<th class="inizio">' + t[1] + "<br>giorni</th><th>da €</th><th>a €</th>"; }).join("") + "</tr></thead><tbody>" +
         S.dati.forniture.prodotti.map(function (p) {
           var z = pPrezzo(p.slug), u = esc(p.nome);
           return "<tr><th scope=\"row\">" + link("servizio-" + p.slug, u) + '</th><td data-l="Codice MePA" class="largo"><input type="text" style="min-width:5rem" data-t="testo" data-p="' + z + '.codice" value="' + esc(prendi(z + ".codice")) + '" aria-label="' + u + ', codice MePA"></td>' + n(z + ".da", "Da €", u) +
@@ -267,20 +290,20 @@
       if (i < 0) return testata("Questo servizio non c'è più") + link("servizi", "Torna ai servizi", "b");
       var P = "forniture.prodotti." + i, p = prendi(P), z = pPrezzo(s), v = "servizio-" + s, dentro = {
         prezzi: function () {
-          return '<div class="griglia">' + campo("numero", z + ".da", "Prezzo di partenza", { nota: "Nelle schede si legge «da … €»" }) + (p.mepa ? campo("testo", z + ".codice", "Codice MePA") : "") + "</div>" + (p.senza_tempi ? "" : "<h2>Tre tempi di consegna</h2><div class=\"tempi\">" + TEMPI.map(function (t) { return "<div><h3>" + t[1] + "</h3>" + campo("numero", z + "." + t[0] + ".giorni", "Giorni", { unita: "gg" }) + campo("numero", z + "." + t[0] + ".da", "Da") + campo("numero", z + "." + t[0] + ".a", "A") + "</div>"; }).join("") + '</div><p class="tenue" style="margin-top:.8rem">Giorni lavorativi. Prezzi a pezzo, IVA esclusa.</p>') + campo("si", P + ".senza_tempi", "Mostra i tre tempi di consegna", { rovescio: true });
+          return '<div class="griglia">' + campo("numero", z + ".da", "Prezzo di partenza", { nota: "Nelle schede si legge «da … €»" }) + (p.mepa ? campo("testo", z + ".codice", "Codice MePA") : "") + "</div>" + (p.senza_tempi ? "" : capo("<h2>Tre tempi di consegna</h2>", "tempi") + "<div class=\"tempi\">" + TEMPI.map(function (t) { return "<div><h3>" + t[1] + "</h3>" + campo("numero", z + "." + t[0] + ".giorni", "Giorni", { unita: "gg" }) + campo("numero", z + "." + t[0] + ".da", "Da") + campo("numero", z + "." + t[0] + ".a", "A") + "</div>"; }).join("") + '</div><p class="tenue" style="margin-top:.8rem">Giorni lavorativi. Prezzi a pezzo, IVA esclusa.</p>') + campo("si", P + ".senza_tempi", "Mostra i tre tempi di consegna", { rovescio: true });
         },
-        foto: function () { return foto(P + ".foto"); },
-        descrizione: function () { return campo("testo", P + ".nome", "Nome", { nota: p.mepa ? "Lo stesso usato sul MePA" : "" }) + campo("area", P + ".breve", "Descrizione breve", { nota: "Una frase, nella scheda dell'elenco" }) + campo("area", P + ".risposta", "Presentazione", { nota: "In cima alla pagina e nei risultati di Google" }) + lista(P + ".voci", "Che cosa comprende", "Aggiungi una voce") + campo("testo", P + ".titolo", "Titolo della pagina, se diverso dal nome", { nota: "Facoltativo" }); },
-        dove: function () { return campo("si", P + ".nascosto", "Visibile sul sito", { rovescio: true }) + campo("si", P + ".mepa", "È nel catalogo MePA") + campo("si", P + ".aziende", "Nella pagina per le aziende") + campo("si", P + ".configura", "Collegato al configuratore") + pillole("testi.home.in_evidenza", "Pagina iniziale", [[s, "In evidenza nella pagina iniziale"]]) + pillole(P + ".enti", "Pagine per tipo di ente", ENTI); },
+        foto: function () { return capo("<h2>Foto</h2>", "forniture.prodotti.*.foto") + foto(P + ".foto"); },
+        descrizione: function () { return campo("testo", P + ".nome", "Nome", { nota: p.mepa ? "Lo stesso usato sul MePA" : "" }) + campo("area", P + ".breve", "Descrizione breve", { nota: "Una frase, in cima alla pagina" }) + campo("area", P + ".risposta", "Presentazione", { nota: "Nei risultati di Google e nell'email all'ufficio acquisti" }) + lista(P + ".voci", "Che cosa comprende", "Aggiungi una voce") + campo("testo", P + ".titolo", "Titolo della pagina, se diverso dal nome", { nota: "Facoltativo" }); },
+        dove: function () { return campo("si", P + ".nascosto", "Visibile sul sito", { rovescio: true }) + campo("si", P + ".mepa", "È nel catalogo MePA") + campo("si", P + ".aziende", "Nella pagina per le aziende") + campo("si", P + ".configura", "Collegato al configuratore") + pillole("testi.home.in_evidenza", "Pagina iniziale", [[s, "In evidenza nella pagina iniziale"]], "", "in_evidenza") + pillole(P + ".enti", "Pagine per tipo di ente", ENTI); },
         domande: function () { return blocchi(P + ".domande", "Domande nel modulo di preventivo", "Aggiungi una domanda", "modulo", function (q, x) { return campo("testo", q + ".etichetta", "Domanda", { es: "Per esempio: Formato" }) + '<div class="campo"><label for="r' + q.replace(/\./g, "-") + '">Risposte tra cui scegliere</label><textarea rows="3" id="r' + q.replace(/\./g, "-") + '" data-t="righe" data-p="' + q + '.opzioni">' + esc(x.opzioni.join("\n")) + "</textarea><small>Una per riga</small></div>"; }, "Compaiono quando il cliente sceglie questo servizio.") + faq(P + ".faq"); },
       };
-      return link("servizi", "← Tutti i servizi", "torna") + testata(p.nome || "Senza nome", p.nascosto ? "Nascosto: si vede solo qui." : "", (p.nascosto || !S.orig.forniture.prodotti.some(function (x) { return x.slug === s && !x.nascosto; }) ? "" : sulSito("servizi/" + s + ".html")) + b("copia-servizio", s, "Duplica") + b("togli-servizio", s, "Elimina", "b3 no")) +
+      return link("servizi", "← Tutti i servizi", "torna") + testata(p.nome || "Senza nome", p.nascosto ? "Nascosto: si vede solo qui." : "", (p.nascosto || !S.orig.forniture.prodotti.some(function (x) { return x.slug === s && !x.nascosto; }) ? "" : sulSito("servizi/" + s + ".html")) + b("copia-servizio", s, "Duplica") + b("togli-servizio", s, "Elimina", "b3 no"), "servizio") +
         '<nav class="schede" aria-label="Parti del servizio">' + [["prezzi", "Prezzi e consegna"], ["foto", "Foto (" + p.foto.length + ")"], ["descrizione", "Descrizione"], ["dove", "Dove compare"], ["domande", "Domande"]].map(function (x) { return '<a href="#' + v + "-" + x[0] + '"' + (x[0] === scheda ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>" +
-        '<div class="due"><section class="scheda">' + dentro[scheda]() + '</section><aside class="anteprima"><p class="tenue">Così appare nell\'elenco</p><div class="vera" data-anteprima="' + esc(s) + '">' + anteprima(s) + "</div></aside></div>";
+        '<div class="due"><section class="scheda">' + dentro[scheda]() + '</section><aside class="anteprima">' + capo('<p class="tenue">Così appare nell\'elenco</p>', "anteprima") + '<div class="vera" data-anteprima="' + esc(s) + '">' + anteprima(s) + "</div></aside></div>";
     },
     prodotti: function () {
       var l = S.dati.prodotti.prodotti;
-      return testata("Quaderni, doni e prodotti per aziende", "Pezzi di legatoria che si aggiungono ai servizi nella pagina per le aziende.", b("nuovo-prodotto", "", "+ Nuovo prodotto", "")) + schedeProdotti("prodotti") + '<ul class="elenco">' + l.map(function (p, i) {
+      return testata("Quaderni, doni e prodotti per aziende", "Pezzi di legatoria che si aggiungono ai servizi nella pagina per le aziende.", b("nuovo-prodotto", "", "+ Nuovo prodotto", ""), "prodotti") + schedeProdotti("prodotti") + '<ul class="elenco">' + l.map(function (p, i) {
         return '<li class="' + (p.nascosto ? "via" : "") + '">' + mini("prodotti.prodotti." + i, p) + "<div><h3>" + link("prodotto-" + p.slug, esc(p.nome) || "Senza nome") + '</h3><p class="tenue">' + esc(p.testo) + " " + (p.nascosto ? '<span class="et">nascosto</span>' : p.confermato ? '<span class="et v">confermato</span>' : '<span class="et g">da confermare</span>') + "</p></div>" + mosse("prodotti.prodotti", i, l.length, p.nome || "prodotto") + "</li>";
       }).join("") + "</ul>";
     },
@@ -288,25 +311,25 @@
       var i = trovaProdotto(s);
       if (i < 0) return testata("Questo prodotto non c'è più") + link("prodotti", "Torna ai prodotti", "b");
       var P = "prodotti.prodotti." + i, p = prendi(P);
-      return link("prodotti", "← Tutti i prodotti", "torna") + testata(p.nome || "Nuovo prodotto", "", b("togli-prodotto", s, "Elimina", "b3 no")) + '<section class="scheda"><h2>Foto</h2>' + foto(P + ".foto", "Il sito mostra la prima.") + '</section><section class="scheda"><h2>Il prodotto</h2>' + campo("testo", P + ".nome", "Nome", { es: "Per esempio: Agende con il tuo logo" }) + campo("testo", P + ".testo", "Una frase", { es: "Per esempio: anno e marchio impressi in copertina" }) + '<div class="griglia">' +
+      return link("prodotti", "← Tutti i prodotti", "torna") + testata(p.nome || "Nuovo prodotto", "", b("togli-prodotto", s, "Elimina", "b3 no")) + '<section class="scheda">' + capo("<h2>Foto</h2>", "prodotti.prodotti.*.foto") + foto(P + ".foto", "Il sito mostra la prima.") + '</section><section class="scheda"><h2>Il prodotto</h2>' + campo("testo", P + ".nome", "Nome", { es: "Per esempio: Agende con il tuo logo" }) + campo("testo", P + ".testo", "Una frase", { es: "Per esempio: anno e marchio impressi in copertina" }) + '<div class="griglia">' +
         campo("scelta", P + ".configura", "Quando si clicca", { voci: [["", "Apre la richiesta di preventivo"], ["Quaderno", "Apre il configuratore: quaderno"], ["Agenda", "Apre il configuratore: agenda"], ["Diario", "Apre il configuratore: diario"], ["Album di fotografie", "Apre il configuratore: album"]] }) + campo("scelta", P + ".servizio", "Servizio collegato", { voci: S.dati.forniture.prodotti.map(function (x) { return [x.slug, x.nome]; }).concat([["altro", "Altro lavoro"]]) }) + "</div></section>" +
-        '<section class="scheda"><h2>Dove compare</h2>' + campo("si", P + ".confermato", "Va nel sito pubblico", { nota: "Finché è spento si vede solo nella prova." }) + campo("si", P + ".nascosto", "Visibile", { rovescio: true }) + pillole("testi.aziende.prima", "Per le aziende", [[s, "In prima fila"]], "L'ordine si sceglie in «Che cosa vedono prima le aziende».") + "</section>";
+        '<section class="scheda"><h2>Dove compare</h2>' + campo("si", P + ".confermato", "Va nel sito pubblico", { nota: "Finché è spento si vede solo nella prova." }) + campo("si", P + ".nascosto", "Visibile", { rovescio: true }) + pillole("testi.aziende.prima", "Per le aziende", [[s, "In prima fila"]], "L'ordine si sceglie in «Che cosa vedono prima le aziende».", "in-prima-fila") + "</section>";
     },
     fila: function () {
       var l = S.dati.testi.aziende.prima, voci = S.dati.prodotti.prodotti.concat(S.dati.forniture.prodotti), trova = function (s) { return voci.find(function (x) { return x.slug === s; }); };
       var fuori = voci.filter(function (x) { return !l.includes(x.slug) && !x.nascosto && x.slug !== "consegna-urgente"; });
-      return testata("Che cosa vedono prima le aziende", "Vale per la pagina «Per le aziende» e, quando un visitatore si dichiara azienda, anche per pagina iniziale e servizi. I primi otto sono quelli della pagina iniziale.", sulSito("aziende.html", "Apri la pagina")) + schedeProdotti("fila") + '<ol class="elenco fila">' + l.map(function (s, i) {
+      return testata("Che cosa vedono prima le aziende", "Vale per la pagina «Per le aziende» e, quando un visitatore si dichiara azienda, anche per pagina iniziale e servizi. I primi otto sono quelli della pagina iniziale.", sulSito("aziende.html", "Apri la pagina"), "fila") + schedeProdotti("fila") + '<ol class="elenco fila">' + l.map(function (s, i) {
         var x = trova(s); if (!x) return "";
         return "<li>" + (x.foto[0] ? img(x.foto[0], "mini") : '<span class="mini">senza foto</span>') + "<div><h3>" + (i + 1) + ". " + link((trovaProdotto(s) >= 0 ? "prodotto-" : "servizio-") + s, esc(x.nome)) + "</h3>" + (x.nascosto ? '<p><span class="et">nascosto</span></p>' : "") + "</div>" + mosse("testi.aziende.prima", i, l.length, x.nome) + "</li>";
       }).join("") + "</ol>" + (fuori.length ? '<section class="scheda"><h2>Aggiungi in fila</h2><div class="riga">' + fuori.map(function (x) { return b("in-fila", x.slug, "+ " + esc(x.nome)); }).join("") + "</div></section>" : "");
     },
     materiali: function (q) {
       var C = "configuratore.materiali", l = prendi(C), formati = q === "formati";
-      return testata("Configuratore", "Quello con cui si compongono quaderni, agende e album.", sulSito("configuratore.html")) + '<nav class="schede" aria-label="Vista">' + [["materiali", "Materiali e colori"], ["materiali-formati", "Formati"]].map(function (x, i) { return '<a href="#' + x[0] + '"' + (!!i === formati ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>" + (formati ?
+      return testata("Configuratore", "Quello con cui si compongono quaderni, agende e album.", sulSito("configuratore.html"), "configuratore") + '<nav class="schede" aria-label="Vista">' + [["materiali", "Materiali e colori"], ["materiali-formati", "Formati"]].map(function (x, i) { return '<a href="#' + x[0] + '"' + (!!i === formati ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>" + (formati ?
         '<section class="scheda">' + blocchi("configuratore.formati", "Formati", "Aggiungi un formato", "formato", function (p) { return '<div class="griglia">' + campo("testo", p + ".nome", "Nome", { es: "Per esempio: A5" }) + campo("testo", p + ".misure", "Misure da leggere", { es: "15 × 21 cm", nota: "Vuoto se sono già nel nome" }) + campo("numero", p + ".l", "Larghezza", { unita: "cm" }) + campo("numero", p + ".h", "Altezza", { unita: "cm" }) + "</div>" + pillole(p + ".per", "Per", [["quaderni", "Quaderni, agende e diari"], ["album", "Album"]]); }) + "</section>" :
         l.map(function (m, i) {
           var P = C + "." + i;
-          return '<section class="scheda"><div class="testata"><h2>' + (esc(m.nome) || "Nuovo materiale") + "</h2>" + mosse(C, i, l.length, m.nome || "materiale") + '</div><div class="griglia">' + campo("testo", P + ".nome", "Nome") + campo("scelta", P + ".superficie", "Superficie", { voci: [["Opaco", "Opaca"], ["Satinato", "Satinata"], ["Lucido", "Lucida"]] }) + campo("numero", P + ".cm", "Larghezza vera nella foto", { unita: "cm", nota: "Serve per la grandezza della grana" }) + '</div><ul class="foto tinte">' + m.colori.map(function (c, j) {
+          return '<section class="scheda"><div class="testata"><h2>' + (esc(m.nome) || "Nuovo materiale") + "</h2>" + mosse(C, i, l.length, m.nome || "materiale") + '</div><div class="griglia">' + campo("testo", P + ".nome", "Nome") + campo("scelta", P + ".superficie", "Superficie", { voci: [["Opaco", "Opaca"], ["Satinato", "Satinata"], ["Lucido", "Lucida"]] }) + campo("numero", P + ".cm", "Larghezza vera nella foto", { unita: "cm", nota: "Serve per la grandezza della grana" }) + '</div>' + capo("<h3>Colori</h3>", "colori") + '<ul class="foto tinte">' + m.colori.map(function (c, j) {
             var k = P + ".colori." + j;
             return "<li><label class=\"tinta\">" + (c.foto ? img({ file: c.foto, testo: "" }) : "<span>+ foto</span>") + '<input type="file" accept="image/*" data-tinta-in="' + k + '" aria-label="Foto del colore ' + esc(c.nome || String(j + 1)) + '"></label>' + campo("testo", k + ".nome", "Colore") + mosse(P + ".colori", j, m.colori.length, c.nome || "colore") + "</li>";
           }).join("") + "</ul>" + b("piu:tinta", P + ".colori", "+ Aggiungi un colore") + '<p class="tenue" style="margin:.8rem 0 0">Fotografa il campione dritto, da vicino, senza ombre: il sito tiene il quadrato al centro.</p></section>';
@@ -314,48 +337,53 @@
     },
     lavori: function () {
       var l = S.dati.lavori.lavori;
-      return testata("Lavori eseguiti", "Ogni lavoro compare anche nel servizio e nella pagina dell'ente a cui lo colleghi.", b("nuovo-lavoro", "", "+ Nuovo lavoro", "")) + (l.length ? '<ul class="elenco">' + l.map(function (x, i) { return "<li>" + (x.foto[0] ? img(x.foto[0], "mini") : '<span class="mini">senza foto</span>') + "<div><h3>" + link("lavoro-" + x.id, esc(x.titolo) || "Senza titolo") + '</h3><p class="tenue">' + esc([x.autorizzato && x.nome || x.per, x.quantita, x.tempi].filter(Boolean).join(" · ")) + "</p></div>" + mosse("lavori.lavori", i, l.length, x.titolo || "lavoro") + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessun lavoro. Bastano una foto, che cos\'è e per chi l\'ha fatto.</p></section>');
+      return testata("Lavori eseguiti", "Ogni lavoro compare anche nel servizio e nella pagina dell'ente a cui lo colleghi.", b("nuovo-lavoro", "", "+ Nuovo lavoro", ""), "lavori") + (l.length ? '<ul class="elenco">' + l.map(function (x, i) { return "<li>" + (x.foto[0] ? img(x.foto[0], "mini") : '<span class="mini">senza foto</span>') + "<div><h3>" + link("lavoro-" + x.id, esc(x.titolo) || "Senza titolo") + '</h3><p class="tenue">' + esc([x.autorizzato && x.nome || x.per, x.quantita, x.tempi].filter(Boolean).join(" · ")) + "</p></div>" + mosse("lavori.lavori", i, l.length, x.titolo || "lavoro") + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessun lavoro. Bastano una foto, che cos\'è e per chi l\'ha fatto.</p></section>');
     },
     lavoro: function (id) {
       var i = S.dati.lavori.lavori.findIndex(function (x) { return x.id === id; });
       if (i < 0) return testata("Questo lavoro non c'è più") + link("lavori", "Torna ai lavori", "b");
       var P = "lavori.lavori." + i, x = prendi(P);
-      return link("lavori", "← Tutti i lavori", "torna") + testata(x.titolo || "Nuovo lavoro", "", b("togli-lavoro", P, "Elimina", "b3 no")) + '<section class="scheda"><h2>Foto</h2>' + foto(P + ".foto") + '</section><section class="scheda"><h2>Il lavoro</h2>' + campo("testo", P + ".titolo", "Che cos'è", { es: "Per esempio: delibere 2020-2025 rilegate in tela" }) + campo("area", P + ".testo", "Descrizione") + '<div class="griglia">' + campo("testo", P + ".quantita", "Quantità", { es: "Per esempio: 40 volumi" }) + campo("testo", P + ".tempi", "Tempi", { es: "Per esempio: 3 settimane" }) + campo("scelta", P + ".prodotto", "Servizio collegato", { voci: [["", "Nessuno"]].concat(S.dati.forniture.prodotti.map(function (p) { return [p.slug, p.nome]; })) }) + "</div></section>" +
+      return link("lavori", "← Tutti i lavori", "torna") + testata(x.titolo || "Nuovo lavoro", "", b("togli-lavoro", P, "Elimina", "b3 no")) + '<section class="scheda">' + capo("<h2>Foto</h2>", "lavori.lavori.*.foto") + foto(P + ".foto") + '</section><section class="scheda"><h2>Il lavoro</h2>' + campo("testo", P + ".titolo", "Che cos'è", { es: "Per esempio: delibere 2020-2025 rilegate in tela" }) + campo("area", P + ".testo", "Descrizione") + '<div class="griglia">' + campo("testo", P + ".quantita", "Quantità", { es: "Per esempio: 40 volumi" }) + campo("testo", P + ".tempi", "Tempi", { es: "Per esempio: 3 settimane" }) + campo("scelta", P + ".prodotto", "Servizio collegato", { voci: [["", "Nessuno"]].concat(S.dati.forniture.prodotti.map(function (p) { return [p.slug, p.nome]; })) }) + "</div></section>" +
         '<section class="scheda"><h2>Il cliente</h2><div class="griglia">' + campo("scelta", P + ".ente", "Tipo di cliente", { voci: [["", "Nessuno in particolare"]].concat(ENTI, [["aziende", "Aziende"]]) }) + campo("testo", P + ".per", "Come descriverlo senza nome", { es: "Per esempio: biblioteca universitaria" }) + "</div>" + campo("si", P + ".autorizzato", "Ho l'autorizzazione scritta a mostrare il nome", { nota: "Senza, il nome non si scrive e il sito mostra solo la descrizione." }) + (x.autorizzato ? campo("testo", P + ".nome", "Nome del cliente") : "") + "</section>";
     },
     documenti: function () {
       var l = S.dati.documenti.documenti;
-      return testata("Documenti", "Pubblici: si scaricano dal sito. Privati: il sito scrive «Chiedilo per email» e decidi tu a chi mandarli.", b("nuovo-documento", "", "+ Nuovo documento", "")) + l.map(function (d, i) {
+      return testata("Documenti", "Pubblici: si scaricano dal sito. Privati: il sito scrive «Chiedilo per email» e decidi tu a chi mandarli.", b("nuovo-documento", "", "+ Nuovo documento", ""), "documenti") + l.map(function (d, i) {
         var P = "documenti.documenti." + i, st = d.generato ? ["v", "si aggiorna da solo"] : !d.file ? ["g", "da caricare"] : d.scadenza && d.scadenza < oggi() ? ["r", "scaduto"] : d.pubblico ? ["v", "sul sito"] : ["g", "privato"], f = d.file.split("/").pop();
-        return '<section class="scheda"><div class="testata"><h2>' + (esc(d.nome) || "Nuovo documento") + ' <span class="et ' + st[0] + '">' + st[1] + "</span></h2>" + (d.generato ? "" : mosse("documenti.documenti", i, 1, d.nome)) + "</div>" + (d.generato ? '<p class="tenue">Lo prepara il sito con i prezzi e i dati della bottega.</p><p><a href="../' + esc(d.file) + '" target="_blank" rel="noopener">Aprilo</a></p>' :
-          '<div class="griglia">' + campo("testo", P + ".nome", "Nome") + campo("testo", P + ".testo", "A che cosa serve") + campo("data", P + ".scadenza", "Scadenza", { nota: "Dal primo aggiornamento del sito dopo questa data il file non si scarica più" }) + '</div><div class="riga">' + (f ? '<a class="b b2" href="' + esc(fonte(f)) + '" data-pdf="' + esc(f) + '" target="_blank" rel="noopener">Apri il file</a>' + b("togli-file", P, "Togli il file", "b3 no") : "") + '</div><label class="carica" style="margin-top:.6rem"><input type="file" accept="application/pdf" data-pdf-in="' + P + '">' + (f ? "Sostituisci il PDF" : "+ Carica il PDF") + "<small>Massimo 8 MB</small></label>" + campo("si", P + ".pubblico", "Scaricabile dal sito", { nota: d.pubblico ? "Chiunque può aprirlo, anche da Google." : "Il file resta privato. Consigliato per DURC, visura, conto dedicato e documenti con firme." })) + "</section>";
+        return '<section class="scheda"><div class="testata" data-gruppo>' + capo("<h2>" + (esc(d.nome) || "Nuovo documento") + ' <span class="et ' + st[0] + '">' + st[1] + "</span></h2>", "doc-" + d.id) + (d.generato ? "" : mosse("documenti.documenti", i, 1, d.nome)) + "</div>" + (d.generato ? '<p class="tenue">Lo prepara il sito con i prezzi e i dati della bottega.</p><p><a href="../' + esc(d.file) + '" target="_blank" rel="noopener">Aprilo</a></p>' :
+          '<div class="griglia">' + campo("testo", P + ".nome", "Nome") + campo("testo", P + ".testo", "A che cosa serve", { nota: "Lo leggi solo tu" }) + campo("data", P + ".scadenza", "Scadenza", { sempre: true, nota: "Dal primo aggiornamento del sito dopo questa data il file non si scarica più" }) + '</div><div class="riga">' + (f ? '<a class="b b2" href="' + esc(fonte(f)) + '" data-pdf="' + esc(f) + '" target="_blank" rel="noopener">Apri il file</a>' + b("togli-file", P, "Togli il file", "b3 no") : "") + "</div>" + capo("<strong>File PDF</strong>", "pdf") + '<label class="carica" style="margin-top:.6rem"><input type="file" accept="application/pdf" data-pdf-in="' + P + '">' + (f ? "Sostituisci il PDF" : "+ Carica il PDF") + "<small>Massimo 8 MB</small></label>" + campo("si", P + ".pubblico", "Scaricabile dal sito", { sempre: true, nota: d.pubblico ? "Chiunque può aprirlo, anche da Google." : "Il file resta privato. Consigliato per DURC, visura, conto dedicato e documenti con firme." })) + "</section>";
       }).join("");
     },
     testi: function (q) {
       q = q || "home"; var g = "Fra graffe ci sono dati che si aggiornano da soli, per esempio {ordine_minimo}: lasciali così.", T = {
         home: ["Pagina iniziale", function () { return campo("area", "testi.home.titolo", "Titolo") + campo("area", "testi.home.sotto", "Sottotitolo") + campo("area", "testi.home.aziende", "Riquadro «Per le aziende»") + campo("area", "testi.home.enti", "Riquadro «Per gli enti pubblici»") + blocchi("testi.home.rapidi", "Rapidi e flessibili", "Aggiungi un punto", "punto", function (p) { return campo("testo", p + ".titolo", "In grassetto") + campo("area", p + ".testo", "Testo"); }) + pillole("testi.home.in_evidenza", "Servizi in evidenza", S.dati.forniture.prodotti.map(function (p) { return [p.slug, p.nome]; }), "Seguono l'ordine dell'elenco dei servizi."); }],
         aziende: ["Aziende", function () { return campo("area", "testi.aziende.intro", "Introduzione") + faq("testi.aziende.faq"); }],
-        pa: ["Acquisti PA", function () { return "<h2>Lavori da chiudere entro l'anno</h2><p class=\"tenue\">Il sito mostra le date solo se ci sono tutte e tre.</p><div class=\"griglia\">" + campo("data", "testi.pa.fine_anno.preventivo", "Richiesta di preventivo entro il") + campo("data", "testi.pa.fine_anno.ordine", "Ordine entro il") + campo("data", "testi.pa.fine_anno.consegna", "Consegna e fattura entro il") + "</div>" + faq("testi.pa.faq"); }],
-        "chi-siamo": ["Chi siamo", function () { return campo("area", "testi.chi_siamo.titolo", "Titolo") + campo("area", "testi.chi_siamo.intro", "Introduzione") + "<fieldset><legend>Foto della bottega</legend>" + foto("testi.chi_siamo.foto") + "</fieldset>" + blocchi("testi.chi_siamo.punti", "Punti di forza", "Aggiungi un punto", "punto", function (p) { return campo("testo", p + ".titolo", "In grassetto") + campo("area", p + ".testo", "Testo"); }); }],
-        enti: ["Pagine per ente", function () { return S.dati.enti.enti.map(function (e, i) { return "<h2>" + esc(e.nome) + "</h2>" + campo("testo", "enti.enti." + i + ".titolo", "Titolo") + campo("area", "enti.enti." + i + ".risposta", "Presentazione", { nota: "Anche nei risultati di Google" }) + campo("area", "enti.enti." + i + ".consiglio", "Consiglio"); }).join(""); }],
-        condizioni: ["Condizioni", function () { return '<div class="griglia">' + campo("numero", "forniture.ordine_minimo", "Ordine minimo") + campo("testo", "forniture.risposta", "Rispondiamo ai preventivi entro", { es: "due giorni lavorativi" }) + "</div>" + S.dati.forniture.tempi.map(function (t, i) { return campo("area", "forniture.tempi." + i + ".testo", "Consegna " + t.nome.toLowerCase()); }).join(""); }],
+        pa: ["Acquisti PA", function () { return capo("<h2>Lavori da chiudere entro l'anno</h2>", "fine-anno") + "<p class=\"tenue\">Il sito mostra le date solo se ci sono tutte e tre.</p><div class=\"griglia\">" + campo("data", "testi.pa.fine_anno.preventivo", "Richiesta di preventivo entro il") + campo("data", "testi.pa.fine_anno.ordine", "Ordine entro il") + campo("data", "testi.pa.fine_anno.consegna", "Consegna e fattura entro il") + "</div>" + faq("testi.pa.faq"); }],
+        "chi-siamo": ["Chi siamo", function () { return campo("area", "testi.chi_siamo.titolo", "Titolo") + campo("area", "testi.chi_siamo.intro", "Introduzione") + gruppo("Foto della bottega", "testi.chi_siamo.foto") + foto("testi.chi_siamo.foto") + "</fieldset>" + blocchi("testi.chi_siamo.punti", "Punti di forza", "Aggiungi un punto", "punto", function (p) { return campo("testo", p + ".titolo", "In grassetto") + campo("area", p + ".testo", "Testo"); }); }],
+        enti: ["Pagine per ente", function () { return capo('<p class="tenue">Una pagina per ogni tipo di ente, per chi arriva da Google.</p>', "testi-enti") + S.dati.enti.enti.map(function (e, i) { return "<h2>" + esc(e.nome) + "</h2>" + campo("testo", "enti.enti." + i + ".titolo", "Titolo") + campo("area", "enti.enti." + i + ".risposta", "Testo per Google", { nota: "Nei risultati di ricerca, non nella pagina" }) + campo("area", "enti.enti." + i + ".consiglio", "Consiglio"); }).join(""); }],
+        condizioni: ["Condizioni", function () { return '<div class="griglia">' + campo("numero", "forniture.ordine_minimo", "Ordine minimo") + campo("testo", "forniture.risposta", "Rispondiamo ai preventivi entro", { es: "due giorni lavorativi" }) + "</div>"; }],
       };
       if (!T[q]) q = "home";
-      return testata("Testi delle pagine", ["enti", "condizioni"].includes(q) ? "" : g) + '<nav class="schede" aria-label="Pagine">' + Object.keys(T).map(function (k) { return '<a href="#testi-' + k + '"' + (k === q ? ' aria-current="page"' : "") + ">" + T[k][0] + "</a>"; }).join("") + '</nav><section class="scheda">' + T[q][1]() + "</section>";
+      return testata("Testi delle pagine", ["enti", "condizioni"].includes(q) ? "" : g, "", "testi") + '<nav class="schede" aria-label="Pagine">' + Object.keys(T).map(function (k) { return '<a href="#testi-' + k + '"' + (k === q ? ' aria-current="page"' : "") + ">" + T[k][0] + "</a>"; }).join("") + '</nav><section class="scheda">' + T[q][1]() + "</section>";
     },
     orari: function () {
-      return testata("Orari di apertura", "Valgono per tutti i siti di Volta la carta. Per ferie e chiusure usa l'avviso nella pagina Inizio.") + '<section class="scheda">' + GIORNI.map(function (g, gi) {
+      return testata("Orari di apertura", "Valgono anche per i siti della casa editrice e della bottega. Per ferie e chiusure usa l'avviso nella pagina Inizio.", "", "orari") + '<section class="scheda">' + GIORNI.map(function (g, gi) {
         var l = S.dati.bottega.orari[g[0]];
         return '<div class="giorno"><strong>' + g[1] + '</strong><div class="riga">' + (l.length ? l.map(function (f, i) { var x = f.split("-"), t = ' data-t="ora" data-p="bottega.orari.' + g[0] + "." + i + '"'; return '<span class="fascia"><input type="time" value="' + esc(x[0]) + '" data-q="0"' + t + ' aria-label="' + g[1] + ', apertura"> – <input type="time" value="' + esc(x[1]) + '" data-q="1"' + t + ' aria-label="' + g[1] + ', chiusura">' + b("togli", "bottega.orari." + g[0] + "." + i, "✕", "b3 i no", "Elimina questo orario di " + g[1].toLowerCase()) + "</span>"; }).join("") : '<span class="tenue">Chiuso</span>') + b("piu:ora", "bottega.orari." + g[0], "+ Orario", "b3", "Aggiungi un orario a " + g[1].toLowerCase()) + (gi ? b("come-prima", g[0], "Come il giorno prima", "b3") : "") + "</div></div>";
       }).join("") + "</section>";
     },
     rivedi: function () {
       var c = S.lista = cambi(), e = problemi();
-      return testata("Rivedi le modifiche", c.length ? "Vanno online tutte insieme, in pochi minuti." : "Non ci sono modifiche da pubblicare.", c.length ? b("pubblica", "", "Pubblica", "") : "") + (e.length ? '<div class="errore"><strong>Prima di pubblicare correggi:</strong><ul>' + e.map(function (x) { return "<li>" + link(x.vai, esc(x.testo)) + "</li>"; }).join("") + "</ul></div>" : "") + '<ul class="cambi">' + c.map(function (x, i) { return "<li><h3>" + (x.vai ? link(x.vai, esc(x.titolo)) : esc(x.titolo)) + "</h3>" + b("annulla", i, "Annulla", "b3", "Annulla: " + x.titolo) + (x.campi.length ? "<dl>" + x.campi.map(function (f) { return "<dt>" + esc(f.nome) + "</dt><dd>" + (f.prima === f.dopo ? "modificato" : "<del>" + esc(f.prima) + "</del> → <ins>" + esc(f.dopo) + "</ins>") + "</dd>"; }).join("") + "</dl>" : "") + "</li>"; }).join("") + "</ul>";
+      return testata("Rivedi le modifiche", c.length ? "Vanno online tutte insieme, in pochi minuti." : "Non ci sono modifiche da pubblicare.", c.length ? b("pubblica", "", "Pubblica", "") : "", "rivedi") + (e.length ? '<div class="errore"><strong>Prima di pubblicare correggi:</strong><ul>' + e.map(function (x) { return "<li>" + link(x.vai, esc(x.testo)) + "</li>"; }).join("") + "</ul></div>" : "") + '<ul class="cambi">' + c.map(function (x, i) { return "<li><h3>" + (x.vai ? link(x.vai, esc(x.titolo)) : esc(x.titolo)) + "</h3>" + b("annulla", i, "Annulla", "b3", "Annulla: " + x.titolo) + (x.campi.length ? "<dl>" + x.campi.map(function (f) { return "<dt>" + esc(f.nome) + "</dt><dd>" + (f.prima === f.dopo ? "modificato" : "<del>" + esc(f.prima) + "</del> → <ins>" + esc(f.dopo) + "</ins>") + "</dd>"; }).join("") + "</dl>" : "") + "</li>"; }).join("") + "</ul>";
+    },
+    aiuto: function (q) {
+      return testata("Aiuto", "Accanto a ogni voce del pannello c'è una «i»: aprila per sapere a che cosa serve. Qui trovi le domande più comuni.") + AIUTO.map(function (g, i) {
+        return '<section class="scheda aiuti"><h2>' + esc(g[0]) + "</h2>" + g[1].map(function (x, j) { return '<details id="aiuto-' + i + "-" + j + '"' + (q === i + "-" + j ? " open" : "") + "><summary>" + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p>" + (x[2] ? "<p>" + link(x[2], esc(x[3])) + "</p>" : "") + "</details>"; }).join("") + "</section>";
+      }).join("");
     },
     versioni: function () {
       setTimeout(caricaVersioni);
-      return testata("Versioni", "Ogni pubblicazione resta salvata: puoi tornare indietro quando vuoi.") + '<div id="versioni"><p class="tenue">Carico le versioni…</p></div><section class="scheda"><h2>Riparti dal sito attuale</h2><p>Cancella le modifiche non ancora pubblicate e ricarica i dati che sono online.</p>' + b("ricomincia", "", "Cancella le mie modifiche", "b2 no") + (S.prova ? "" : "</section><section class=\"scheda\"><h2>Uscita</h2>" + b("esci", "", "Esci dal pannello")) + "</section>";
+      return testata("Versioni", "Ogni pubblicazione resta salvata: puoi tornare indietro quando vuoi.", "", "versioni") + '<div id="versioni"><p class="tenue">Carico le versioni…</p></div><section class="scheda">' + capo("<h2>Riparti dal sito attuale</h2>", "ricomincia") + '<p>Cancella le modifiche non ancora pubblicate e ricarica i dati che sono online.</p>' + b("ricomincia", "", "Cancella le mie modifiche", "b2 no") + (S.prova ? "" : "</section><section class=\"scheda\"><h2>Uscita</h2>" + b("esci", "", "Esci dal pannello")) + "</section>";
     },
   };
   // Senza foto il riquadro è già il pulsante per caricarla
@@ -365,26 +393,28 @@
   function sulSito(via, testo) { return '<a class="b b2" href="../' + via + '" target="_blank" rel="noopener">' + (testo || "Apri sul sito") + "</a>"; }
   function trovaServizio(s) { return S.dati.forniture.prodotti.findIndex(function (p) { return p.slug === s; }); }
   function insieme() {
-    return '<details class="scheda insieme"><summary>Cambia più prezzi o giorni insieme</summary><div class="due-parti"><form id="aumenta"><h2>Prezzi</h2><div class="griglia"><div class="campo"><label for="au-quali">Quali servizi</label><select id="au-quali"><option value="">Tutti</option><option value="mepa">Solo quelli sul MePA</option><option value="aziende">Solo quelli per le aziende</option></select></div>' +
+    return '<details class="scheda insieme"><summary>Cambia più prezzi o giorni insieme</summary><div class="due-parti"><form id="aumenta">' + capo("<h2>Prezzi</h2>", "aumenta") + '<div class="griglia"><div class="campo"><label for="au-quali">Quali servizi</label><select id="au-quali"><option value="">Tutti</option><option value="mepa">Solo quelli sul MePA</option><option value="aziende">Solo quelli per le aziende</option></select></div>' +
       '<div class="campo"><label for="au-quanto">Quanto</label><span class="euro" data-u="%"><input id="au-quanto" type="text" inputmode="decimal" autocomplete="off" required pattern="[+\\-]?\\d{1,2}([.,]\\d)?" title="Un numero, per esempio 5 oppure -3" placeholder="5"></span><small>Con il meno davanti si riducono</small></div>' +
-      '<div class="campo"><label for="au-passo">Arrotonda a</label><select id="au-passo"><option value="0.5">50 centesimi</option><option value="1">1 euro</option><option value="0.01">Non arrotondare</option></select></div></div><button class="b b2">Applica ai prezzi</button></form>' +
-      '<form id="giorni"><h2>Giorni di consegna</h2><div class="griglia">' + TEMPI.map(function (t) { return '<div class="campo"><label for="gg-' + t[0] + '">' + t[1] + '</label><span class="euro" data-u="gg"><input id="gg-' + t[0] + '" type="text" inputmode="numeric" pattern="\\d{1,3}" title="Un numero di giorni" autocomplete="off"></span></div>'; }).join("") + '</div><label class="int"><input type="checkbox" id="gg-vuoti" checked><span><b>Solo dove mancano</b><small>Togli la spunta per sostituire anche quelli già scritti</small></span></label><button class="b b2">Applica ai giorni</button></form></div></details>';
+      '<div class="campo">' + capo('<label for="au-passo">Arrotonda a</label>', "arrotonda") + '<select id="au-passo"><option value="0.5">50 centesimi</option><option value="1">1 euro</option><option value="0.01">Non arrotondare</option></select></div></div><button class="b b2">Applica ai prezzi</button></form>' +
+      '<form id="giorni">' + capo("<h2>Giorni di consegna</h2>", "giorni-insieme") + '<div class="griglia">' + TEMPI.map(function (t) { return '<div class="campo"><label for="gg-' + t[0] + '">' + t[1] + '</label><span class="euro" data-u="gg"><input id="gg-' + t[0] + '" type="text" inputmode="numeric" pattern="\\d{1,3}" title="Un numero di giorni" autocomplete="off"></span></div>'; }).join("") + '</div><label class="int"><input type="checkbox" id="gg-vuoti" checked><span><b>Solo dove mancano</b><small>Togli la spunta per sostituire anche quelli già scritti</small></span></label><button class="b b2">Applica ai giorni</button></form></div></details>';
   }
   function vedute(q) { return '<nav class="schede" aria-label="Vista">' + [["servizi", "Schede"], ["listino", "Listino"]].map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === q ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>"; }
-  function anteprima(s) { var p = S.dati.forniture.prodotti[trovaServizio(s)], z = prezzoDi(s); return (p.foto[0] ? img(p.foto[0]) : '<span class="mini">senza foto</span>') + "<h3>" + esc(p.nome) + "</h3><p>" + esc(p.breve) + '</p><p class="prezzo">' + (z.da != null ? "da " + euro(z.da) : "Prezzo su preventivo") + "</p>" + (p.mepa ? "<p>Anche sul MePA</p>" : ""); }
+  function anteprima(s) { var p = S.dati.forniture.prodotti[trovaServizio(s)], z = prezzoDi(s); return (p.foto[0] ? img(p.foto[0]) : '<span class="mini">senza foto</span>') + "<h3>" + esc(p.nome) + "</h3>" + (z.da != null ? '<p class="prezzo">da ' + euro(z.da) + "</p>" : ""); }
 
   // ---- Disegno ----
-  function dove() { var h = location.hash.slice(1) || "inizio", m = /^(servizio|prodotto|lavoro|testi|materiali)-(.+)$/.exec(h); return m ? [m[1], m[2]] : [PAGINE[h] ? h : "inizio", ""]; }
+  function dove() { var h = location.hash.slice(1) || "inizio", m = /^(servizio|prodotto|lavoro|testi|materiali|aiuto)-(.+)$/.exec(h); return m ? [m[1], m[2]] : [PAGINE[h] ? h : "inizio", ""]; }
   var ultima = "";
   function disegna() {
     if (!S.dati) return;
     var d = dove(), attiva = { servizio: "servizi", listino: "servizi", lavoro: "lavori", prodotto: "prodotti", fila: "prodotti" }[d[0]] || d[0], n = mancanti().length;
-    conta = 0;
-    corpo.innerHTML = (S.prova ? '<p class="prova"><strong>Pannello in prova.</strong> Puoi modificare tutto: le modifiche restano in questo browser e il sito non cambia.</p>' : "") + PAGINE[d[0]](d[1]);
+    conta = 0; viste = {};
+    if (ultima !== location.hash) aperte = {};
+    corpo.innerHTML = (S.prova ? '<div class="prova">' + capo("<p><strong>Pannello in prova.</strong> Puoi modificare tutto: le modifiche restano in questo browser e il sito non cambia.</p>", "prova") + "</div>" : "") + PAGINE[d[0]](d[1]);
+    riapri(corpo);
     var cercato = document.activeElement && document.activeElement.id === "cerca";
     if (!cercato) menu.innerHTML = '<div><div class="cerca"><label for="cerca">Cerca nel pannello</label><input id="cerca" type="search" autocomplete="off" placeholder="Per esempio: album"></div><div id="trovati" role="status"></div>' + MENU.map(function (m) { return '<a href="#' + m[0] + '"' + (m[0] === attiva ? ' aria-current="page"' : "") + ">" + m[1] + (m[0] === "inizio" && n ? "<small>" + n + "</small>" : "") + "</a>"; }).join("") + "</div>";
     disegnaBarra();
-    if (ultima !== location.hash) { if (ultima && !(d[0] === "servizio" && ultima.startsWith("#servizio-"))) { window.scrollTo(0, 0); corpo.focus({ preventScroll: true }); } ultima = location.hash; apriMenu(false); }
+    if (ultima !== location.hash) { if (ultima && !(d[0] === "servizio" && ultima.startsWith("#servizio-"))) { window.scrollTo(0, 0); corpo.focus({ preventScroll: true }); } ultima = location.hash; apriMenu(false); if (d[0] === "aiuto" && d[1]) { var domanda = document.getElementById("aiuto-" + d[1]); if (domanda) { domanda.scrollIntoView({ block: "center" }); domanda.firstChild.focus({ preventScroll: true }); } } }
   }
   function cerca(q) { // servizi, prodotti, lavori, documenti e sezioni
     var piana = function (t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }, parole = piana(q).split(/\s+/).filter(Boolean), box = document.getElementById("trovati");
@@ -396,6 +426,7 @@
     D.documenti.documenti.forEach(function (d) { v.push([d.nome, "documenti", "Documento", d.testo]); });
     D.configuratore.materiali.forEach(function (m) { v.push([m.nome, "materiali", "Materiale", m.colori.map(function (c) { return c.nome; }).join(" ")]); });
     [["Listino e prezzi", "listino", "MePA codici giorni consegna aumento"], ["Avviso di chiusura", "inizio", "ferie via vacanze"], ["Orari di apertura", "orari", ""], ["Formati di quaderni e album", "materiali-formati", "misure"], ["Che cosa vedono prima le aziende", "fila", "ordine"], ["Testi della pagina iniziale", "testi-home", "titolo rapidi flessibili"], ["Testi della pagina Aziende", "testi-aziende", "domande"], ["Acquisti PA, date di fine anno", "testi-pa", ""], ["Chi siamo", "testi-chi-siamo", "foto bottega"], ["Ordine minimo e condizioni", "testi-condizioni", "tempo risposta preventivo"], ["Versioni", "versioni", "annulla tornare indietro"]].forEach(function (x) { v.push([x[0], x[1], "Sezione", x[2]]); });
+    AIUTO.forEach(function (g, i) { g[1].forEach(function (x, j) { v.push([x[0], "aiuto-" + i + "-" + j, "Aiuto", x[1]]); }); });
     v = v.filter(function (x) { var t = piana(x[0] + " " + x[2] + " " + x[3]); return parole.every(function (w) { return t.includes(w); }); }).slice(0, 8);
     box.innerHTML = v.length ? v.map(function (x) { return '<a href="#' + x[1] + '"><span>' + esc(x[0]) + "<em>" + x[2] + "</em></span></a>"; }).join("") : '<p class="tenue">Nessun risultato</p>';
   }
@@ -404,7 +435,8 @@
   function disegnaBarra() {
     var n = cambi().length;
     barra.hidden = !n && !S.stato;
-    barra.innerHTML = "<p>" + (n ? quanti(n, "modifica non pubblicata", "modifiche non pubblicate") : "") + (S.stato ? "<small>" + esc(S.stato) + "</small>" : "") + "</p>" + (n ? link("rivedi", "Rivedi", "b b2") + b("pubblica", "", S.invio ? "Pubblico…" : "Pubblica", "").replace("<button", S.invio ? "<button disabled" : "<button") : "");
+    barra.innerHTML = "<p>" + (n ? quanti(n, "modifica non pubblicata", "modifiche non pubblicate") : "") + (S.stato ? "<small>" + esc(S.stato) + "</small>" : "") + "</p>" + (n ? aiuto("pubblica", true) + link("rivedi", "Rivedi", "b b2") + b("pubblica", "", S.invio ? "Pubblico…" : "Pubblica", "").replace("<button", S.invio ? "<button disabled" : "<button") : "");
+    riapri(barra);
   }
   function cambiato() { salvaBozza(); disegnaBarra(); var a = document.querySelector("[data-anteprima]"); if (a && trovaServizio(a.dataset.anteprima) >= 0) a.innerHTML = anteprima(a.dataset.anteprima); }
   function apriMenu(si) { menu.classList.toggle("aperto", si); document.querySelector(".menu-apri").setAttribute("aria-expanded", si); }
@@ -486,6 +518,8 @@
 
   var VUOTI = { faq: { domanda: "", risposta: "" }, modulo: { etichetta: "", opzioni: [] }, punto: { titolo: "", testo: "" }, tinta: { nome: "", foto: "" }, materiale: { nome: "", superficie: "Opaco", cm: 15, colori: [] }, formato: { nome: "", misure: "", l: null, h: null, per: ["quaderni"] }, ora: "09:00-12:30" };
   var AZIONI = {
+    spiega: function (k, _, x) { var apri = x.getAttribute("aria-expanded") !== "true"; if (apri) aperte[k] = 1; else delete aperte[k]; spiega(x, apri); },
+    capito: function (id) { var x = document.querySelector('[aria-controls="' + id + '"]'); delete aperte[x.dataset.p]; spiega(x, false); x.focus(); },
     su: function (p) { sposta(p, -1); }, giu: function (p) { sposta(p, 1); },
     togli: function (p) { var k = p.split("."), i = Number(k.pop()); conAnnulla("Eliminato.", function () { var x = prendi(k.join(".")).splice(i, 1)[0]; if (k[0] === "prodotti") pulisciFila(x.slug); }); },
     piu: function (p, tipo) { prendi(p).push(tipo ? copia(VUOTI[tipo]) : ""); cambiato(); disegna(); var c = corpo.querySelectorAll('[data-p^="' + p + "." + (prendi(p).length - 1) + '"]'); if (c[0]) c[0].focus(); },
@@ -494,7 +528,7 @@
     "togli-servizio": function (s) { var n = nomeServizio(s); conAnnulla("«" + n + "» eliminato.", function () { S.dati.forniture.prodotti.splice(trovaServizio(s), 1); pulisciServizio(s); }); location.hash = "servizi"; },
     "nuovo-prodotto": function () { var s = "prodotto-" + caso(); S.dati.prodotti.prodotti.unshift({ slug: s, nome: "", testo: "", foto: [], servizio: "altro", configura: "", scelte: {}, confermato: false, nascosto: false }); S.dati.testi.aziende.prima.push(s); cambiato(); location.hash = "prodotto-" + s; },
     "togli-prodotto": function (s) { conAnnulla("Prodotto eliminato.", function () { S.dati.prodotti.prodotti.splice(trovaProdotto(s), 1); pulisciFila(s); }); location.hash = "prodotti"; },
-    "in-fila": function (s) { S.dati.testi.aziende.prima.push(s); cambiato(); disegna(); },
+    "in-fila": function (s) { var i = trovaServizio(s); if (i >= 0) S.dati.forniture.prodotti[i].aziende = true; S.dati.testi.aziende.prima.push(s); cambiato(); disegna(); },
     "nuovo-lavoro": function () { var id = caso(); S.dati.lavori.lavori.unshift({ id: id, titolo: "", prodotto: "", ente: "", per: "", nome: "", autorizzato: false, testo: "", quantita: "", tempi: "", foto: [] }); cambiato(); location.hash = "lavoro-" + id; },
     "togli-lavoro": function (p) { conAnnulla("Lavoro eliminato.", function () { S.dati.lavori.lavori.splice(Number(p.split(".").pop()), 1); }); location.hash = "lavori"; },
     "nuovo-documento": function () { var l = S.dati.documenti.documenti; l.push({ nome: "", testo: "", file: "", id: caso(), generato: false, pubblico: false, scadenza: "" }); cambiato(); disegna(); corpo.querySelector('[data-p="documenti.documenti.' + (l.length - 1) + '.nome"]').focus(); },
@@ -516,6 +550,11 @@
   document.addEventListener("click", function (e) {
     var x = e.target.closest("[data-a]"); if (!x || x.disabled) return;
     e.preventDefault(); var a = x.dataset.a.split(":"); AZIONI[a[0]](x.dataset.p, a[1], x);
+  });
+  document.addEventListener("keydown", function (e) { // Esc chiude la spiegazione in cui ci si trova
+    if (e.key !== "Escape") return;
+    var x = e.target.closest(".aiuto[aria-expanded=true]"), d = e.target.closest(".spiega");
+    if (x || d) AZIONI.capito(d ? d.id : x.getAttribute("aria-controls"));
   });
   document.querySelector(".menu-apri").addEventListener("click", function () { apriMenu(!menu.classList.contains("aperto")); });
   corpo.addEventListener("submit", function (e) {
@@ -600,12 +639,12 @@
   // ---- Avvio ----
   function entra(perche) {
     menu.innerHTML = ""; barra.hidden = true;
-    corpo.innerHTML = '<form id="entra" class="scheda entra"><h1>Entra nel pannello</h1>' + (perche ? "<p>" + esc(perche) + "</p>" : "") + '<div class="errore" role="alert" hidden></div><div class="campo"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="b">Entra</button></form>';
+    corpo.innerHTML = '<form id="entra" class="scheda entra"><h1>Entra nel pannello</h1>' + (perche ? "<p>" + esc(perche) + "</p>" : "") + '<div class="errore" role="alert" hidden></div><div class="campo"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="b">Entra</button><details class="tenue"><summary>Non riesci a entrare?</summary><p>Controlla maiuscole e spazi. Se la password è persa, chiedi a chi segue il sito di impostarne una nuova: i dati e le modifiche in attesa non si perdono.</p></details></form>';
     document.getElementById("password").focus();
   }
   function parti(dati, base, daCapo) {
     return bozza().catch(function () {}).then(function (v) {
-      S.orig = dati; S.dati = copia(dati); S.base = base; S.file = {};
+      S.orig = dati; S.dati = copia(dati); S.base = base; if (!daCapo) S.file = {}; // ripartendo restano, per poter annullare
       if (S.prova && v && !v.base && !daCapo) { S.orig = v.orig; S.dati = v.dati; S.file = v.file; } // in prova si riprende da dove si era
       else if (v && v.base && !daCapo) {
         var scontro = false;

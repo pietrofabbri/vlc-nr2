@@ -8,7 +8,7 @@
 <div class="pagina pagina--larga" data-segna="aziende">
   <h1>Per le aziende</h1>
   <p class="sezione__intro">{{ dati.testi.aziende.intro }}</p>
-  <div class="azioni"><a class="bottone" href="preventivo.html">Chiedi un preventivo</a><a class="bottone bottone--chiaro" href="configuratore.html">Componi quaderni e album</a><a class="collegamento" href="servizi/consegna-urgente.html">Hai una data vicina?</a></div>
+  <div class="azioni"><a class="bottone" href="preventivo.html">Chiedi un preventivo</a><a class="bottone bottone--chiaro" href="configuratore.html">Componi quaderni e album</a>{% if dati.forniture.prodotti|selectattr("slug", "equalto", "consegna-urgente")|list %}<a class="collegamento" href="servizi/consegna-urgente.html">Hai una data vicina?</a>{% endif %}</div>
   {% set voci = [] %}
   {% for p in dati.forniture.prodotti if p.aziende and p.slug != "consegna-urgente" %}{% set _ = voci.append([p.fila.aziende, loop.index, "s", p]) %}{% endfor %}
   {% for a in dati.prodotti.prodotti %}{% set _ = voci.append([a.fila.aziende, loop.index, "p", a]) %}{% endfor %}

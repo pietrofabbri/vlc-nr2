@@ -151,3 +151,17 @@ fieldset { border: 0; padding: 0; margin: 0 0 1rem; } legend { padding: 0; margi
 .tinta:hover { outline: 2px solid var(--blu); outline-offset: 2px; } .tinta:has(:focus-visible) { outline: 3px solid var(--blu); outline-offset: 2px; }
 .insieme summary { font-weight: 650; cursor: pointer; min-height: 1.75rem; } .due-parti { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 2.5rem; margin-top: 1rem; }
 .fila { margin-bottom: 1rem; }
+
+/* Spiegazioni: la «i» accanto alla voce e il testo che si apre */
+.capo { display: flex; align-items: center; gap: .15rem; } .capo > h1, .capo > h2, .capo > h3, .capo > p { margin: 0; } .capo > label:not(.int), .capo > strong { font-weight: 600; font-size: .95rem; }
+.capo:has(> h1) { margin-bottom: .35rem; } .capo:has(> h2), .capo:has(> h3), .capo:has(> p) { margin-bottom: .5rem; } .prova .capo, .testata > .capo { margin-bottom: 0; }
+.capo--int { align-items: flex-start; } .capo--int .aiuto { margin-top: .35rem; }
+.aiuto { position: relative; z-index: 0; flex: none; width: 2.1rem; height: 2.1rem; margin-block: -.35rem; padding: 0; border: 0; background: none; cursor: pointer; display: inline-grid; place-items: center; color: var(--blu); font: italic 700 .9rem/1 Georgia, "Times New Roman", serif; }
+.aiuto::before { content: ""; position: absolute; z-index: -1; inset: 0; margin: auto; width: 1.35rem; height: 1.35rem; border: 1.5px solid currentColor; border-radius: 50%; background: #fff; }
+.aiuto:hover::before { background: var(--blu-chiaro); } .aiuto[aria-expanded=true] { color: #fff; } .aiuto[aria-expanded=true]::before { background: var(--blu); border-color: var(--blu); }
+.spiega { background: var(--blu-chiaro); border-left: 4px solid var(--blu); border-radius: 0 6px 6px 0; padding: .9rem 1rem; margin: .25rem 0 .75rem; color: var(--testo); font-size: .95rem; font-weight: 400; max-width: 46rem; }
+.spiega p { margin: 0; } .spiega dl { margin: .7rem 0 0; } .spiega dt { font-weight: 600; margin-top: .55rem; } .spiega dd { margin: 0; } .spiega .b { min-height: 2.25rem; padding: .2rem .8rem; margin-top: .8rem; }
+.colonne { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin-bottom: .75rem; font-size: .93rem; } .colonne .capo span { font-weight: 600; } .colonne > .spiega, .testata > .spiega, .barra > .spiega { flex-basis: 100%; margin: .3rem 0; }
+.barra .spiega p { font-weight: 400; } .barra > .spiega { max-width: none; max-height: 45vh; overflow: auto; } .barra > .aiuto { margin: 0; }
+.aiuti details { border-top: 1px solid var(--riga); } .aiuti h2 + details { border-top: 0; } .aiuti summary { font-weight: 600; cursor: pointer; padding: .75rem 0; } .aiuti details p { margin-bottom: .7rem; }
+.entra details { margin-top: 1rem; } .entra summary { cursor: pointer; min-height: 1.75rem; }
