@@ -5,13 +5,13 @@
 {% block descrizione %}{{ b.titolo }}{% if b.autori %}, di {{ b.autori }}{% endif %}{% if b.collana %}, collana {{ b.collana.nome }}{% endif %}. ISBN {{ b.isbn }}. Volta la carta edizioni, Ferrara.{% endblock %}
 {% block head %}
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Book", "name": b.titolo, "isbn": b.isbn, "author": b.autori, "datePublished": b.anno, "publisher": {"@type": "Organization", "name": "Volta la carta"}, "offers": ({"@type": "Offer", "price": b.prezzo, "priceCurrency": "EUR"} if b.prezzo else none)}|tojson }}</script>
-<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": ([{"@type": "ListItem", "position": 1, "name": "Libri"}] + ([{"@type": "ListItem", "position": 2, "name": b.collana.nome}] if b.collana else []) + [{"@type": "ListItem", "position": 3 if b.collana else 2, "name": b.titolo}])}|tojson }}</script>
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": ([{"@type": "ListItem", "position": 1, "name": "Libri", "item": indirizzo ~ "libri"}] + ([{"@type": "ListItem", "position": 2, "name": b.collana.nome, "item": indirizzo ~ "collane/" ~ b.collana.slug}] if b.collana else []) + [{"@type": "ListItem", "position": 3 if b.collana else 2, "name": b.titolo}])}|tojson }}</script>
 <meta name="citation_title" content="{{ b.titolo }}">
 {% for a in b.cita.scholar %}<meta name="citation_author" content="{{ a }}">
 {% endfor %}{% if b.anno %}<meta name="citation_publication_date" content="{{ b.anno }}">{% endif %}
 <meta name="citation_isbn" content="{{ b.isbn }}">
 <meta name="citation_publisher" content="Volta la carta">
-{% if b.aperto %}<meta name="citation_pdf_url" content="{{ sito.url or sito.anteprima }}{{ b.aperto.pdf }}">{% endif %}
+{% if b.aperto %}<meta name="citation_pdf_url" content="{{ indirizzo }}{{ b.aperto.pdf }}">{% endif %}
 {% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">

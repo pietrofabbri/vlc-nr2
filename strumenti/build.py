@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import base64
 import csv
+import hashlib
 import json
 import os
 import re
@@ -156,6 +157,47 @@ def carica_libri(collane: list[dict], extra: dict) -> list[dict]:
     return libri
 
 
+# Robot che addestrano modelli: fuori. Quelli che cercano e citano le pagine restano ammessi.
+ADDESTRAMENTO = ("GPTBot", "ClaudeBot", "anthropic-ai", "CCBot", "Google-Extended", "Applebot-Extended",
+                 "meta-externalagent", "Bytespider", "cohere-training-data-crawler")
+
+
+def robots(staging: bool, base: str = "") -> str:
+    if staging:
+        return "User-agent: *\nDisallow: /\n"
+    testo = "".join(f"User-agent: {b}\n" for b in ADDESTRAMENTO) + "Disallow: /\n\nUser-agent: *\nAllow: /\n"
+    return testo + (f"\nSitemap: {base}sitemap.xml\n" if base else "")
+
+
+NON_INDICIZZATE = ("carrello.html", "senza-rete.html", "404.html")
+
+
+def rifinisci_edizioni(out: Path, base: str, staging: bool) -> None:
+    """Dopo le pagine della casa editrice: uso senza rete, robots, mappa del sito e llms.txt."""
+    pagine = [f.relative_to(out).as_posix() for f in sorted(out.rglob("*.html"))]
+    da_tenere = [p for p in pagine if not p.startswith("libri/")] + [
+        f.relative_to(out).as_posix() for f in sorted((out / "assets").rglob("*")) if f.suffix in (".css", ".js", ".woff2", ".json", ".svg")]
+    versione = hashlib.sha256(b"".join((out / f).read_bytes() for f in da_tenere)).hexdigest()[:12]
+    sw = (SRC / "templates" / "sw-edizioni.js").read_text(encoding="utf-8")
+    (out / "sw.js").write_text(sw.replace("__VERSIONE__", versione).replace("__FILE__", json.dumps(da_tenere)), encoding="utf-8")
+    (out / "robots.txt").write_text(robots(staging, base), encoding="utf-8")
+    if staging or not base:
+        return
+    voci = []
+    for p in pagine:
+        if p in NON_INDICIZZATE:
+            continue
+        html = (out / p).read_text(encoding="utf-8")
+        titolo = Markup(re.search(r"<title>(.*?)</title>", html, re.S)[1]).unescape().split(" · ")[0]
+        descrizione = Markup(re.search(r'name="description" content="(.*?)"', html, re.S)[1]).unescape()
+        voci.append((base + ("" if p == "index.html" else p[:-5]),  # Cloudflare Pages toglie «.html»
+                     titolo, descrizione))
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"<url><loc>{u}</loc></url>\n" for u, _, _ in voci) + "</urlset>\n", encoding="utf-8")
+    (out / "llms.txt").write_text("# Volta la carta edizioni\n\n> Casa editrice di Ferrara: manuali, tesi di dottorato, atti e libri di ricerca.\n\n## Pagine\n\n"
+        + "".join(f"- [{t}]({u}): {d}\n" for u, t, d in voci), encoding="utf-8")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--produzione", action="store_true")
@@ -215,7 +257,7 @@ def main() -> None:
                 return s["prova"] + percorso
             return ""
 
-        return {"dati": dati, "staging": staging, "sito": sito, "radice": radice, "portale": portale, "vai": vai,
+        return {"indirizzo": sito.get("url") or sito.get("anteprima", ""), "dati": dati, "staging": staging, "sito": sito, "radice": radice, "portale": portale, "vai": vai,
                 "rivela": lambda tipo, etichetta="", oggetto="", testo="", classe="rivela": rivela(recapiti, tipo, etichetta, oggetto, testo, classe),
                 "cifrato": offusca(recapiti["email"])}
 
@@ -247,6 +289,7 @@ def main() -> None:
             for c in collane:
                 (out / "collane" / f"{c['slug']}.html").write_text(
                     pagina_collana.render(pagina="collana", collana=c, **contesto(sito, "../")), encoding="utf-8")
+            rifinisci_edizioni(out, sito.get("url", ""), staging)
         if a.anteprima:  # pagina 404 propria, con percorsi assoluti
             (out / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(sito, "/")), encoding="utf-8")
             (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")

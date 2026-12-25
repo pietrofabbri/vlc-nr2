@@ -65,3 +65,6 @@
   }
   conta();
 })();
+
+// Copia delle pagine per leggerle senza rete (sw.js, scritto da build.py)
+try { navigator.serviceWorker.register(document.querySelector(".marchio").href.replace(/index\.html$/, "") + "sw.js").catch(function () {}); } catch (e) { /* browser senza service worker */ }

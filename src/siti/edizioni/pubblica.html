@@ -32,7 +32,13 @@
 
   <h2>Quanto costa</h2>
   <p>Si parte da <strong>{{ base|euro }}</strong>. Il prezzo cambia con pagine, copie, colore e lavoro sul testo: lo conferma l'editore, dopo aver visto il tuo progetto. Anche la parte a carico dell'autore si decide proposta per proposta, e la conosci prima di iniziare.</p>
-  <p>Libro di ricerca completo: <strong>{{ dati.ordini.pubblicare.libro_ricerca_completo|euro }}</strong>, con 100 copie, accesso aperto e DOI.</p>
+  <p>Libro di ricerca completo: <strong>{{ dati.ordini.pubblicare.libro_ricerca_completo|euro }}</strong>. Comprende:</p>
+  <ul>
+    <li><strong>100 copie stampate</strong></li>
+    <li><strong>Accesso aperto:</strong> chiunque può leggere il libro gratis online</li>
+    <li><strong>DOI:</strong> il codice che rende il libro rintracciabile e citabile</li>
+  </ul>
+  <p>L'e-book non è compreso.</p>
   <p>Ti serve un preventivo per l'ufficio acquisti? {% if vai(enti) %}<a class="collegamento" href="{{ vai(enti, 'preventivo.html') }}">Chiedilo sul sito per enti e aziende</a>{% endif %}</p>
 
   <h2 id="come">Come si lavora</h2>

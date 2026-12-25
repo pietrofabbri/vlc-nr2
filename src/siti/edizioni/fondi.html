@@ -25,17 +25,28 @@
     <p class="richiesta__aiuto">Indica quando ti serve il libro: calcoliamo l'ultimo giorno utile, contando cinque giorni lavorativi. Festività e chiusure non sono comprese: tieni un margine.</p>
     <div class="richiesta__campi"><label>Il libro mi serve entro<input type="date" id="serve"></label></div>
     <p id="visto" aria-live="polite"></p>
+    <p id="promemoria" hidden><a class="collegamento" download="visto-si-stampi.ics">Salva il promemoria nel calendario</a></p>
   </section>
   <p><a class="bottone" href="pubblica.html#proposta">Proponi il tuo libro</a></p>
 </div>
 {% endblock %}
 {% block script %}<script>
 document.getElementById("serve").addEventListener("input", function () {
-  var p = document.getElementById("visto");
+  var p = document.getElementById("visto"), promemoria = document.getElementById("promemoria");
+  promemoria.hidden = true;
   if (!this.value) { p.textContent = ""; return; }
   var d = new Date(this.value + "T12:00"), n = 5, oggi = new Date();
   while (n) { d.setDate(d.getDate() - 1); if (d.getDay() % 6) n--; }
   p.textContent = d < oggi ? "I tempi sono molto stretti: scrivici, vediamo insieme che cosa si può fare."
     : "Dai il «visto, si stampi» entro " + d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".";
+  if (d < oggi) return;
+  var giorno = function (x) { return x.getFullYear() + ("0" + (x.getMonth() + 1)).slice(-2) + ("0" + x.getDate()).slice(-2); };
+  var dopo = new Date(d); dopo.setDate(dopo.getDate() + 1);
+  var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Volta la carta edizioni//IT", "BEGIN:VEVENT",
+    "UID:visto-" + giorno(d) + "@voltalacarta", "DTSTAMP:" + oggi.toISOString().replace(/[-:]|\.\d+/g, ""),
+    "DTSTART;VALUE=DATE:" + giorno(d), "DTEND;VALUE=DATE:" + giorno(dopo), "SUMMARY:Ultimo giorno per il «visto\\, si stampi» del libro",
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Visto\\, si stampi", "TRIGGER:-P7D", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+  promemoria.firstElementChild.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+  promemoria.hidden = false;
 });
 </script>{% endblock %}

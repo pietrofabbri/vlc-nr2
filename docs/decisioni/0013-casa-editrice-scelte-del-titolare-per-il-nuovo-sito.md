@@ -47,5 +47,5 @@ Il titolare ha compilato la pagina decisionale del sito della casa editrice (92 
 - **Risposte successive del titolare (25 dicembre):** si parte da 700 €; il libro da 2.500 € comprende 100 copie, accesso aperto e DOI, senza e-book; i libri più richiesti sono quelli adottati nei corsi e li aggiorna il titolare; per i tre siti c'è un pannello di gestione unico.
 - ⚠️ Da chiarire: con quale criterio si passa dal costo di spedizione minimo al massimo. Finché manca, il carrello mostra l'intervallo.
 - ⚠️ Da fornire: copertine, anteprime, PDF ad accesso aperto con licenza, comitati scientifici.
-- ⚠️ Rimandati: moduli con invio diretto (Resend, Turnstile), Registro in automatico, DOI, editor dei testi, uso senza rete.
+- ⚠️ Rimandati: moduli con invio diretto (Resend, Turnstile), Registro in automatico, DOI, editor dei testi, avviso di chiusura con risposta automatica, elenchi esterni (Google Libri, OPAC, Merchant Center).
 - ⚠️ Pagine legali in bozza, da far verificare. La funzione di recesso online deve essere ben visibile (art. 54-bis del Codice del consumo): resta in ogni pagina.

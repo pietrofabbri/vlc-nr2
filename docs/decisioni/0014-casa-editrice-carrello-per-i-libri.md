@@ -30,4 +30,4 @@ La decisione 0002 escludeva il carrello per il timore dei resi. Nelle scelte del
 
 - ✅ Ordine più rapido, anche con più libri insieme.
 - ⚠️ Il diritto di recesso di 14 giorni vale come per ogni vendita a distanza.
-- ⚠️ Mancano il costo di spedizione in Italia e nell'Unione europea (`src/data/ordini.json`) e il collegamento al pagamento.
+- ⚠️ La spedizione è un intervallo (`src/data/ordini.json`): manca il criterio per scegliere l'importo. Manca anche il collegamento al pagamento.
