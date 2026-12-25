@@ -261,7 +261,9 @@
     i.onerror = function () { logo = null; detto.value = "sì, lo allego all'email"; attesa.hidden = false; attesa.textContent = "Questo file non si vede nell'anteprima, ma puoi allegarlo all'email."; };
     i.src = via;
   });
-  form.querySelector("[data-senza-logo]").addEventListener("click", function () { file.value = ""; logo = null; detto.value = ""; aggiorna(); });
+  var togli = form.querySelector("[data-senza-logo]");
+  file.addEventListener("change", function () { togli.hidden = !file.files.length; });
+  togli.addEventListener("click", function () { file.value = ""; logo = null; detto.value = ""; togli.hidden = true; file.focus(); aggiorna(); });
 
   document.querySelector("[data-salva]").addEventListener("click", function () {
     tela.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "anteprima-volta-la-carta.jpg"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }, "image/jpeg", 0.9);
