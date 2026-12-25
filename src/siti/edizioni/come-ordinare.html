@@ -14,7 +14,7 @@
 
   <h2>Le domande più frequenti</h2>
   <details class="domanda"><summary>Come pago?</summary><p>{% if dati.ordini.pagamento_attivo %}Online, al termine dell'ordine, su una pagina di pagamento protetta.{% else %}Il pagamento online sta per arrivare. Per ora il carrello prepara un'email: ti rispondiamo con il totale e le modalità di pagamento.{% endif %}</p></details>
-  <details class="domanda"><summary>Quanto costa la spedizione?</summary><p>{% for c in dati.ordini.consegna %}{{ c.nome }}: {% if c.prezzo is none %}costo da confermare{% elif c.prezzo == 0 %}gratuito{% else %}{{ c.prezzo|euro }} a ordine{% endif %}{% if not loop.last %}. {% endif %}{% endfor %}. Il costo compare nel carrello, prima di pagare.</p></details>
+  <details class="domanda"><summary>Quanto costa la spedizione?</summary><p>{% for c in dati.ordini.consegna %}{{ c.nome }}: {{ c|costo }}{% if not loop.last %}. {% endif %}{% endfor %}. Prima di pagare ti confermiamo l'importo esatto.</p></details>
   <details class="domanda"><summary>Come ricevo il libro?</summary><p>Lo ritiri in {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }} ({{ dati.bottega.orari }}), oppure lo spediamo all'indirizzo che indichi.</p></details>
   <details class="domanda"><summary>Spedite all'estero?</summary><p>Spediamo in Italia e nell'Unione europea. Fuori dall'Unione europea non vendiamo.</p></details>
   <details class="domanda"><summary>Posso restituire un libro?</summary><p>Sì, entro 14 giorni dalla consegna. Trovi condizioni e modulo nella pagina <a href="recesso.html">Recedere dal contratto qui</a>.</p></details>

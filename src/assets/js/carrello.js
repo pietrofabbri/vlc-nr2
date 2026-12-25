@@ -28,14 +28,14 @@
       form.hidden = !righe.length;
       document.querySelector("[data-vuoto]").hidden = righe.length > 0;
       var somma = righe.reduce(function (s, r) { return s + r.copie * r.prezzo; }, 0);
-      var scelta = form.querySelector("[name=consegna]:checked"), costo = scelta.dataset.costo;
+      var scelta = form.querySelector("[name=consegna]:checked"), costo = scelta.dataset.costo, max = Number(scelta.dataset.costoMax || 0);
       var spedire = scelta !== form.querySelector("[name=consegna]");
       var blocco = form.querySelector("[data-spedizione]");
       blocco.hidden = !spedire;
       blocco.querySelector("textarea").required = spedire;
       form.querySelector("[data-somma]").textContent = euro(somma);
-      form.querySelector("[data-consegna]").textContent = costo === "" ? "da confermare" : Number(costo) ? euro(Number(costo)) : "gratuita";
-      form.querySelector("[data-totale]").textContent = euro(somma + Number(costo || 0)) + (costo === "" ? " più spedizione" : "");
+      form.querySelector("[data-consegna]").textContent = costo === "" ? "da confermare" : max ? "da " + euro(Number(costo)) + " a " + euro(max) : Number(costo) ? euro(Number(costo)) : "gratuita";
+      form.querySelector("[data-totale]").textContent = max ? "da " + euro(somma + Number(costo)) + " a " + euro(somma + max) : euro(somma + Number(costo || 0)) + (costo === "" ? " più spedizione" : "");
       form.dataset.righe = righe.map(function (r) { return r.copie + " × " + r.titolo + " (ISBN " + r.isbn + "), " + euro(r.prezzo * r.copie); }).join("\n") +
         "\nTotale: " + form.querySelector("[data-totale]").textContent;
       form.querySelector(".richiesta__pronta").hidden = true; // l'email già preparata non vale più

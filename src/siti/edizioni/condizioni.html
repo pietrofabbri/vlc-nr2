@@ -8,9 +8,9 @@
   <h2>Chi vende</h2>
   <p>{{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}. P.IVA {{ dati.bottega.piva }}. Telefono: {{ rivela("tel") }}. Email: {{ rivela("mail") }}.</p>
   <h2>Prezzi e pagamento</h2>
-  <p>I prezzi dei libri sono in euro. Il costo di consegna e il totale compaiono prima dell'ordine.</p>
+  <p>I prezzi dei libri sono in euro. Ti confermiamo il costo di consegna e il totale prima del pagamento.</p>
   <h2>Consegna</h2>
-  <p>Ritiro gratuito in bottega oppure spedizione{% for c in dati.ordini.consegna if c.id == "italia" and c.prezzo %} in Italia ({{ c.prezzo|euro }} per ordine){% else %} in Italia{% endfor %} o nell'Unione europea. Non vendiamo fuori dall'Unione europea.</p>
+  <p>Ritiro gratuito in bottega oppure spedizione in Italia o nell'Unione europea. {% for c in dati.ordini.consegna if c.prezzo %}{{ c.nome }}: {{ c|costo }}. {% endfor %}L'importo esatto ti viene confermato prima del pagamento. Non vendiamo fuori dall'Unione europea.</p>
   <h2>Recesso</h2>
   <p>Hai 14 giorni dalla consegna per cambiare idea: <a class="collegamento" href="recesso.html">Recedere dal contratto qui</a>. I prodotti fatti su misura o personalizzati sono esclusi dal recesso.</p>
   <h2>Garanzia legale</h2>

@@ -29,7 +29,7 @@ Il titolare ha compilato la pagina decisionale del sito della casa editrice (92 
   - email: quella attuale (in `siti.json`), poi una casella «info» sul dominio nuovo;
   - prefisso ISBN attuale 979-12-82440 (i libri precedenti ne usano altri);
   - librerie: ordini diretti, senza distributore, con sconto riservato; la percentuale non si scrive sul sito;
-  - spedizione in Italia 10 € a ordine;
+  - spedizione da 6 a 10 € in Italia, da 15 a 20 € nell'Unione europea;
   - pagamento con gli stessi metodi del sito delle tesi, quando sarà attivo;
   - il sito non dice che tutto è stampato e rilegato in bottega: tirature grandi e cucitura a filo refe si fanno fuori;
   - proposte valutate dall'editore, con risposta entro 2 giorni; la parte a carico dell'autore si decide proposta per proposta.
@@ -44,7 +44,8 @@ Il titolare ha compilato la pagina decisionale del sito della casa editrice (92 
 ## Conseguenze
 
 - ✅ Il sito parla prima a chi compra un libro, poi a chi pubblica.
-- ⚠️ Da chiarire: prezzo di partenza (indicato sia 700 € sia 800 €), contenuto del libro da 2.500 €, pannello di gestione (indicato sia «solo email» sia un pannello per i tre siti), costo di spedizione nell'Unione europea, elenco dei libri più richiesti e adottati.
+- **Risposte successive del titolare (25 dicembre):** si parte da 700 €; il libro da 2.500 € comprende 100 copie, accesso aperto e DOI, senza e-book; i libri più richiesti sono quelli adottati nei corsi e li aggiorna il titolare; per i tre siti c'è un pannello di gestione unico.
+- ⚠️ Da chiarire: con quale criterio si passa dal costo di spedizione minimo al massimo. Finché manca, il carrello mostra l'intervallo.
 - ⚠️ Da fornire: copertine, anteprime, PDF ad accesso aperto con licenza, comitati scientifici.
 - ⚠️ Rimandati: moduli con invio diretto (Resend, Turnstile), Registro in automatico, DOI, editor dei testi, uso senza rete.
 - ⚠️ Pagine legali in bozza, da far verificare. La funzione di recesso online deve essere ben visibile (art. 54-bis del Codice del consumo): resta in ogni pagina.

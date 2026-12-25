@@ -44,6 +44,15 @@ def euro(valore: float) -> str:
     return f"{valore:.2f}".replace(".", ",") + " €"
 
 
+def costo(voce: dict) -> str:
+    """Costo di una consegna: importo, intervallo, gratuito o da confermare."""
+    if voce["prezzo"] is None:
+        return "costo da confermare"
+    if voce.get("prezzo_max"):
+        return f"da {euro(voce['prezzo'])} a {euro(voce['prezzo_max'])}"
+    return euro(voce["prezzo"]) if voce["prezzo"] else "gratuito"
+
+
 def offusca(testo: str) -> str:
     """Rovescia e codifica in base64: chi legge l'HTML senza eseguire il codice non vede il recapito."""
     return base64.b64encode(testo[::-1].encode("utf-8")).decode("ascii")
@@ -138,7 +147,7 @@ def carica_libri(collane: list[dict], extra: dict) -> list[dict]:
                               if (SRC / "assets" / "copertine" / f"{isbn}{e}").exists()), ""),
                 "adottato": isbn in extra["adottati"],
                 "esaurito": isbn in extra["esauriti"],
-                "rango": extra["richiesti"].index(isbn) + 1 if isbn in extra["richiesti"] else 9999,
+                "rango": extra["adottati"].index(isbn) + 1 if isbn in extra["adottati"] else 9999,
                 "anteprima": extra["anteprime"].get(isbn, ""),
                 "aperto": extra["accesso_aperto"].get(isbn),
             })
@@ -176,6 +185,7 @@ def main() -> None:
         lstrip_blocks=True,
     )
     env.filters["euro"] = euro
+    env.filters["costo"] = costo
     env.filters["url"] = lambda s: quote(s, safe="")
     staging = not a.produzione
     conti = []

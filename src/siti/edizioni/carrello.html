@@ -14,7 +14,7 @@
     <fieldset class="richiesta__scelta">
       <legend>Come ricevi i libri</legend>
       {% for c in dati.ordini.consegna %}
-      <label><input type="radio" name="consegna" value="{{ c.nome }}" data-etichetta="Consegna" data-costo="{{ '' if c.prezzo is none else c.prezzo }}"{% if loop.first %} checked{% endif %}> {{ c.nome }} · {% if c.prezzo is none %}costo da confermare{% elif c.prezzo == 0 %}gratuito{% else %}{{ c.prezzo|euro }}{% endif %}</label>
+      <label><input type="radio" name="consegna" value="{{ c.nome }}" data-etichetta="Consegna" data-costo="{{ '' if c.prezzo is none else c.prezzo }}" data-costo-max="{{ c.prezzo_max or '' }}"{% if loop.first %} checked{% endif %}> {{ c.nome }} · {{ c|costo }}</label>
       {% endfor %}
     </fieldset>
     <dl class="totali" aria-live="polite"><dt>Libri</dt><dd data-somma></dd><dt>Consegna</dt><dd data-consegna></dd><dt>Totale</dt><dd><strong data-totale></strong></dd></dl>
