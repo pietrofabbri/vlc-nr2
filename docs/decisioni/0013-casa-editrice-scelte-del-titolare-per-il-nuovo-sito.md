@@ -26,7 +26,7 @@ Il titolare ha compilato la pagina decisionale del sito della casa editrice (92 
 - **Aspetto:** contemporaneo, verde scuro, caratteri senza grazie, sempre chiaro.
 - **Dominio:** edizionivoltalacarta.it, da registrare.
 - **Dati fissi** (pagina «Dati fissi e scelte dei tre siti», 25 dicembre):
-  - email edizioni@voltalacarta.it, poi info@edizionivoltalacarta.it;
+  - email: quella attuale (in `siti.json`), poi una casella «info» sul dominio nuovo;
   - prefisso ISBN attuale 979-12-82440 (i libri precedenti ne usano altri);
   - librerie: ordini diretti, senza distributore, con sconto riservato; la percentuale non si scrive sul sito;
   - spedizione in Italia 10 € a ordine;
