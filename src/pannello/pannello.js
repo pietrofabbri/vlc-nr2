@@ -26,6 +26,7 @@
   function euro(n) { return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + " €"; }
   function quanti(n, uno, tanti) { return n + " " + (n === 1 ? uno : tanti); }
 
+  var FORMA_BOZZA = "ora-2"; // cambia quando cambia la forma dei dati: le bozze vecchie non si riaprono
   function bozza(scrivi) { // una sola voce in IndexedDB: con un argomento la scrive, senza la legge
     return new Promise(function (ok, no) {
       var a = indexedDB.open("pannello-enti", 1);
@@ -33,7 +34,7 @@
       a.onerror = function () { no(a.error); };
       a.onsuccess = function () {
         var t = a.result.transaction("bozza", scrivi === undefined ? "readonly" : "readwrite"), s = t.objectStore("bozza"), r;
-        r = scrivi === undefined ? s.get("ora") : scrivi === null ? s.delete("ora") : s.put(scrivi, "ora");
+        r = scrivi === undefined ? s.get(FORMA_BOZZA) : scrivi === null ? s.delete(FORMA_BOZZA) : s.put(scrivi, FORMA_BOZZA);
         t.oncomplete = function () { a.result.close(); ok(r.result); };
         t.onerror = t.onabort = function () { no(t.error); };
       };
