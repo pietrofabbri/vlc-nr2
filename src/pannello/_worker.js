@@ -1,13 +1,19 @@
 // Servizio del pannello del titolare (Cloudflare Pages). Risponde solo a /api/*.
-// Legge e salva i dati del sito nella repo con un solo commit; il commit fa ripartire la pubblicazione.
+// Legge e salva i dati dei tre siti nelle loro repo, con un commit per repo; il commit fa ripartire la pubblicazione.
 //
 // Segreti del progetto Cloudflare (li imposta l'Action, vedi pages.yml):
 //   PANNELLO_PASSWORD      almeno 16 caratteri
-//   PANNELLO_GITHUB_TOKEN  token della sola repo, con Contents in scrittura e Actions in lettura
+//   PANNELLO_GITHUB_TOKEN  token delle due repo qui sotto, con Contents in scrittura e Actions in lettura
 
-const REPO = "pietrofabbri/vlc-nr2";
+// Archivi: «siti» = aziende ed enti, casa editrice; «tesi» = sito delle tesi
+const REPO = { siti: "pietrofabbri/vlc-nr2", tesi: "pietrofabbri/rt-nr2" };
 const RAMO = "main";
-const DATI = ["forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti"];
+const DATI = {
+  siti: ["forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti", "libri", "collane", "ordini", "libri-extra"],
+  tesi: ["tesi"],
+};
+const FACOLTATIVI = ["ordini", "libri-extra", "tesi"]; // se il file o l'accesso manca, il pannello lo dice e il resto funziona
+const ARCHIVI = Object.keys(DATI);
 const FIRMA = "Pannello:"; // inizio dei messaggi di commit scritti dal pannello
 const ORE = 12;
 const MAX_FILE = 8 * 1024 * 1024;
@@ -55,8 +61,8 @@ async function entra(corpo, env) {
 }
 
 // ---- GitHub ----
-async function github(env, percorso, opzioni = {}) {
-  const r = await fetch(`https://api.github.com/repos/${REPO}${percorso && "/" + percorso}`, {
+async function github(env, archivio, percorso, opzioni = {}) {
+  const r = await fetch(`https://api.github.com/repos/${REPO[archivio]}${percorso && "/" + percorso}`, {
     method: opzioni.corpo ? opzioni.metodo || "POST" : "GET",
     headers: {
       Authorization: `Bearer ${env.PANNELLO_GITHUB_TOKEN}`,
@@ -67,30 +73,85 @@ async function github(env, percorso, opzioni = {}) {
     body: opzioni.corpo && JSON.stringify(opzioni.corpo),
   });
   if (r.ok) return opzioni.grezzo ? r : r.json();
-  if (r.status === 401 || r.status === 403) throw new Errore(502, "Il collegamento con GitHub è scaduto o non ha i permessi. Le modifiche restano in questo browser: va rinnovato il token.");
-  const e = new Errore(502, `GitHub non ha risposto come previsto (${r.status}). Le modifiche restano in questo browser: riprova tra qualche minuto.`);
+  const e = new Errore(502, r.status === 401 || r.status === 403
+    ? "Il collegamento con GitHub è scaduto o non ha i permessi. Le modifiche restano in questo browser: va rinnovato il token."
+    : `GitHub non ha risposto come previsto (${r.status}). Le modifiche restano in questo browser: riprova tra qualche minuto.`);
   e.github = r.status;
   throw e;
 }
 
-const percorsoDati = (nome) => `src/data/${nome}.json`;
-const cima = async (env) => (await github(env, `git/ref/heads/${RAMO}`)).object.sha;
+const percorsoDati = (nome) => nome === "libri" ? "src/data/libri.csv" : `src/data/${nome === "tesi" ? "catalogo" : nome}.json`;
 
-async function leggiDati(env, commit) {
-  const coppie = await Promise.all(DATI.map(async (n) => [n, await (await github(env, `contents/${percorsoDati(n)}?ref=${commit}`, { grezzo: true })).json()]));
-  return Object.fromEntries(coppie);
+// ---- Catalogo dei libri: nella repo è un CSV, nel pannello un elenco (stessa forma in strumenti/build.py) ----
+const COLONNE = ["isbn", "titolo", "autori", "anno", "prezzo_eur", "collana", "note"];
+const FUORI = "non acquistabile"; // la nota che toglie un libro dal sito
+const COPERTINA = /^copertina-(97[89]\d{10})(-[0-9a-f]{8})?\.jpg$/;
+
+function leggiCsv(testo) {
+  const righe = [[""]];
+  let dentro = false;
+  for (let i = 0; i < testo.length; i++) {
+    const c = testo[i], riga = righe[righe.length - 1];
+    if (c === '"' && dentro && testo[i + 1] === '"') { riga[riga.length - 1] += c; i++; }
+    else if (c === '"') dentro = !dentro;
+    else if (c === ";" && !dentro) riga.push("");
+    else if (c === "\n" && !dentro) righe.push([""]);
+    else if (c !== "\r" || dentro) riga[riga.length - 1] += c;
+  }
+  return righe.filter((r) => r.length > 1);
 }
 
-async function impronte(env, commit) { // percorso -> sha dei file di dati in un commit
-  const albero = await github(env, `git/trees/${commit}?recursive=1`);
+function daCsv(testo, copertine) {
+  const [testa, ...righe] = leggiCsv(testo);
+  return { libri: righe.map((r, i) => {
+    const x = Object.fromEntries(testa.map((k, j) => [k, r[j] ?? ""]));
+    return { id: x.isbn || "riga-" + i, isbn: x.isbn, titolo: x.titolo, autori: x.autori, anno: x.anno, prezzo: x.prezzo_eur === "" ? null : Number(x.prezzo_eur),
+      collana: x.collana, note: x.note, nascosto: x.note.includes(FUORI), foto: copertine.has(x.isbn) ? [{ file: `copertina-${x.isbn}.jpg`, testo: "" }] : [] };
+  }) };
+}
+
+function inCsv(d) {
+  const cella = (v) => /[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  return [COLONNE, ...d.libri.map((x) => {
+    let note = x.note || "";
+    if (x.nascosto && !note.includes(FUORI)) note = [note, FUORI].filter(Boolean).join(", ");
+    if (!x.nascosto && note.includes(FUORI)) note = note.split(", ").filter((n) => n !== FUORI).join(", ");
+    return [x.isbn, x.titolo, x.autori, x.anno, x.prezzo == null ? "" : x.prezzo === 0 ? "0" : x.prezzo.toFixed(2), x.collana, note].map((v) => String(v).replace(/\s+/g, " ").trim());
+  })].map((r) => r.map(cella).join(";")).join("\n") + "\n";
+}
+const inTesto = (nome, d) => nome === "libri" ? inCsv(d) : JSON.stringify(d, null, 1) + "\n";
+const cima = async (env, archivio) => (await github(env, archivio, `git/ref/heads/${RAMO}`)).object.sha;
+const seManca = (e) => { if (e.github === 404 || e.github === 403) return null; throw e; };
+
+async function leggiDati(env) {
+  const cime = {}, dati = {};
+  await Promise.all(ARCHIVI.map(async (a) => {
+    cime[a] = a === "tesi" ? await cima(env, a).catch(seManca) : await cima(env, a);
+    const copertine = a === "siti" ? await conCopertina(env, cime[a]) : null;
+    await Promise.all(DATI[a].map(async (n) => {
+      if (!cime[a]) { dati[n] = null; return; }
+      const letto = github(env, a, `contents/${percorsoDati(n)}?ref=${cime[a]}`, { grezzo: true }).then(async (r) => n === "libri" ? daCsv(await r.text(), copertine) : r.json());
+      dati[n] = await (FACOLTATIVI.includes(n) ? letto.catch(seManca) : letto);
+    }));
+  }));
+  return { commit: cime, dati };
+}
+
+async function conCopertina(env, commit) { // gli ISBN che hanno già una copertina
+  const albero = await github(env, "siti", `git/trees/${commit}?recursive=1`);
+  return new Set(albero.tree.map((x) => /^src\/assets\/copertine\/(97[89]\d{10})\.jpg$/.exec(x.path)?.[1]).filter(Boolean));
+}
+
+async function impronte(env, archivio, commit) { // percorso -> sha dei file di dati in un commit
+  const albero = await github(env, archivio, `git/trees/${commit}?recursive=1`);
   return Object.fromEntries(albero.tree.filter((x) => x.path.startsWith("src/data/")).map((x) => [x.path, x.sha]));
 }
 
-async function salva(env, base, voci, messaggio) {
-  const albero = await github(env, "git/trees", { corpo: { base_tree: base, tree: voci } });
-  const commit = await github(env, "git/commits", { corpo: { message: messaggio, tree: albero.sha, parents: [base] } });
+async function salva(env, archivio, base, voci, messaggio) {
+  const albero = await github(env, archivio, "git/trees", { corpo: { base_tree: base, tree: voci } });
+  const commit = await github(env, archivio, "git/commits", { corpo: { message: messaggio, tree: albero.sha, parents: [base] } });
   try {
-    await github(env, `git/refs/heads/${RAMO}`, { metodo: "PATCH", corpo: { sha: commit.sha, force: false } });
+    await github(env, archivio, `git/refs/heads/${RAMO}`, { metodo: "PATCH", corpo: { sha: commit.sha, force: false } });
   } catch (e) {
     if (e.github === 422) throw new Errore(409, "Il sito è stato aggiornato proprio ora da un'altra parte. Premi di nuovo «Pubblica».");
     throw e;
@@ -100,7 +161,23 @@ async function salva(env, base, voci, messaggio) {
 
 // ---- Controlli prima di salvare ----
 const elenco = (x) => Array.isArray(x);
+const numero = (n, minimo = 0) => typeof n === "number" && Number.isFinite(n) && n >= minimo;
+const isbn = (l) => elenco(l) && l.every((x) => /^97[89]\d{10}$/.test(x)) && new Set(l).size === l.length;
+const giorno = (x) => /^\d{4}-\d\d-\d\d$/.test(x);
 const FORMA = {
+  libri: (d) => elenco(d.libri) && d.libri.length > 0 && d.libri.every((x) => x.titolo.trim() && /^(97[89]\d{10})?$/.test(x.isbn) && (x.prezzo === null || numero(x.prezzo)) && ["autori", "anno", "collana"].every((k) => typeof x[k] === "string"))
+    && isbn(d.libri.map((x) => x.isbn).filter(Boolean)),
+  collane: (d) => elenco(d) && d.length > 0 && d.every((c) => /^[a-z0-9-]{1,80}$/.test(c.slug) && c.nome),
+  ordini: (d) => elenco(d.consegna) && d.consegna.every((c) => c.id && c.nome && (c.prezzo === null || numero(c.prezzo)) && (c.prezzo_max == null || numero(c.prezzo_max, c.prezzo ?? Infinity)))
+    && numero(d.pubblicare.prezzo_base, 1) && numero(d.pubblicare.libro_ricerca_completo, 1) && numero(d.pubblicare.risposta_giorni, 1),
+  "libri-extra": (d) => isbn(d.adottati) && isbn(d.esauriti),
+  tesi: (d) => d.finiture.length > 0 && d.finiture.every((f) => f.nome && numero(f.prezzo, 1))
+    && d.stampa.length > 0 && d.stampa.every((s, i) => numero(s.prezzo) && s.a >= s.da && (!i || s.da === d.stampa[i - 1].a + 1))
+    && numero(d.decoro.prezzo) && numero(d.spedizione.prezzo) && numero(d.abbinamento.prezzo_hex)
+    && d.consegna.find((c) => c.id === "corriere").prezzo === d.spedizione.prezzo
+    && d.finiture.every((f) => d.copertine.some((c) => c.finitura === f.nome && c.disponibile === true)) && d.copertine.every((c) => c.codice && c.nome && typeof c.disponibile === "boolean")
+    && Number.isInteger(d.ordini.ora_limite) && d.ordini.ora_limite >= 1 && d.ordini.ora_limite <= 23 && Number.isInteger(d.ordini.giorni_massimi_lavorazione) && numero(d.ordini.giorni_massimi_lavorazione, 1)
+    && elenco(d.chiusure) && d.chiusure.every((c) => giorno(c.dal) && giorno(c.al) && c.dal <= c.al),
   forniture: (d) => elenco(d.prodotti) && elenco(d.tempi) && typeof d.ordine_minimo === "number" && d.prodotti.every((p) =>
     /^[a-z0-9-]{1,80}$/.test(p.slug) && p.nome && elenco(p.foto) && elenco(p.voci) && elenco(p.enti) && elenco(p.faq) && elenco(p.domande))
     && new Set(d.prodotti.map((p) => p.slug)).size === d.prodotti.length,
@@ -124,7 +201,8 @@ function controllaFile(f) {
   const contenuto = String(f.contenuto || "");
   if (!m || !contenuto.startsWith(TIPI[m[1]][1]) || !/^[A-Za-z0-9+/]+=*$/.test(contenuto)) throw new Errore(400, `Il file «${f.nome}» non è una foto o un PDF leggibile. Toglilo e caricalo di nuovo.`);
   if (contenuto.length * 0.75 > MAX_FILE) throw new Errore(400, `Il file «${f.nome}» supera gli 8 MB. Caricane uno più leggero.`);
-  return `src/assets/${TIPI[m[1]][0]}/${f.nome}`;
+  const copertina = COPERTINA.exec(f.nome);
+  return copertina ? `src/assets/copertine/${copertina[1]}.jpg` : `src/assets/${TIPI[m[1]][0]}/${f.nome}`;
 }
 
 async function pubblica(corpo, env) {
@@ -132,53 +210,74 @@ async function pubblica(corpo, env) {
   if (!nomi.length) throw new Errore(400, "Non ci sono modifiche da pubblicare.");
   for (const n of nomi) {
     let valido = false;
-    try { valido = DATI.includes(n) && FORMA[n](corpo.dati[n]); } catch { /* forma sbagliata */ }
+    try { valido = ARCHIVI.some((a) => DATI[a].includes(n)) && FORMA[n](corpo.dati[n]); } catch { /* forma sbagliata */ }
     if (!valido) throw new Errore(400, `Nella sezione «${n}» manca un dato necessario, per esempio un nome o un titolo. Controllala e riprova.`);
   }
-  if (!/^[0-9a-f]{40}$/.test(corpo.base || "")) throw new Errore(400, "Ricarica il pannello e riprova.");
+  const archivi = ARCHIVI.filter((a) => nomi.some((n) => DATI[a].includes(n)));
+  if (archivi.some((a) => !/^[0-9a-f]{40}$/.test(corpo.base?.[a] || ""))) throw new Errore(400, "Ricarica il pannello e riprova.");
   const file = (corpo.file || []).map((f) => [controllaFile(f), f.contenuto]);
 
   // Un PDF privato si salva solo se la repo è privata: in una repo pubblica resterebbe leggibile nella cronologia
   const pubblici = new Set((corpo.dati.documenti?.documenti || []).filter((d) => d.pubblico).map((d) => d.file.split("/").pop()));
   const privato = (corpo.file || []).find((f) => f.nome.endsWith(".pdf") && !pubblici.has(f.nome));
-  if (privato && !(await github(env, "")).private) {
+  if (privato && !(await github(env, "siti", "")).private) {
     throw new Errore(409, "L'archivio del sito su GitHub è ancora pubblico: un documento privato lì sarebbe leggibile da chiunque. Rendi privato l'archivio, oppure togli il file, e pubblica di nuovo.");
   }
 
-  const testa = await cima(env);
-  if (testa !== corpo.base) {
-    const [prima, ora] = await Promise.all([impronte(env, corpo.base), impronte(env, testa)]);
-    const cambiati = nomi.filter((n) => prima[percorsoDati(n)] !== ora[percorsoDati(n)]);
-    if (cambiati.length) throw new Errore(409, "Qualcun altro ha pubblicato modifiche nella stessa sezione dopo che hai aperto il pannello. Apri «Versioni» e scegli «Riparti dal sito attuale».");
+  // Prima si controllano tutti gli archivi, poi si salva: uno scontro non lascia le modifiche a metà
+  const cime = Object.fromEntries(await Promise.all(archivi.map(async (a) => [a, await cima(env, a)])));
+  for (const a of archivi) {
+    if (cime[a] === corpo.base[a]) continue;
+    const [prima, ora] = await Promise.all([impronte(env, a, corpo.base[a]), impronte(env, a, cime[a])]);
+    if (nomi.some((n) => DATI[a].includes(n) && prima[percorsoDati(n)] !== ora[percorsoDati(n)])) throw new Errore(409, "Qualcun altro ha pubblicato modifiche nella stessa sezione dopo che hai aperto il pannello. Apri «Versioni» e scegli «Riparti dal sito attuale».");
   }
-  const voci = nomi.map((n) => ({ path: percorsoDati(n), mode: "100644", type: "blob", content: JSON.stringify(corpo.dati[n], null, 1) + "\n" }));
-  for (const [percorso, contenuto] of file) {
-    const blob = await github(env, "git/blobs", { corpo: { content: contenuto, encoding: "base64" } });
-    voci.push({ path: percorso, mode: "100644", type: "blob", sha: blob.sha });
+  const messaggi = corpo.messaggi || {}, commit = {}, salvati = [];
+  for (const a of archivi) {
+    try {
+      const suoi = nomi.filter((n) => DATI[a].includes(n));
+      const voci = suoi.map((n) => ({ path: percorsoDati(n), mode: "100644", type: "blob", content: inTesto(n, corpo.dati[n]) }));
+      for (const [percorso, contenuto] of a === "siti" ? file : []) {
+        const blob = await github(env, a, "git/blobs", { corpo: { content: contenuto, encoding: "base64" } });
+        voci.push({ path: percorso, mode: "100644", type: "blob", sha: blob.sha });
+      }
+      const messaggio = String(messaggi[a] || "modifiche al sito").replace(/\s+/g, " ").slice(0, 200);
+      commit[a] = await salva(env, a, cime[a], voci, `${FIRMA} ${messaggio}`);
+      salvati.push(...suoi);
+    } catch (e) {
+      if (!salvati.length || !(e instanceof Errore)) throw e;
+      return risposta({ commit, salvati, errore: "Una parte delle modifiche è salvata, quelle del sito delle tesi no: restano qui in attesa. Premi di nuovo «Pubblica» tra qualche minuto." });
+    }
   }
-  const messaggio = String(corpo.messaggio || "modifiche al sito").replace(/\s+/g, " ").slice(0, 200);
-  return risposta({ commit: await salva(env, testa, voci, `${FIRMA} ${messaggio}`) });
+  return risposta({ commit, salvati });
 }
 
 async function ripristina(corpo, env) {
-  if (!/^[0-9a-f]{40}$/.test(corpo.commit || "")) throw new Errore(400, "Versione non riconosciuta.");
-  const confronto = await github(env, `compare/${corpo.commit}...${RAMO}`);
+  const a = corpo.archivio;
+  if (!ARCHIVI.includes(a) || !/^[0-9a-f]{40}$/.test(corpo.commit || "")) throw new Errore(400, "Versione non riconosciuta.");
+  const confronto = await github(env, a, `compare/${corpo.commit}...${RAMO}`);
   if (!["ahead", "identical"].includes(confronto.status)) throw new Errore(400, "Questa versione non appartiene al sito.");
-  const [testa, vecchie] = await Promise.all([cima(env), impronte(env, corpo.commit)]);
-  const voci = DATI.filter((n) => vecchie[percorsoDati(n)]).map((n) => ({ path: percorsoDati(n), mode: "100644", type: "blob", sha: vecchie[percorsoDati(n)] }));
-  if (voci.length !== DATI.length) throw new Errore(400, "Questa versione è precedente al pannello e non si può ripristinare da qui.");
-  return risposta({ commit: await salva(env, testa, voci, `${FIRMA} ritorno a una versione precedente`) });
+  const [testa, vecchie] = await Promise.all([cima(env, a), impronte(env, a, corpo.commit)]);
+  const voci = DATI[a].filter((n) => vecchie[percorsoDati(n)]).map((n) => ({ path: percorsoDati(n), mode: "100644", type: "blob", sha: vecchie[percorsoDati(n)] }));
+  if (!voci.length || DATI[a].some((n) => !FACOLTATIVI.includes(n) && !vecchie[percorsoDati(n)])) throw new Errore(400, "Questa versione è precedente al pannello e non si può ripristinare da qui.");
+  return risposta({ commit: { [a]: await salva(env, a, testa, voci, `${FIRMA} ritorno a una versione precedente`) } });
 }
 
 async function storia(env) {
-  const commit = await github(env, `commits?sha=${RAMO}&path=src/data&per_page=60`);
-  return risposta(commit.filter((c) => c.commit.message.startsWith(FIRMA)).slice(0, 30)
-    .map((c) => ({ commit: c.sha, quando: c.commit.committer.date, cosa: c.commit.message.slice(FIRMA.length).trim() })));
+  const liste = await Promise.all(ARCHIVI.map(async (a) => {
+    const richiesta = github(env, a, `commits?sha=${RAMO}&path=src/data&per_page=60`);
+    const commit = await (a === "tesi" ? richiesta.catch(seManca) : richiesta) || [];
+    const miei = commit.filter((c) => c.commit.message.startsWith(FIRMA)).slice(0, 30);
+    const voci = miei.map((c, i) => ({ archivio: a, attuale: !i, commit: c.sha, quando: c.commit.committer.date, cosa: c.commit.message.slice(FIRMA.length).trim() }));
+    const prima = miei.length && miei.length < 30 && commit[commit.indexOf(miei[miei.length - 1]) + 1]; // per annullare anche la prima pubblicazione
+    if (prima) voci.push({ archivio: a, attuale: false, commit: prima.sha, quando: prima.commit.committer.date, cosa: "Com'era prima delle modifiche dal pannello" });
+    return voci;
+  }));
+  return risposta(liste.flat().sort((x, y) => y.quando.localeCompare(x.quando)));
 }
 
-async function esito(env, commit) {
-  if (!/^[0-9a-f]{40}$/.test(commit || "")) throw new Errore(400, "Versione non riconosciuta.");
-  const { workflow_runs: prove } = await github(env, `actions/workflows/pages.yml/runs?head_sha=${commit}&per_page=1`);
+async function esito(env, archivio, commit) {
+  if (!ARCHIVI.includes(archivio) || !/^[0-9a-f]{40}$/.test(commit || "")) throw new Errore(400, "Versione non riconosciuta.");
+  const { workflow_runs: prove } = await github(env, archivio, `actions/workflows/pages.yml/runs?head_sha=${commit}&per_page=1`);
   const p = prove[0];
   return risposta({ stato: !p || p.status !== "completed" ? "in corso" : p.conclusion === "success" ? "online" : p.conclusion === "cancelled" ? "superata" : "errore" });
 }
@@ -186,7 +285,8 @@ async function esito(env, commit) {
 async function file(env, nome) { // foto e PDF appena caricati, prima che il sito si aggiorni
   const m = /^[a-z0-9-]{1,100}\.(jpg|png|webp|pdf)$/.exec(nome || "");
   if (!m) throw new Errore(404, "File non trovato.");
-  const r = await github(env, `contents/src/assets/${TIPI[m[1]][0]}/${nome}?ref=${RAMO}`, { grezzo: true });
+  const copertina = COPERTINA.exec(nome);
+  const r = await github(env, "siti", `contents/src/assets/${copertina ? `copertine/${copertina[1]}.jpg` : `${TIPI[m[1]][0]}/${nome}`}?ref=${RAMO}`, { grezzo: true });
   const tipo = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf" }[m[1]];
   return new Response(r.body, { headers: { "Content-Type": tipo, "Cache-Control": "private, max-age=600", "X-Content-Type-Options": "nosniff" } });
 }
@@ -209,9 +309,9 @@ async function instrada(richiesta, env) {
   if (!dentro) throw new Errore(401, "Per sicurezza la sessione è scaduta. Entra di nuovo: le modifiche sono ancora qui.");
   switch (via) {
     case "POST esci": return risposta({ entrato: false }, 200, biscotto("", 0));
-    case "GET dati": { const commit = await cima(env); return risposta({ commit, dati: await leggiDati(env, commit) }); }
+    case "GET dati": return risposta(await leggiDati(env));
     case "GET storia": return storia(env);
-    case "GET esito": return esito(env, url.searchParams.get("commit"));
+    case "GET esito": return esito(env, url.searchParams.get("archivio"), url.searchParams.get("commit"));
     case "GET file": return file(env, url.searchParams.get("nome"));
     case "POST pubblica": return pubblica(corpo, env);
     case "POST ripristina": return ripristina(corpo, env);

@@ -165,3 +165,10 @@ fieldset { border: 0; padding: 0; margin: 0 0 1rem; } legend { padding: 0; margi
 .barra .spiega p { font-weight: 400; } .barra > .spiega { max-width: none; max-height: 45vh; overflow: auto; } .barra > .aiuto { margin: 0; }
 .aiuti details { border-top: 1px solid var(--riga); } .aiuti h2 + details { border-top: 0; } .aiuti summary { font-weight: 600; cursor: pointer; padding: .75rem 0; } .aiuti details p { margin-bottom: .7rem; }
 .entra details { margin-top: 1rem; } .entra summary { cursor: pointer; min-height: 1.75rem; }
+
+/* Menu per sito, libri e copertine */
+.gruppo { display: flex; justify-content: space-between; align-items: baseline; margin: .9rem .8rem .1rem; font-size: .85rem; font-weight: 650; color: var(--tenue); }
+.menu .gruppo a { display: inline; min-height: 0; padding: .2rem 0; font-size: .85rem; font-weight: 500; color: var(--blu); text-decoration: underline; } .menu .gruppo a:hover { background: none; }
+.elenco--libri .via > :not(.mosse) { opacity: 1; } .elenco--libri > li { grid-template-columns: minmax(0, 1fr) auto; } img.copertina { max-height: 16rem; max-width: 100%; border: 1px solid var(--riga); }
+.elenco--tinte .mosse { flex-wrap: wrap; gap: 0 1.5rem; } .elenco--tinte .mini { border: 1px solid var(--riga); }
+.griglia--fitta { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }

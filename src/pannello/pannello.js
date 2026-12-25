@@ -1,4 +1,4 @@
-// Pannello del titolare per il sito enti e aziende.
+// Pannello del titolare per i siti di Volta la carta: aziende ed enti, casa editrice, tesi.
 // Con il servizio /api (vedi _worker.js) legge e pubblica i dati della repo; senza, funziona in prova con dati.js.
 // Le modifiche restano in bozza nel browser (IndexedDB) finché non si preme «Pubblica».
 (function () {
@@ -6,7 +6,13 @@
   var GIORNI = [["lun", "Lunedì"], ["mar", "Martedì"], ["mer", "Mercoledì"], ["gio", "Giovedì"], ["ven", "Venerdì"], ["sab", "Sabato"], ["dom", "Domenica"]];
   var ENTI = [["biblioteche", "Biblioteche"], ["archivi", "Archivi"], ["comuni", "Comuni"], ["universita", "Università"], ["musei", "Musei"]];
   var TEMPI = [["programmata", "Programmata"], ["normale", "Normale"], ["urgente", "Urgente"]];
-  var MENU = [["inizio", "Inizio"], ["servizi", "Servizi e prezzi"], ["prodotti", "Quaderni, doni e aziende"], ["lavori", "Lavori eseguiti"], ["materiali", "Configuratore"], ["documenti", "Documenti"], ["testi", "Testi delle pagine"], ["orari", "Orari di apertura"], ["versioni", "Versioni"], ["aiuto", "Aiuto"]];
+  var MENU = [ // [gruppo, sito, voci]
+    ["", "", [["inizio", "Inizio"]]],
+    ["Aziende ed enti", "istituzioni", [["servizi", "Servizi e prezzi"], ["prodotti", "Quaderni, doni e aziende"], ["lavori", "Lavori eseguiti"], ["materiali", "Configuratore"], ["documenti", "Documenti"], ["testi", "Testi delle pagine"]]],
+    ["Casa editrice", "edizioni", [["libri", "Libri"], ["adottati", "Libri dei corsi"], ["collane", "Collane"], ["edizioni", "Spedizione e prezzi"]]],
+    ["Tesi", "tesi", [["tesi-prezzi", "Prezzi"], ["copertine", "Copertine"], ["tesi-tempi", "Tempi e chiusure"]]],
+    ["Per tutti", "", [["orari", "Orari di apertura"], ["versioni", "Versioni"], ["aiuto", "Aiuto"]]],
+  ];
   var API = "../api/";
 
   var S = { orig: null, dati: null, base: "", file: {}, prova: true, invio: false, stato: "" };
@@ -26,7 +32,7 @@
   function euro(n) { return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + " €"; }
   function quanti(n, uno, tanti) { return n + " " + (n === 1 ? uno : tanti); }
 
-  var FORMA_BOZZA = "ora-3"; // cambia quando cambia la forma dei dati: le bozze vecchie non si riaprono
+  var FORMA_BOZZA = "ora-4"; // cambia quando cambia la forma dei dati: le bozze vecchie non si riaprono
   function bozza(scrivi) { // una sola voce in IndexedDB: con un argomento la scrive, senza la legge
     return new Promise(function (ok, no) {
       var a = indexedDB.open("pannello-enti", 1);
@@ -79,11 +85,12 @@
   // ---- Che cosa è cambiato ----
   var NOMI = { nome: "Nome", titolo: "Titolo", breve: "Descrizione breve", risposta: "Presentazione", voci: "Che cosa comprende", foto: "Foto", nascosto: "Nascosto", mepa: "Sul MePA", aziende: "Per le aziende", enti: "Per gli enti", configura: "Nel configuratore", senza_tempi: "Senza tempi di consegna", domande: "Domande del modulo", faq: "Domande frequenti",
     codice: "Codice MePA", da: "Prezzo di partenza", programmata: "Consegna programmata", normale: "Consegna normale", urgente: "Consegna urgente", testo: "Testo", quantita: "Quantità", tempi: "Tempi", per: "Cliente senza nome", ente: "Tipo di cliente", autorizzato: "Nome autorizzato", prodotto: "Servizio", file: "File", scadenza: "Scadenza", pubblico: "Scaricabile dal sito", consiglio: "Consiglio",
-    attivo: "Attivo", dal: "Dal", al: "Al", sotto: "Sottotitolo", rapidi: "Rapidi e flessibili", in_evidenza: "Servizi in evidenza", intro: "Introduzione", punti: "Punti", fine_anno: "Date di fine anno", materiali: "Materiali", formati: "Formati", prima: "Ordine per le aziende", confermato: "Nel sito pubblico", servizio: "Servizio collegato" };
+    attivo: "Attivo", dal: "Dal", al: "Al", sotto: "Sottotitolo", rapidi: "Rapidi e flessibili", in_evidenza: "Servizi in evidenza", intro: "Introduzione", punti: "Punti", fine_anno: "Date di fine anno", materiali: "Materiali", formati: "Formati", prima: "Ordine per le aziende", confermato: "Nel sito pubblico", servizio: "Servizio collegato",
+    autori: "Autori", anno: "Anno", prezzo: "Prezzo", collana: "Collana", direzione: "Direzione", descrizione: "Descrizione", disponibile: "Disponibile", piu_scelto: "Tra i più scelti", isbn: "ISBN" };
   function inBreve(v, k) {
     if (v === null || v === undefined || v === "") return "vuoto";
     if (v === true) return "sì"; if (v === false) return "no";
-    if (k === "da" && typeof v === "number") return euro(v);
+    if (/^(da|prezzo)$/.test(k) && typeof v === "number") return euro(v);
     if (k === "foto") return quanti(v.length, "foto", "foto");
     if (Array.isArray(v)) return v.length ? v.map(function (x) { return typeof x === "string" ? x : x.domanda || x.etichetta || x.titolo || x.nome || "voce"; }).join("; ") : "vuoto";
     if (typeof v === "object") return "giorni" in v ? [v.giorni ? v.giorni + " giorni" : "", v.da != null ? "da " + euro(v.da) : "", v.a != null ? "a " + euro(v.a) : ""].filter(Boolean).join(", ") || "vuoto" : Object.values(v).filter(Boolean).map(function (x) { return /^\d{4}-/.test(x) ? data(x) : x; }).join("; ") || "vuoto";
@@ -96,18 +103,21 @@
   function cambi() {
     var fuori = [];
     [["forniture.prodotti", "slug", "Servizio", function (x) { return x.nome; }, "servizio-"], ["prodotti.prodotti", "slug", "Prodotto", function (x) { return x.nome || "senza nome"; }, "prodotto-"], ["prezzi.prodotti", "slug", "Prezzi", function (x) { return nomeServizio(x.slug); }, "servizio-"],
-      ["lavori.lavori", "id", "Lavoro", function (x) { return x.titolo || "senza titolo"; }, "lavoro-"], ["documenti.documenti", "id", "Documento", function (x) { return x.nome; }, "documenti"], ["enti.enti", "slug", "Pagina per", function (x) { return x.nome.toLowerCase(); }, "testi-enti"]].forEach(function (r) {
+      ["lavori.lavori", "id", "Lavoro", function (x) { return x.titolo || "senza titolo"; }, "lavoro-"], ["documenti.documenti", "id", "Documento", function (x) { return x.nome; }, "documenti"], ["enti.enti", "slug", "Pagina per", function (x) { return x.nome.toLowerCase(); }, "testi-enti"],
+      ["libri.libri", "id", "Libro", function (x) { return x.titolo || "senza titolo"; }, "libro-"], ["collane", "slug", "Collana", function (x) { return x.nome; }, "collane"], ["tesi.finiture", "nome", "Tesi, copertina", function (x) { return x.nome; }, "tesi-prezzi"], ["tesi.copertine", "codice", "Tesi, copertina", function (x) { return x.nome; }, "copertine"]].forEach(function (r) {
       var a = prendi(r[0], S.orig), b = prendi(r[0]), chiave = r[1];
+      if (!a || !b) return;
       var trova = function (l, x) { return l.findIndex(function (y) { return y[chiave] === x[chiave]; }); };
       var vai = function (x) { return r[4].endsWith("-") ? r[4] + x[chiave] : r[4]; };
       b.forEach(function (x) {
         var i = trova(a, x);
-        if (i < 0) { if (r[0] !== "prezzi.prodotti") fuori.push({ titolo: r[2] + " nuovo: " + r[3](x), vai: vai(x), campi: [], annulla: function () { b.splice(trova(b, x), 1); if (r[0] === "forniture.prodotti") pulisciServizio(x.slug); if (r[0] === "prodotti.prodotti") pulisciFila(x.slug); } }); }
+        if (i < 0) { if (r[0] !== "prezzi.prodotti") fuori.push({ titolo: r[2] + " nuovo: " + r[3](x), vai: vai(x), campi: [], annulla: function () { b.splice(trova(b, x), 1); if (r[0] === "forniture.prodotti") pulisciServizio(x.slug); if (r[0] === "prodotti.prodotti") pulisciFila(x.slug); if (r[0] === "libri.libri") pulisciLibro(x.isbn); } }); }
         else if (!uguale(a[i], x)) fuori.push({ titolo: r[2] + ": " + r[3](x), vai: vai(x), campi: differenze(a[i], x), annulla: function () { b[trova(b, x)] = copia(a[i]); } });
       });
       a.forEach(function (x, i) {
         if (trova(b, x) < 0 && r[0] !== "prezzi.prodotti") fuori.push({ titolo: r[2] + " eliminato: " + r[3](x), campi: [], annulla: function () {
           b.splice(i, 0, copia(x));
+          if (r[0] === "libri.libri" && S.dati["libri-extra"]) ["adottati", "esauriti"].forEach(function (k) { if (S.orig["libri-extra"][k].includes(x.isbn) && !S.dati["libri-extra"][k].includes(x.isbn)) S.dati["libri-extra"][k].push(x.isbn); });
           if (/^(forniture|prodotti)/.test(r[0]) && S.orig.testi.aziende.prima.includes(x.slug) && !S.dati.testi.aziende.prima.includes(x.slug)) S.dati.testi.aziende.prima.push(x.slug);
           if (r[0] !== "forniture.prodotti") return;
           var z = S.orig.prezzi.prodotti.find(function (y) { return y.slug === x.slug; });
@@ -117,7 +127,7 @@
         } });
       });
       var ordine = function (l, altra) { return l.filter(function (x) { return trova(altra, x) >= 0; }).map(function (x) { return x[chiave]; }); };
-      if (r[0] !== "prezzi.prodotti" && !uguale(ordine(a, b), ordine(b, a))) fuori.push({ titolo: "Nuovo ordine: " + { "forniture.prodotti": "servizi", "prodotti.prodotti": "prodotti", "lavori.lavori": "lavori", "documenti.documenti": "documenti", "enti.enti": "pagine" }[r[0]], campi: [], annulla: function () {
+      if (r[0] !== "prezzi.prodotti" && !uguale(ordine(a, b), ordine(b, a))) fuori.push({ titolo: "Nuovo ordine: " + { "forniture.prodotti": "servizi", "prodotti.prodotti": "prodotti", "lavori.lavori": "lavori", "documenti.documenti": "documenti", "enti.enti": "pagine", "libri.libri": "libri", collane: "collane", "tesi.finiture": "copertine", "tesi.copertine": "copertine" }[r[0]], campi: [], annulla: function () {
         var pos = a.map(function (x) { return x[chiave]; });
         b.sort(function (x, y) { return (pos.indexOf(x[chiave]) + 1 || 999) - (pos.indexOf(y[chiave]) + 1 || 999); });
       } });
@@ -132,9 +142,32 @@
     singolo("testi.home", "Pagina iniziale", "testi-home"); singolo("testi.aziende", "Pagina Aziende", "testi-aziende"); singolo("testi.servizi", "Pagina Servizi", "testi-servizi"); singolo("testi.pa", "Acquisti per la PA", "testi-pa"); singolo("testi.chi_siamo", "Chi siamo", "testi-chi-siamo"); singolo("configuratore", "Configuratore", "materiali");
     if (!uguale(S.orig.bottega.orari, S.dati.bottega.orari)) fuori.push({ titolo: "Orari di apertura", vai: "orari", campi: GIORNI.filter(function (g) { return !uguale(S.orig.bottega.orari[g[0]], S.dati.bottega.orari[g[0]]); }).map(function (g) { return { nome: g[1], prima: S.orig.bottega.orari[g[0]].join(" e ") || "chiuso", dopo: S.dati.bottega.orari[g[0]].join(" e ") || "chiuso" }; }), annulla: function () { S.dati.bottega.orari = copia(S.orig.bottega.orari); } });
     singolo("avviso", "Avviso di chiusura", "inizio");
+    if (S.orig.ordini && S.dati.ordini) {
+      S.dati.ordini.consegna.forEach(function (c, i) { singolo("ordini.consegna." + i + ".prezzo", c.nome + ", da", "edizioni"); singolo("ordini.consegna." + i + ".prezzo_max", c.nome + ", a", "edizioni"); });
+      EDITORIA.forEach(function (x) { singolo("ordini.pubblicare." + x[0], "Casa editrice: " + x[1].toLowerCase(), "edizioni"); });
+    }
+    if (S.orig["libri-extra"] && S.dati["libri-extra"]) [["adottati", "Libri dei corsi"], ["esauriti", "Libri esauriti"]].forEach(function (k) {
+      var p = "libri-extra." + k[0], a = prendi(p, S.orig), b = prendi(p), titoli = function (l) { return l.map(titoloLibro).join("; ") || "nessuno"; };
+      if (!uguale(a, b)) fuori.push({ titolo: k[1], vai: k[0] === "adottati" ? "adottati" : "libri", campi: [{ nome: "Elenco", prima: titoli(a), dopo: titoli(b) }], annulla: function () { metti(p, copia(a)); } });
+    });
+    if (S.orig.tesi && S.dati.tesi) {
+      S.dati.tesi.stampa.forEach(function (s, i) { singolo("tesi.stampa." + i + ".prezzo", "Tesi, stampa da " + s.da + " a " + s.a + " facciate", "tesi-prezzi"); });
+      TESI.forEach(function (x) { singolo(x[0], "Tesi: " + x[1].toLowerCase(), x[2]); });
+      var chiusi = function (l) { return l.map(function (c) { return data(c.dal) + " – " + data(c.al); }).join("; ") || "nessuna"; };
+      if (!uguale(S.orig.tesi.chiusure, S.dati.tesi.chiusure)) fuori.push({ titolo: "Tesi: giorni di chiusura", vai: "tesi-tempi", campi: [{ nome: "Chiusure", prima: chiusi(S.orig.tesi.chiusure), dopo: chiusi(S.dati.tesi.chiusure) }], annulla: function () { S.dati.tesi.chiusure = copia(S.orig.tesi.chiusure); } });
+    }
     return fuori;
   }
   function pulisciFila(s) { S.dati.testi.aziende.prima = S.dati.testi.aziende.prima.filter(function (x) { return x !== s; }); }
+  var EDITORIA = [["prezzo_base", "Prezzo di partenza per pubblicare", "€"], ["libro_ricerca_completo", "Libro di ricerca completo", "€"], ["risposta_giorni", "Giorni per rispondere a una proposta", "gg"]];
+  var TESI = [["tesi.decoro.prezzo", "Cornice decorativa", "tesi-prezzi"], ["tesi.abbinamento.prezzo_hex", "Colore esatto del vestito", "tesi-prezzi"], ["tesi.spedizione.prezzo", "Spedizione", "tesi-prezzi"], ["tesi.ordini.ora_limite", "Ora limite", "tesi-tempi"], ["tesi.ordini.giorni_massimi_lavorazione", "Giorni massimi di lavorazione", "tesi-tempi"], ["tesi.bottega.orari", "Orari di ritiro", "tesi-tempi"]];
+  function allineaTesi() { // nel sito delle tesi spedizione e orari sono scritti in due punti
+    var t = S.dati.tesi; if (!t) return;
+    t.consegna.forEach(function (c) { if (c.id === "corriere") c.prezzo = t.spedizione.prezzo; if (c.id === "ritiro") c.nota = t.bottega.indirizzo.split(",")[0] + ", orari " + t.bottega.orari; });
+  }
+  function titoloLibro(n) { var x = S.dati.libri.libri.concat(S.orig.libri.libri).find(function (y) { return y.isbn === n; }); return x ? x.titolo : n; }
+  function pulisciLibro(n) { var e = S.dati["libri-extra"]; if (e) ["adottati", "esauriti"].forEach(function (k) { e[k] = e[k].filter(function (x) { return x !== n; }); }); }
+  function isbnGiusto(n) { return /^97[89]\d{10}$/.test(n) && n.split("").reduce(function (s, c, i) { return s + c * (i % 2 ? 3 : 1); }, 0) % 10 === 0; }
   function pulisciServizio(s) {
     pulisciFila(s);
     S.dati.prodotti.prodotti.forEach(function (a) { if (a.servizio === s) a.servizio = "altro"; });
@@ -166,6 +199,30 @@
       if (!m.colori.length) aggiungi("«" + m.nome + "» non ha colori.", "materiali");
       m.colori.forEach(function (c) { if (!c.nome.trim() || !c.foto) aggiungi("«" + m.nome + "», " + (c.nome || "colore senza nome") + ": mancano il nome o la foto.", "materiali"); });
     });
+    S.dati.libri.libri.forEach(function (l, i) {
+      var v = "libro-" + l.id, nome = l.titolo.trim() || "Un libro";
+      if (!l.titolo.trim()) aggiungi("Un libro non ha il titolo.", v);
+      if (l.isbn && !isbnGiusto(l.isbn)) aggiungi("«" + nome + "»: l'ISBN non è giusto. Sono 13 cifre, senza trattini.", v);
+      else if (l.isbn && S.dati.libri.libri.findIndex(function (x) { return x.isbn === l.isbn; }) < i) aggiungi("«" + nome + "» ha lo stesso ISBN di un altro libro.", v);
+      if (l.anno && !/^(\d{4}|n\.d\.)$/.test(l.anno)) aggiungi("«" + nome + "»: l'anno va scritto con quattro cifre.", v);
+    });
+    if (S.dati.ordini) {
+      S.dati.ordini.consegna.forEach(function (c) { if (c.prezzo_max != null && (c.prezzo == null || c.prezzo_max < c.prezzo)) aggiungi(c.nome + ": il secondo importo è più basso del primo, o manca il primo.", "edizioni"); });
+      EDITORIA.forEach(function (x) { if (!(S.dati.ordini.pubblicare[x[0]] >= 1)) aggiungi("Casa editrice: manca «" + x[1] + "».", "edizioni"); });
+    }
+    var t = S.dati.tesi;
+    if (t) {
+      t.finiture.forEach(function (f) {
+        if (!(f.prezzo >= 1)) aggiungi("Tesi: manca il prezzo della copertina «" + f.nome + "».", "tesi-prezzi");
+        if (!t.copertine.some(function (c) { return c.finitura === f.nome && c.disponibile; })) aggiungi("Tesi: «" + f.nome + "» non ha più nessun colore disponibile. Lasciane almeno uno.", "copertine-" + slug(f.nome));
+      });
+      t.stampa.forEach(function (s) { if (s.prezzo == null) aggiungi("Tesi: manca il prezzo della stampa da " + s.da + " a " + s.a + " facciate.", "tesi-prezzi"); });
+      TESI.slice(0, 3).forEach(function (x) { if (prendi(x[0]) == null) aggiungi("Tesi: manca il prezzo di «" + x[1] + "». Se è gratis scrivi 0.", x[2]); });
+      if (!(Number.isInteger(t.ordini.ora_limite) && t.ordini.ora_limite >= 1 && t.ordini.ora_limite <= 23)) aggiungi("Tesi: l'ora limite è un numero intero da 1 a 23.", "tesi-tempi");
+      if (!(Number.isInteger(t.ordini.giorni_massimi_lavorazione) && t.ordini.giorni_massimi_lavorazione >= 1)) aggiungi("Tesi: i giorni di lavorazione sono almeno 1.", "tesi-tempi");
+      if (!t.bottega.orari.trim()) aggiungi("Tesi: mancano gli orari di ritiro.", "tesi-tempi");
+      t.chiusure.forEach(function (c) { if (!c.dal || !c.al || c.al < c.dal) aggiungi("Tesi: una chiusura non ha tutte e due le date, o la fine viene prima dell'inizio.", "tesi-tempi"); });
+    }
     return e.concat(problemiAvviso());
   }
   function problemiAvviso() { var a = S.dati.avviso; return a.attivo && a.dal && a.al && a.al < a.dal ? [{ testo: "Avviso di chiusura: la data di fine viene prima di quella di inizio.", vai: "inizio" }] : a.attivo && !a.testo.trim() ? [{ testo: "Avviso di chiusura: manca il testo.", vai: "inizio" }] : []; }
@@ -251,6 +308,8 @@
     n = S.dati.documenti.documenti; var limite = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
     f(n.filter(function (d) { return !d.generato && d.pubblico && !d.file; }), "Documento da caricare", "Documenti da caricare", "documenti");
     f(n.filter(function (d) { return d.file && d.scadenza && d.scadenza <= limite; }), "Documento scaduto o in scadenza entro un mese", "Documenti scaduti o in scadenza entro un mese", "documenti");
+    if (S.dati.ordini) f(S.dati.ordini.consegna.filter(function (c) { return c.prezzo == null; }), "Costo di spedizione dei libri", "Costi di spedizione dei libri", "edizioni");
+    if (S.dati.tesi && !S.dati.tesi.chiusure.some(function (c) { return c.al >= oggi(); })) m.push(["Prossimi giorni di chiusura per le tesi", 0, "tesi-tempi"]);
     var fa = S.dati.testi.pa.fine_anno; if (!fa.preventivo || !fa.ordine || !fa.consegna) m.push(["Date per i lavori di fine anno", 0, "testi-pa"]);
     return m;
   }
@@ -259,8 +318,8 @@
     inizio: function () {
       var a = S.dati.avviso, m = mancanti(), acceso = S.orig.avviso.attivo;
       return testata("Che cosa vuoi fare?", "Prova pure: il sito cambia solo quando premi «Pubblica».", link("aiuto", "Domande e casi particolari", "b b2"), "inizio") +
-        '<div class="scorciatoie">' + link("listino", "Cambiare i prezzi<span>Tutti i servizi in una tabella</span>") + link("servizi", "Modificare un servizio<span>Foto, testi, dove compare</span>") + link("fila", "Scegliere che cosa vedono le aziende<span>Prodotti in prima fila</span>") + '<a href="#lavori" data-a="nuovo-lavoro">Aggiungere un lavoro<span>Foto, quantità e tempi</span></a>' + link("documenti", "Caricare un documento<span>DURC, visura, dichiarazioni</span>") + "</div>" +
-        '<section class="scheda chiusa' + (acceso ? " si" : "") + '">' + capo("<h2>" + (acceso ? "L'avviso di chiusura è acceso" : "La bottega chiude per qualche giorno?") + "</h2>", "avviso") + "<p>" + (acceso ? "Chi apre il sito legge il tuo avviso" + (S.orig.avviso.dal || S.orig.avviso.al ? " nei giorni indicati." : ".") : "Con un clic compare un avviso in cima a tutte le pagine del sito.") + "</p>" +
+        '<div class="scorciatoie">' + link("listino", "Cambiare i prezzi<span>Tutti i servizi in una tabella</span>") + link("servizi", "Modificare un servizio<span>Foto, testi, dove compare</span>") + link("fila", "Scegliere che cosa vedono le aziende<span>Prodotti in prima fila</span>") + '<a href="#lavori" data-a="nuovo-lavoro">Aggiungere un lavoro<span>Foto, quantità e tempi</span></a>' + link("documenti", "Caricare un documento<span>DURC, visura, dichiarazioni</span>") + link("adottati", "Segnare i libri dei corsi<span>Casa editrice, i più richiesti</span>") + link("tesi-prezzi", "Cambiare i prezzi delle tesi<span>Copertine, stampa, spedizione</span>") + link("tesi-tempi", "Segnare le chiusure per le tesi<span>Il sito calcola le date giuste</span>") + "</div>" +
+        '<section class="scheda chiusa' + (acceso ? " si" : "") + '">' + capo("<h2>" + (acceso ? "L'avviso di chiusura è acceso" : "La bottega chiude per qualche giorno?") + "</h2>", "avviso") + "<p>" + (acceso ? "Chi apre il sito legge il tuo avviso" + (S.orig.avviso.dal || S.orig.avviso.al ? " nei giorni indicati." : ".") : "Con un clic compare un avviso in cima al sito per aziende ed enti. Per le tesi segna anche i giorni in «Tempi e chiusure».") + "</p>" +
         '<div class="griglia">' + campo("data", "avviso.dal", "Dal", { nota: "Facoltativo" }) + campo("data", "avviso.al", "Al", { nota: "Facoltativo: dopo questa data sparisce da solo" }) + "</div>" + campo("area", "avviso.testo", "Che cosa leggono i visitatori") +
         '<div class="riga">' + (acceso ? b("avviso", "no", "Siamo tornati: spegni l'avviso", "") + b("avviso", "si", "Aggiorna l'avviso") : b("avviso", "si", "Siamo via: accendi l'avviso", "")) + "</div>" +
         '<p class="tenue" style="margin-top:.8rem">Va online subito, senza pubblicare le altre modifiche. La risposta automatica alle email si aggiungerà qui quando la posta sarà collegata al sito.</p></section>' +
@@ -367,6 +426,54 @@
       if (!T[q]) q = "home";
       return testata("Testi delle pagine", ["enti", "condizioni"].includes(q) ? "" : g, "", "testi") + '<nav class="schede" aria-label="Pagine">' + Object.keys(T).map(function (k) { return '<a href="#testi-' + k + '"' + (k === q ? ' aria-current="page"' : "") + ">" + T[k][0] + "</a>"; }).join("") + '</nav><section class="scheda">' + T[q][1]() + "</section>";
     },
+    libri: function () {
+      var l = S.dati.libri.libri, x = S.dati["libri-extra"], ordine = l.map(function (_, i) { return i; }).sort(function (a, b) { return (Number(l[b].anno) || 0) - (Number(l[a].anno) || 0) || l[a].titolo.localeCompare(l[b].titolo, "it"); });
+      return testata("Libri", "Dal più recente. " + quanti(l.length, "libro", "libri") + " in catalogo.", b("nuovo-libro", "", "+ Nuovo libro", ""), "libri") + '<div class="campo"><label for="filtro-libri">Trova un libro</label><input id="filtro-libri" type="search" autocomplete="off" placeholder="Titolo, autore, collana o ISBN"></div><ul class="elenco elenco--libri" id="elenco-libri">' + ordine.map(function (i) {
+        var y = l[i], et = (y.nascosto ? ' <span class="et">nascosto</span>' : "") + (!y.isbn ? ' <span class="et g">senza ISBN, non è sul sito</span>' : "") + (x && x.adottati.includes(y.isbn) ? ' <span class="et v">nei corsi</span>' : "") + (x && x.esauriti.includes(y.isbn) ? ' <span class="et r">esaurito</span>' : "");
+        return '<li class="' + (y.nascosto ? "via" : "") + '" data-cerca="' + esc(piana([y.titolo, y.autori, y.collana, y.isbn, y.anno].join(" "))) + '"><div><h3>' + link("libro-" + y.id, esc(y.titolo) || "Senza titolo") + '</h3><p class="tenue">' + esc([y.autori, y.anno, y.prezzo ? euro(y.prezzo) : "", y.collana].filter(Boolean).join(" · ")) + et + "</p></div></li>";
+      }).join("") + "</ul>";
+    },
+    libro: function (id) {
+      var i = S.dati.libri.libri.findIndex(function (x) { return x.id === id; });
+      if (i < 0) return testata("Questo libro non c'è più") + link("libri", "Torna ai libri", "b");
+      var P = "libri.libri." + i, x = prendi(P), prima = S.orig.libri.libri.find(function (y) { return y.id === id; }), ok = isbnGiusto(x.isbn), collane = S.dati.collane.map(function (c) { return [c.nome, c.nome]; }).concat([["Non indicata", "Nessuna"]]);
+      if (!collane.some(function (c) { return c[0] === x.collana; })) collane.push([x.collana, x.collana || "Da scegliere"]);
+      return link("libri", "← Tutti i libri", "torna") + testata(x.titolo || "Nuovo libro", "", b("togli-libro", id, "Elimina", "b3 no")) + '<section class="scheda">' + campo("testo", P + ".titolo", "Titolo") + campo("testo", P + ".autori", "Autori", { es: "Nome Cognome, Nome Cognome", nota: "Separati da virgole. Per i curatori aggiungi (cur.) alla fine." }) + '<div class="griglia">' + campo("testo", P + ".anno", "Anno") + campo("numero", P + ".prezzo", "Prezzo") + campo("scelta", P + ".collana", "Collana", { voci: collane }) +
+        (prima && prima.isbn ? '<div class="campo"><span class="nome">ISBN</span><span>' + esc(x.isbn) + "</span></div>" : campo("isbn", P + ".isbn", "ISBN", { nota: "13 cifre. Senza, il libro non va sul sito." })) + "</div></section>" +
+        '<section class="scheda">' + capo("<h2>Sul sito</h2>", "libro-sito") + campo("si", P + ".nascosto", "Visibile sul sito", { rovescio: true }) + (!S.dati["libri-extra"] ? "" : ok ? pillole("libri-extra.adottati", "Corsi", [[x.isbn, "Adottato in un corso"]], "Va fra i primi del catalogo.") + pillole("libri-extra.esauriti", "Disponibilità", [[x.isbn, "Esaurito"]], "Toglie il pulsante «Ordina».") : '<p class="tenue">Con l\'ISBN potrai segnarlo fra i libri dei corsi.</p>') + "</section>" +
+        '<section class="scheda">' + capo("<h2>Copertina</h2>", "copertina") + (x.foto[0] ? '<p>' + img(x.foto[0], "copertina") + "</p>" : "") + (ok ? '<label class="carica"><input type="file" accept="image/*" data-copertina-in="' + P + '">' + (x.foto[0] ? "Cambia la copertina" : "+ Aggiungi la copertina") + "<small>Senza, il sito ne disegna una con titolo e autori</small></label>" : '<p class="tenue">Prima scrivi l\'ISBN.</p>') + "</section>";
+    },
+    adottati: function () {
+      var x = S.dati["libri-extra"]; if (!x) return assente("Libri dei corsi", "edizioni");
+      var fuori = S.dati.libri.libri.filter(function (y) { return y.isbn && !y.nascosto && !x.adottati.includes(y.isbn); }).sort(function (a, c) { return a.titolo.localeCompare(c.titolo, "it"); });
+      return testata("Libri dei corsi", "I libri adottati quest'anno sono anche i più richiesti: aprono il catalogo in questo ordine.", "", "adottati") + (x.adottati.length ? '<ol class="elenco elenco--libri fila">' + x.adottati.map(function (n, i) {
+        var y = S.dati.libri.libri.find(function (z) { return z.isbn === n; });
+        return "<li><div><h3>" + (i + 1) + ". " + (y ? link("libro-" + y.id, esc(y.titolo)) : esc(n)) + '</h3><p class="tenue">' + esc(y ? y.autori : "") + "</p></div>" + mosse("libri-extra.adottati", i, x.adottati.length, y ? y.titolo : n) + "</li>";
+      }).join("") + "</ol>" : '<section class="scheda"><p>Nessun libro segnato: il catalogo parte dai più recenti.</p></section>') + '<form class="scheda" id="adotta"><div class="campo"><label for="adotta-quale">Aggiungi un libro</label><select id="adotta-quale" required><option value="">Scegli dal catalogo</option>' + fuori.map(function (y) { return '<option value="' + y.isbn + '">' + esc(y.titolo + (y.autori ? ", " + y.autori : "")) + "</option>"; }).join("") + '</select></div><button class="b b2">Aggiungi</button></form>' + (x.adottati.length ? b("svuota-corsi", "", "Anno nuovo: svuota l'elenco", "b3 no") : "");
+    },
+    collane: function () {
+      return testata("Collane", "Nome e indirizzo della pagina restano fissi, per non rompere i collegamenti.", "", "collane") + S.dati.collane.map(function (c, i) { return '<section class="scheda"><h2>' + esc(c.nome) + "</h2>" + campo("testo", "collane." + i + ".direzione", "Direzione") + campo("area", "collane." + i + ".descrizione", "Descrizione") + "</section>"; }).join("");
+    },
+    edizioni: function () {
+      var o = S.dati.ordini; if (!o) return assente("Spedizione e prezzi", "edizioni");
+      return testata("Spedizione e prezzi", "", "", "edizioni") + '<section class="scheda">' + capo("<h2>Spedizione dei libri</h2>", "spedizione-libri") + o.consegna.map(function (c, i) { return c.id === "ritiro" ? "" : "<h3>" + esc(c.nome) + '</h3><div class="griglia">' + campo("numero", "ordini.consegna." + i + ".prezzo", "Da") + campo("numero", "ordini.consegna." + i + ".prezzo_max", "A", { nota: "Vuoto, se il costo è uno solo" }) + "</div>"; }).join("") + '</section><section class="scheda"><h2>Pubblicare con noi</h2><div class="griglia">' + EDITORIA.map(function (x) { return campo("numero", "ordini.pubblicare." + x[0], x[1], { unita: x[2] }); }).join("") + "</div></section>";
+    },
+    "tesi-prezzi": function () {
+      var t = S.dati.tesi; if (!t) return assente("Prezzi delle tesi", "tesi");
+      return testata("Prezzi delle tesi", "Importi a copia. Il sito rifà i conti da solo.", "", "tesi-prezzi") + '<section class="scheda">' + capo("<h2>Copertina</h2>", "tesi.finiture") + '<div class="griglia griglia--fitta">' + t.finiture.map(function (f, i) { return campo("numero", "tesi.finiture." + i + ".prezzo", f.nome); }).join("") + '</div></section><section class="scheda">' + capo("<h2>Stampa, per numero di facciate</h2>", "tesi.stampa") + '<div class="griglia griglia--fitta">' + t.stampa.map(function (s, i) { return campo("numero", "tesi.stampa." + i + ".prezzo", "Da " + s.da + " a " + s.a); }).join("") + '</div></section><section class="scheda"><h2>In più</h2><div class="griglia">' + campo("numero", TESI[0][0], TESI[0][1], { nota: "A copia" }) + campo("numero", TESI[1][0], TESI[1][1], { nota: "A copia" }) + campo("numero", TESI[2][0], TESI[2][1], { nota: "Per ordine" }) + "</div></section>";
+    },
+    copertine: function (q) {
+      var t = S.dati.tesi; if (!t) return assente("Copertine delle tesi", "tesi");
+      var f = t.finiture.find(function (x) { return slug(x.nome) === q; }) || t.finiture[0];
+      return testata("Copertine delle tesi", "Spegni un colore quando finisce, riaccendilo quando torna.", "", "copertine") + '<nav class="schede" aria-label="Finitura">' + t.finiture.map(function (x) { return '<a href="#copertine-' + slug(x.nome) + '"' + (x === f ? ' aria-current="page"' : "") + ">" + esc(x.nome) + "</a>"; }).join("") + '</nav><ul class="elenco elenco--tinte">' + t.copertine.map(function (c, i) {
+        if (c.finitura !== f.nome) return "";
+        return '<li class="' + (c.disponibile ? "" : "via") + '"><span class="mini" style="background:' + (/^#[0-9a-f]{6}$/i.test(c.colore) ? c.colore : "#E9ECEF") + '"></span><h3>' + esc(c.nome) + '</h3><span class="mosse">' + campo("si", "tesi.copertine." + i + ".disponibile", "Disponibile") + campo("si", "tesi.copertine." + i + ".piu_scelto", "Tra i più scelti") + "</span></li>";
+      }).join("") + "</ul>";
+    },
+    "tesi-tempi": function () {
+      var t = S.dati.tesi; if (!t) return assente("Tempi e chiusure delle tesi", "tesi");
+      return testata("Tempi e chiusure delle tesi", "Il sito usa questi dati per promettere la data di spedizione.", "", "tesi-tempi") + '<section class="scheda">' + blocchi("tesi.chiusure", "Giorni di chiusura", "Aggiungi una chiusura", "chiusura", function (q) { return '<div class="griglia">' + campo("data", q + ".dal", "Dal") + campo("data", q + ".al", "Al") + "</div>"; }, "Sabati, domeniche e feste nazionali sono già esclusi.") + '</section><section class="scheda"><h2>Lavorazione e ritiro</h2><div class="griglia">' + campo("numero", TESI[3][0], TESI[3][1], { unita: "h" }) + campo("numero", TESI[4][0], TESI[4][1], { unita: "gg" }) + campo("testo", TESI[5][0], TESI[5][1], { es: "9-12,30 e 15-18,30" }) + "</div></section>";
+    },
     orari: function () {
       return testata("Orari di apertura", "Valgono anche per i siti della casa editrice e della bottega. Per ferie e chiusure usa l'avviso nella pagina Inizio.", "", "orari") + '<section class="scheda">' + GIORNI.map(function (g, gi) {
         var l = S.dati.bottega.orari[g[0]];
@@ -387,6 +494,8 @@
       return testata("Versioni", "Ogni pubblicazione resta salvata: puoi tornare indietro quando vuoi.", "", "versioni") + '<div id="versioni"><p class="tenue">Carico le versioni…</p></div><section class="scheda">' + capo("<h2>Riparti dal sito attuale</h2>", "ricomincia") + '<p>Cancella le modifiche non ancora pubblicate e ricarica i dati che sono online.</p>' + b("ricomincia", "", "Cancella le mie modifiche", "b2 no") + (S.prova ? "" : "</section><section class=\"scheda\"><h2>Uscita</h2>" + b("esci", "", "Esci dal pannello")) + "</section>";
     },
   };
+  function piana(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function assente(titolo, sito) { return testata(titolo) + '<section class="scheda"><p>Questa parte si accende quando ' + (sito === "tesi" ? "il pannello è collegato anche al sito delle tesi" : "è online la nuova versione del sito della casa editrice") + ". Il resto del pannello funziona già.</p></section>"; }
   // Senza foto il riquadro è già il pulsante per caricarla
   function mini(p, x) { return x.foto[0] ? img(x.foto[0], "mini") : '<label class="mini mini--carica"><input type="file" accept="image/*" multiple data-foto-in="' + p + '.foto" aria-label="Aggiungi una foto a ' + esc(x.nome) + '">+ foto</label>'; }
   function trovaProdotto(s) { return S.dati.prodotti.prodotti.findIndex(function (p) { return p.slug === s; }); }
@@ -403,22 +512,22 @@
   function anteprima(s) { var p = S.dati.forniture.prodotti[trovaServizio(s)], z = prezzoDi(s); return (p.foto[0] ? img(p.foto[0]) : '<span class="mini">senza foto</span>') + "<h3>" + esc(p.nome) + "</h3>" + (z.da != null ? '<p class="prezzo">da ' + euro(z.da) + "</p>" : ""); }
 
   // ---- Disegno ----
-  function dove() { var h = location.hash.slice(1) || "inizio", m = /^(servizio|prodotto|lavoro|testi|materiali|aiuto)-(.+)$/.exec(h); return m ? [m[1], m[2]] : [PAGINE[h] ? h : "inizio", ""]; }
+  function dove() { var h = location.hash.slice(1) || "inizio", m = /^(servizio|prodotto|lavoro|testi|materiali|aiuto|libro|copertine)-(.+)$/.exec(h); return m ? [m[1], m[2]] : [PAGINE[h] ? h : "inizio", ""]; }
   var ultima = "";
   function disegna() {
     if (!S.dati) return;
-    var d = dove(), attiva = { servizio: "servizi", listino: "servizi", lavoro: "lavori", prodotto: "prodotti", fila: "prodotti" }[d[0]] || d[0], n = mancanti().length;
+    var d = dove(), attiva = { servizio: "servizi", listino: "servizi", lavoro: "lavori", prodotto: "prodotti", fila: "prodotti", libro: "libri" }[d[0]] || d[0], n = mancanti().length;
     conta = 0; viste = {};
     if (ultima !== location.hash) aperte = {};
     corpo.innerHTML = (S.prova ? '<div class="prova">' + capo("<p><strong>Pannello in prova.</strong> Puoi modificare tutto: le modifiche restano in questo browser e il sito non cambia.</p>", "prova") + "</div>" : "") + PAGINE[d[0]](d[1]);
     riapri(corpo);
     var cercato = document.activeElement && document.activeElement.id === "cerca";
-    if (!cercato) menu.innerHTML = '<div><div class="cerca"><label for="cerca">Cerca nel pannello</label><input id="cerca" type="search" autocomplete="off" placeholder="Per esempio: album"></div><div id="trovati" role="status"></div>' + MENU.map(function (m) { return '<a href="#' + m[0] + '"' + (m[0] === attiva ? ' aria-current="page"' : "") + ">" + m[1] + (m[0] === "inizio" && n ? "<small>" + n + "</small>" : "") + "</a>"; }).join("") + "</div>";
+    if (!cercato) menu.innerHTML = '<div><div class="cerca"><label for="cerca">Cerca nel pannello</label><input id="cerca" type="search" autocomplete="off" placeholder="Per esempio: album"></div><div id="trovati" role="status"></div>' + MENU.map(function (gr) { var s = (window.SITI || {})[gr[1]]; return (gr[0] ? '<p class="gruppo"><span>' + gr[0] + "</span>" + (s ? '<a href="' + esc(s) + '" target="_blank" rel="noopener" aria-label="Vedi il sito: ' + gr[0] + '">vedi il sito</a>' : "") + "</p>" : "") + gr[2].map(function (m) { return '<a href="#' + m[0] + '"' + (m[0] === attiva ? ' aria-current="page"' : "") + ">" + m[1] + (m[0] === "inizio" && n ? "<small>" + n + "</small>" : "") + "</a>"; }).join(""); }).join("") + "</div>";
     disegnaBarra();
     if (ultima !== location.hash) { if (ultima && !(d[0] === "servizio" && ultima.startsWith("#servizio-"))) { window.scrollTo(0, 0); corpo.focus({ preventScroll: true }); } ultima = location.hash; apriMenu(false); if (d[0] === "aiuto" && d[1]) { var domanda = document.getElementById("aiuto-" + d[1]); if (domanda) { domanda.scrollIntoView({ block: "center" }); domanda.firstChild.focus({ preventScroll: true }); } } }
   }
   function cerca(q) { // servizi, prodotti, lavori, documenti e sezioni
-    var piana = function (t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }, parole = piana(q).split(/\s+/).filter(Boolean), box = document.getElementById("trovati");
+    var parole = piana(q).split(/\s+/).filter(Boolean), box = document.getElementById("trovati");
     if (!parole.length) { box.innerHTML = ""; return; }
     var D = S.dati, v = [];
     D.forniture.prodotti.forEach(function (p) { v.push([p.nome, "servizio-" + p.slug, "Servizio", p.breve + " " + prezzoDi(p.slug).codice]); });
@@ -426,7 +535,9 @@
     D.lavori.lavori.forEach(function (l) { v.push([l.titolo, "lavoro-" + l.id, "Lavoro", l.testo + " " + l.per]); });
     D.documenti.documenti.forEach(function (d) { v.push([d.nome, "documenti", "Documento", d.testo]); });
     D.configuratore.materiali.forEach(function (m) { v.push([m.nome, "materiali", "Materiale", m.colori.map(function (c) { return c.nome; }).join(" ")]); });
-    [["Listino e prezzi", "listino", "MePA codici giorni consegna aumento"], ["Avviso di chiusura", "inizio", "ferie via vacanze"], ["Orari di apertura", "orari", ""], ["Formati di quaderni e album", "materiali-formati", "misure"], ["Che cosa vedono prima le aziende", "fila", "ordine"], ["Testi della pagina iniziale", "testi-home", "titolo rapidi flessibili"], ["Testi della pagina Aziende", "testi-aziende", "domande"], ["Acquisti PA, date di fine anno", "testi-pa", ""], ["Chi siamo", "testi-chi-siamo", "foto bottega"], ["Ordine minimo e condizioni", "testi-condizioni", "tempo risposta preventivo"], ["Versioni", "versioni", "annulla tornare indietro"]].forEach(function (x) { v.push([x[0], x[1], "Sezione", x[2]]); });
+    D.libri.libri.forEach(function (l) { v.push([l.titolo, "libro-" + l.id, "Libro", l.autori + " " + l.isbn]); });
+    if (D.tesi) D.tesi.copertine.forEach(function (c) { v.push([c.nome, "copertine-" + slug(c.finitura), "Copertina per tesi", c.codice]); });
+    [["Libri dei corsi", "adottati", "adottati richiesti università"], ["Collane", "collane", "direzione casa editrice"], ["Spedizione dei libri e prezzi per pubblicare", "edizioni", "casa editrice costo"], ["Prezzi delle tesi", "tesi-prezzi", "stampa copertina decoro spedizione"], ["Chiusure e tempi delle tesi", "tesi-tempi", "ferie vacanze ora limite"], ["Listino e prezzi", "listino", "MePA codici giorni consegna aumento"], ["Avviso di chiusura", "inizio", "ferie via vacanze"], ["Orari di apertura", "orari", ""], ["Formati di quaderni e album", "materiali-formati", "misure"], ["Che cosa vedono prima le aziende", "fila", "ordine"], ["Testi della pagina iniziale", "testi-home", "titolo rapidi flessibili"], ["Testi della pagina Aziende", "testi-aziende", "domande"], ["Acquisti PA, date di fine anno", "testi-pa", ""], ["Chi siamo", "testi-chi-siamo", "foto bottega"], ["Ordine minimo e condizioni", "testi-condizioni", "tempo risposta preventivo"], ["Versioni", "versioni", "annulla tornare indietro"]].forEach(function (x) { v.push([x[0], x[1], "Sezione", x[2]]); });
     AIUTO.forEach(function (g, i) { g[1].forEach(function (x, j) { v.push([x[0], "aiuto-" + i + "-" + j, "Aiuto", x[1]]); }); });
     v = v.filter(function (x) { var t = piana(x[0] + " " + x[2] + " " + x[3]); return parole.every(function (w) { return t.includes(w); }); }).slice(0, 8);
     box.innerHTML = v.length ? v.map(function (x) { return '<a href="#' + x[1] + '"><span>' + esc(x[0]) + "<em>" + x[2] + "</em></span></a>"; }).join("") : '<p class="tenue">Nessun risultato</p>';
@@ -439,13 +550,14 @@
     barra.innerHTML = "<p>" + (n ? quanti(n, "modifica non pubblicata", "modifiche non pubblicate") : "") + (S.stato ? "<small>" + esc(S.stato) + "</small>" : "") + "</p>" + (n ? aiuto("pubblica", true) + link("rivedi", "Rivedi", "b b2") + b("pubblica", "", S.invio ? "Pubblico…" : "Pubblica", "").replace("<button", S.invio ? "<button disabled" : "<button") : "");
     riapri(barra);
   }
-  function cambiato() { salvaBozza(); disegnaBarra(); var a = document.querySelector("[data-anteprima]"); if (a && trovaServizio(a.dataset.anteprima) >= 0) a.innerHTML = anteprima(a.dataset.anteprima); }
+  function cambiato() { allineaTesi(); salvaBozza(); disegnaBarra(); var a = document.querySelector("[data-anteprima]"); if (a && trovaServizio(a.dataset.anteprima) >= 0) a.innerHTML = anteprima(a.dataset.anteprima); }
   function apriMenu(si) { menu.classList.toggle("aperto", si); document.querySelector(".menu-apri").setAttribute("aria-expanded", si); }
 
   // ---- Modifiche ----
   function leggiCampo(c, finito) {
     var p = c.dataset.p, t = c.dataset.t, v;
-    if (t === "si") v = c.dataset.r ? !c.checked : c.checked;
+    if (t === "isbn") v = c.value.replace(/[\s-]/g, "");
+    else if (t === "si") v = c.dataset.r ? !c.checked : c.checked;
     else if (t === "tra") { v = prendi(p).filter(function (x) { return x !== c.value; }); if (c.checked) v.push(c.value); }
     else if (t === "righe") v = c.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
     else if (t === "ora") { v = prendi(p).split("-"); v[c.dataset.q] = c.value; v = v.join("-"); }
@@ -461,21 +573,27 @@
     cambiato();
   }
   corpo.addEventListener("input", function (e) { if (e.target.dataset.p && !/checkbox/.test(e.target.type)) leggiCampo(e.target); });
+  corpo.addEventListener("input", function (e) { // filtro dell'elenco dei libri
+    if (e.target.id !== "filtro-libri") return;
+    var parole = piana(e.target.value).split(/\s+/).filter(Boolean);
+    document.querySelectorAll("#elenco-libri > li").forEach(function (li) { li.hidden = !parole.every(function (w) { return li.dataset.cerca.includes(w); }); });
+  });
   corpo.addEventListener("change", function (e) {
     var c = e.target;
     if (c.dataset.fotoIn) return aggiungiFoto(c.dataset.fotoIn, c.files);
+    if (c.dataset.copertinaIn) return aggiungiCopertina(c.dataset.copertinaIn, c.files[0]);
     if (c.dataset.tintaIn) return aggiungiTinta(c.dataset.tintaIn, c.files[0]);
     if (c.dataset.pdfIn) return aggiungiPdf(c.dataset.pdfIn, c.files[0]);
     if (!c.dataset.p) return;
     leggiCampo(c, true);
-    if (c.dataset.t === "si") { var id = c.id; disegna(); var n = document.getElementById(id); if (n) n.focus({ preventScroll: true }); }
+    if (c.dataset.t === "si" || c.dataset.t === "isbn") { var id = c.id; disegna(); var n = document.getElementById(id); if (n) n.focus({ preventScroll: true }); }
   });
   // Trascinare i file sul riquadro
   ["dragover", "dragleave", "drop"].forEach(function (t) { corpo.addEventListener(t, function (e) {
     var z = e.target.closest(".carica"); if (!z) return;
     e.preventDefault(); z.classList.toggle("sopra", t === "dragover");
     if (t !== "drop") return;
-    var i = z.querySelector("input"); if (i.dataset.fotoIn) aggiungiFoto(i.dataset.fotoIn, e.dataTransfer.files); else aggiungiPdf(i.dataset.pdfIn, e.dataTransfer.files[0]);
+    var i = z.querySelector("input"); if (i.dataset.fotoIn) aggiungiFoto(i.dataset.fotoIn, e.dataTransfer.files); else if (i.dataset.copertinaIn) aggiungiCopertina(i.dataset.copertinaIn, e.dataTransfer.files[0]); else aggiungiPdf(i.dataset.pdfIn, e.dataTransfer.files[0]);
   }); });
   // Foto pubblicata da poco, non ancora sul sito: la dà il servizio
   corpo.addEventListener("error", function (e) { var n = e.target.dataset && e.target.dataset.foto; if (n && !S.prova && !e.target.dataset.r) { e.target.dataset.r = 1; e.target.src = API + "file?nome=" + n; } }, true);
@@ -487,6 +605,13 @@
       cambiato(); disegna();
       if (errori) messaggio(quanti(errori, "foto non si può leggere", "foto non si possono leggere") + ". Salvale in formato JPG e riprova.");
     });
+  }
+  function aggiungiCopertina(p, f) {
+    if (!f) return;
+    riduci(f).then(function (blob) {
+      var n = "copertina-" + prendi(p).isbn + "-" + caso() + ".jpg";
+      S.file[n] = blob; metti(p + ".foto", [{ file: n, testo: "Copertina" }]); cambiato(); disegna();
+    }).catch(function () { messaggio("Questa immagine non si può leggere. Salvala in formato JPG e riprova."); });
   }
   function aggiungiTinta(p, f) {
     if (!f) return;
@@ -517,7 +642,7 @@
     });
   }
 
-  var VUOTI = { faq: { domanda: "", risposta: "" }, modulo: { etichetta: "", opzioni: [] }, punto: { titolo: "", testo: "" }, tinta: { nome: "", foto: "" }, materiale: { nome: "", superficie: "Opaco", cm: 15, colori: [] }, formato: { nome: "", misure: "", l: null, h: null, per: ["quaderni"] }, ora: "09:00-12:30" };
+  var VUOTI = { faq: { domanda: "", risposta: "" }, modulo: { etichetta: "", opzioni: [] }, punto: { titolo: "", testo: "" }, tinta: { nome: "", foto: "" }, materiale: { nome: "", superficie: "Opaco", cm: 15, colori: [] }, formato: { nome: "", misure: "", l: null, h: null, per: ["quaderni"] }, chiusura: { dal: "", al: "" }, ora: "09:00-12:30" };
   var AZIONI = {
     spiega: function (k, _, x) { var apri = x.getAttribute("aria-expanded") !== "true"; if (apri) aperte[k] = 1; else delete aperte[k]; spiega(x, apri); },
     capito: function (id) { var x = document.querySelector('[aria-controls="' + id + '"]'); delete aperte[x.dataset.p]; spiega(x, false); x.focus(); },
@@ -530,6 +655,9 @@
     "nuovo-prodotto": function () { var s = "prodotto-" + caso(); S.dati.prodotti.prodotti.unshift({ slug: s, nome: "", testo: "", foto: [], servizio: "altro", configura: "", scelte: {}, confermato: false, nascosto: false }); S.dati.testi.aziende.prima.push(s); cambiato(); location.hash = "prodotto-" + s; },
     "togli-prodotto": function (s) { conAnnulla("Prodotto eliminato.", function () { S.dati.prodotti.prodotti.splice(trovaProdotto(s), 1); pulisciFila(s); }); location.hash = "prodotti"; },
     "in-fila": function (s) { var i = trovaServizio(s); if (i >= 0) S.dati.forniture.prodotti[i].aziende = true; S.dati.testi.aziende.prima.push(s); cambiato(); disegna(); },
+    "nuovo-libro": function () { var id = "nuovo" + caso(); S.dati.libri.libri.push({ id: id, isbn: "", titolo: "", autori: "", anno: oggi().slice(0, 4), prezzo: null, collana: "Non indicata", note: "", nascosto: false, foto: [] }); cambiato(); location.hash = "libro-" + id; },
+    "togli-libro": function (id) { conAnnulla("Libro eliminato.", function () { var l = S.dati.libri.libri, i = l.findIndex(function (x) { return x.id === id; }); pulisciLibro(l[i].isbn); l.splice(i, 1); }); location.hash = "libri"; },
+    "svuota-corsi": function () { conAnnulla("Elenco svuotato.", function () { S.dati["libri-extra"].adottati = []; }); },
     "nuovo-lavoro": function () { var id = caso(); S.dati.lavori.lavori.unshift({ id: id, titolo: "", prodotto: "", ente: "", per: "", nome: "", autorizzato: false, testo: "", quantita: "", tempi: "", foto: [] }); cambiato(); location.hash = "lavoro-" + id; },
     "togli-lavoro": function (p) { conAnnulla("Lavoro eliminato.", function () { S.dati.lavori.lavori.splice(Number(p.split(".").pop()), 1); }); location.hash = "lavori"; },
     "nuovo-documento": function () { var l = S.dati.documenti.documenti; l.push({ nome: "", testo: "", file: "", id: caso(), generato: false, pubblico: false, scadenza: "" }); cambiato(); disegna(); corpo.querySelector('[data-p="documenti.documenti.' + (l.length - 1) + '.nome"]').focus(); },
@@ -539,10 +667,10 @@
     pubblica: function () { pubblica(); },
     avviso: function (si) { S.dati.avviso.attivo = si === "si"; if (S.dati.avviso.attivo && S.dati.avviso.al && S.dati.avviso.al < oggi()) return messaggio("La data di fine è già passata: correggila prima di accendere l'avviso."), S.dati.avviso.attivo = S.orig.avviso.attivo, undefined; pubblica(["avviso"]); },
     ricomincia: function () { conAnnulla("Modifiche cancellate.", function () { S.dati = copia(S.orig); }); if (!S.prova) carica(true).catch(rifiuto); },
-    ripristina: function (c, _, bottone) {
+    ripristina: function (c, arch, bottone) {
       if (!bottone.dataset.sicuro) { bottone.dataset.sicuro = 1; bottone.textContent = "Confermi? Torna a questa versione"; return; }
       bottone.disabled = true;
-      api("ripristina", { commit: c }).then(function (r) { return carica(true).then(function () { segui(r.commit); }); }).catch(rifiuto);
+      api("ripristina", { commit: c, archivio: arch }).then(function (r) { return carica(true).then(function () { segui(r.commit); }); }).catch(rifiuto);
     },
     esci: function () { api("esci", {}).then(function () { location.reload(); }).catch(rifiuto); },
   };
@@ -575,6 +703,7 @@
       S.dati.forniture.prodotti.forEach(function (p) { if (p.senza_tempi) return; var z = prezzoDi(p.slug); Object.keys(g).forEach(function (t) { if (solo && z[t].giorni != null || z[t].giorni === g[t]) return; z[t].giorni = g[t]; quante++; }); });
       cambiato(); disegna(); messaggio(quante ? quanti(quante, "casella compilata", "caselle compilate") + "." : "Le caselle erano già tutte compilate.", quante ? "Annulla" : "", function () { S.dati = com; cambiato(); disegna(); });
     }
+    if (e.target.id === "adotta") { S.dati["libri-extra"].adottati.push(document.getElementById("adotta-quale").value); cambiato(); disegna(); document.getElementById("adotta-quale").focus(); }
     if (e.target.id === "nuovo") {
       var nome = document.getElementById("nuovo-nome").value.trim(); if (!nome) return;
       var s = nuovoSlug(nome);
@@ -599,30 +728,33 @@
     var nomi = Object.keys(S.dati).filter(function (n) { return (!solo || solo.includes(n)) && !uguale(S.dati[n], S.orig[n]); });
     if (!nomi.length) return messaggio("Non ci sono modifiche da pubblicare.");
     var c = solo ? [{ titolo: S.dati.avviso.attivo ? "avviso di chiusura acceso" : "avviso di chiusura spento" }] : cambi();
-    var testo = c.slice(0, 4).map(function (x) { return x.titolo; }).join(", ") + (c.length > 4 ? " e altre " + (c.length - 4) : "");
+    var riassunto = function (tesi) { var l = c.filter(function (x) { return /^(tesi-|copertine)/.test(x.vai || "") === tesi; }); return l.slice(0, 4).map(function (x) { return x.titolo; }).join(", ") + (l.length > 4 ? " e altre " + (l.length - 4) : ""); };
     var inviati = {}; nomi.forEach(function (n) { inviati[n] = copia(S.dati[n]); });
-    var riuscito = function () { nomi.forEach(function (n) { S.orig[n] = inviati[n]; }); };
+    var riuscito = function (quali) { (quali || nomi).forEach(function (n) { S.orig[n] = inviati[n]; }); };
     if (S.prova) { riuscito(); S.stato = ""; salvaBozza(); disegna(); return messaggio(solo ? (S.dati.avviso.attivo ? "Avviso acceso, in prova." : "Avviso spento, in prova.") : "Fatto, in prova: sul sito vero andrebbe online in pochi minuti."); }
     S.invio = true; S.stato = ""; disegnaBarra();
     var file = solo ? [] : usati();
     Promise.all(file.map(function (n) { return inTesto(S.file[n]).then(function (t) { return { nome: n, contenuto: t }; }); })).then(function (f) {
-      return api("pubblica", { base: S.base, dati: inviati, file: f, messaggio: testo });
+      return api("pubblica", { base: S.base, dati: inviati, file: f, messaggi: { siti: riassunto(false), tesi: riassunto(true) } });
     }).then(function (r) {
-      S.invio = false; riuscito(); S.base = r.commit; file.forEach(function (n) { fonte(n); delete S.file[n]; });
-      salvaBozza(); disegna(); segui(r.commit);
+      S.invio = false; riuscito(r.salvati); S.base = Object.assign({}, S.base, r.commit); file.forEach(function (n) { fonte(n); delete S.file[n]; });
+      salvaBozza(); disegna(); segui(r.commit); if (r.errore) messaggio(r.errore);
     }).catch(function (x) { S.invio = false; if (solo) S.dati.avviso.attivo = S.orig.avviso.attivo; disegna(); rifiuto(x); });
   }
   function rifiuto(e) { if (e.stato === 401) return entra(e.message); messaggio(e.message); }
-  function segui(commit) {
-    var giri = 0; S.stato = "Salvato. Il sito si sta aggiornando: di solito bastano pochi minuti."; disegnaBarra();
+  var seguito = 0;
+  function segui(commit) { // un sito per ogni archivio salvato
+    var giri = 0, mio = ++seguito, attesi = Object.keys(commit);
+    S.stato = "Salvato. Il sito si sta aggiornando: di solito bastano pochi minuti."; disegnaBarra();
     (function chiedi() {
       setTimeout(function () {
-        if (S.base !== commit) return;
-        api("esito?commit=" + commit).catch(function () { return {}; }).then(function (r) {
-          if (S.base !== commit) return;
-          if (r.stato === "online") { S.stato = ""; messaggio("Le modifiche sono online."); }
-          else if (r.stato === "errore") S.stato = "Il sito non si è aggiornato e resta com'era. In «Versioni» puoi tornare alla versione precedente.";
-          else if (++giri < 40 && r.stato !== "superata") return chiedi();
+        if (mio !== seguito) return;
+        Promise.all(attesi.map(function (a) { return api("esito?archivio=" + a + "&commit=" + commit[a]).catch(function () { return {}; }); })).then(function (l) {
+          if (mio !== seguito) return;
+          var stati = l.map(function (r) { return r.stato; });
+          if (stati.includes("errore")) S.stato = "Il sito non si è aggiornato e resta com'era. In «Versioni» puoi tornare alla versione precedente.";
+          else if (stati.every(function (s) { return s === "online" || s === "superata"; })) { S.stato = ""; if (stati.includes("online")) messaggio("Le modifiche sono online."); }
+          else if (++giri < 40) return chiedi();
           else S.stato = "";
           disegnaBarra();
         });
@@ -633,7 +765,7 @@
     var box = document.getElementById("versioni"); if (!box) return;
     if (S.prova) { box.innerHTML = '<section class="scheda"><p>Quando il pannello sarà collegato, qui troverai l\'elenco delle pubblicazioni con data e contenuto.</p></section>'; return; }
     api("storia").then(function (l) {
-      box.innerHTML = l.length ? '<ul class="elenco" style="margin-bottom:1rem">' + l.map(function (x, i) { return '<li style="grid-template-columns:minmax(0,1fr) auto"><div><h3>' + esc(new Date(x.quando).toLocaleString("it-IT", { dateStyle: "long", timeStyle: "short" })) + '</h3><p class="tenue">' + esc(x.cosa) + "</p></div>" + (i ? b("ripristina", x.commit, "Torna a questa versione") : '<span class="et v">attuale</span>') + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessuna pubblicazione.</p></section>';
+      box.innerHTML = l.length ? '<ul class="elenco" style="margin-bottom:1rem">' + l.map(function (x) { return '<li style="grid-template-columns:minmax(0,1fr) auto"><div><h3>' + esc(new Date(x.quando).toLocaleString("it-IT", { dateStyle: "long", timeStyle: "short" })) + '</h3><p class="tenue">' + (x.archivio === "tesi" ? '<span class="et">Tesi</span> ' : "") + esc(x.cosa) + "</p></div>" + (!x.attuale ? b("ripristina:" + x.archivio, x.commit, "Torna a questa versione") : '<span class="et v">attuale</span>') + "</li>"; }).join("") + "</ul>" : '<section class="scheda"><p>Non c\'è ancora nessuna pubblicazione.</p></section>';
     }).catch(function (e) { box.innerHTML = '<div class="errore">' + esc(e.message) + "</div>"; });
   }
 

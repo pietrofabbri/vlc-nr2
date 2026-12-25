@@ -24,7 +24,8 @@ window.GUIDA = {
   versioni: ["Tornare indietro", "Ogni volta che pubblichi, il pannello conserva una copia. «Torna a questa versione» rimette testi, prezzi e foto com'erano quel giorno.", [
     ["Perdo quello che ho fatto dopo?", "No: anche il ritorno indietro diventa una versione, quindi puoi tornare di nuovo avanti."],
     ["Ho modifiche non ancora pubblicate", "Pubblicale prima: tornando a una versione precedente si cancellano."],
-    ["Quante versioni vedo?", "Le ultime trenta."]]],
+    ["C'è scritto «Tesi»", "Il sito delle tesi ha le sue versioni: tornare indietro lì non tocca gli altri due siti, e viceversa."],
+    ["Quante versioni vedo?", "Le ultime trenta del sito delle tesi e le ultime trenta degli altri due."]]],
   ricomincia: ["Ripartire dal sito attuale", "Butta via le modifiche in attesa e ricarica quello che si vede oggi sul sito. Il sito non cambia.", [
     ["Quando serve?", "Quando hai fatto delle prove e vuoi ripartire pulito, oppure quando il pannello avvisa che qualcun altro ha pubblicato nella stessa sezione."]]],
 
@@ -258,6 +259,72 @@ window.GUIDA = {
   "forniture.risposta": ["Tempo di risposta", "Entro quanto rispondi a chi chiede un preventivo. Completa la frase «Rispondiamo entro…».", [
     ["È un periodo pieno", "Scrivi un tempo più lungo: è meglio di una promessa mancata. Se sei via, usa l'avviso di chiusura."]]],
 
+  // ---- Casa editrice ----
+  libri: ["Il catalogo", "Tutti i libri della casa editrice. Clicca su un titolo per cambiare prezzo, collana o copertina.", [
+    ["Un libro non si trova sul sito", "Guarda se è «nascosto» o «senza ISBN»: in questi due casi il sito non lo mostra."],
+    ["In che ordine li vede chi visita il sito?", "Prima i libri dei corsi, nell'ordine che scegli tu, poi dal più recente."],
+    ["È uscita una nuova edizione", "Crea un libro nuovo con il suo ISBN. La vecchia edizione segnala come esaurita o nascondila."]]],
+  "libri.libri.*.titolo": ["Titolo", "Com'è scritto in copertina, con il sottotitolo. Entra anche nella citazione pronta da copiare."],
+  "libri.libri.*.autori": ["Autori", "Nome e cognome, separati da virgole. Il sito li usa per la ricerca e per le citazioni.", [
+    ["È una raccolta con un curatore", "Scrivi il curatore e alla fine (cur.). Per esempio: Anna Rossi (cur.)."],
+    ["Il libro è di un'associazione", "Comincia con «Ass. » e poi il nome: così non viene diviso in nome e cognome."]]],
+  "libri.libri.*.anno": ["Anno", "L'anno di pubblicazione, con quattro cifre."],
+  "libri.libri.*.prezzo": ["Prezzo del libro", "Il prezzo di copertina.", [
+    ["Lo lascio vuoto", "Il libro si vede, ma al posto di «Ordina» il sito invita a scrivervi."]]],
+  "libri.libri.*.collana": ["Collana", "Il libro compare anche nella pagina della sua collana.", [
+    ["Non ne ha una", "Scegli «Nessuna»."]]],
+  "libri.libri.*.isbn": ["ISBN", "Le 13 cifre sotto il codice a barre. Trattini e spazi si tolgono da soli.", [
+    ["Mi dice che non è giusto", "Una cifra è sbagliata: l'ultima serve proprio a controllare le altre. Ricontrolla sul libro."],
+    ["Dopo non posso più cambiarlo", "È voluto: dall'ISBN dipende l'indirizzo della pagina. Se l'hai pubblicato sbagliato, elimina il libro e ricrealo."]]],
+  "libro-sito": ["Sul sito", "Decide se e come si vede il libro.", [
+    ["È finito, ma lo ristampiamo", "Segnalo «Esaurito»: la pagina resta, sparisce solo il pulsante per ordinarlo. Poi togli la spunta."],
+    ["Non lo vendiamo più", "Spegni «Visibile sul sito». I dati restano qui."]]],
+  copertina: ["Copertina", "La foto o l'immagine della copertina, dritta e intera.", [
+    ["Ho solo il PDF della copertina", "Aprilo a tutto schermo, salvane un'immagine e carica quella."],
+    ["Non ce l'ho", "Il sito ne disegna una semplice con titolo e autori."],
+    ["Voglio tornare a quella di prima", "Prima di pubblicare annulla da «Rivedi». Dopo, carica di nuovo l'immagine vecchia: «Versioni» non riporta indietro le copertine."]]],
+  adottati: ["Libri dei corsi", "I libri adottati dai docenti sono anche i più richiesti. Il primo di questo elenco è il primo del catalogo.", [
+    ["Comincia un nuovo anno accademico", "Premi «Anno nuovo: svuota l'elenco» e aggiungi quelli dell'anno. I libri restano nel catalogo."],
+    ["Non ho ancora l'elenco", "Puoi lasciare quello dell'anno prima, o svuotarlo: il catalogo parte dai più recenti."],
+    ["Un libro non compare nella scelta", "È già nell'elenco, è nascosto o non ha l'ISBN."]]],
+  collane: ["Collane", "Direzione e descrizione si leggono nella pagina della collana.", [
+    ["Serve una collana nuova", "Qui non si crea ancora: va aggiunta la sua pagina sul sito. Nel frattempo metti il libro in «Fuori collana»."]]],
+  "spedizione-libri": ["Spedizione dei libri", "Quanto paga chi ordina. Con due importi il sito scrive «da … a …» e quello esatto lo confermi nella risposta.", [
+    ["Il costo è uno solo", "Scrivi il primo e lascia vuoto il secondo."],
+    ["Non lo so ancora", "Lascia vuoti tutti e due: il sito scrive «costo da confermare»."],
+    ["Chiedono fuori dall'Unione europea", "Il sito non propone queste spedizioni: rispondi per email. Dazi e tasse sono a carico di chi riceve."]]],
+  "ordini.pubblicare.prezzo_base": ["Prezzo di partenza", "La cifra più bassa per pubblicare un libro. Il sito scrive «da …»."],
+  "ordini.pubblicare.libro_ricerca_completo": ["Libro di ricerca completo", "La cifra per il libro di ricerca con cento copie, accesso aperto e DOI."],
+  "ordini.pubblicare.risposta_giorni": ["Tempo di risposta agli autori", "Entro quanti giorni rispondi a chi propone un libro. Scrivi solo quello che riesci a mantenere."],
+
+  // ---- Tesi ----
+  "tesi-prezzi": ["Prezzi delle tesi", "Il sito somma copertina, stampa e aggiunte, poi moltiplica per le copie. Tu cambi le singole cifre.", [
+    ["E gli ordini già fatti?", "Restano al prezzo di quando sono stati fatti."],
+    ["Voglio fare uno sconto per poco tempo", "Abbassa il prezzo e pubblica. Alla fine riscrivi quello di prima, oppure tornaci da «Versioni»."]]],
+  "tesi.finiture": ["Prezzo della copertina", "Una cifra per ogni finitura, uguale per tutti i suoi colori. Comprende la rilegatura, non la stampa."],
+  "tesi.stampa": ["Prezzo della stampa", "Dipende da quante facciate ha la tesi. Vale per una copia, a colori o in bianco e nero.", [
+    ["La tesi è più lunga dell'ultima fascia", "Il sito chiede di scrivervi per un preventivo."],
+    ["Voglio cambiare le fasce", "Qui si cambiano solo i prezzi: le fasce sono fisse, così nessuna tesi resta senza prezzo."]]],
+  "tesi.decoro.prezzo": ["Cornice decorativa", "Quanto si aggiunge a copia per il decoro in oro, oro rosa, argento o bronzo."],
+  "tesi.abbinamento.prezzo_hex": ["Colore esatto del vestito", "Quanto si aggiunge a copia per stampare la copertina o la scritta nel colore esatto. Trovare i colori simili resta gratis."],
+  "tesi.spedizione.prezzo": ["Spedizione delle tesi", "Si paga una volta per ordine, anche con più copie. Il ritiro in bottega resta gratuito.", [
+    ["La voglio regalare", "Scrivi 0."]]],
+  copertine: ["Copertine delle tesi", "Un colore spento sparisce dal sito e nessuno può più sceglierlo.", [
+    ["È finito, ma ne arriva altro", "Spegnilo ora e riaccendilo quando arriva."],
+    ["Qualcuno l'aveva già ordinato", "Gli ordini fatti restano: scrivi al cliente per proporre un colore simile."],
+    ["È finita tutta una finitura", "Lascia acceso almeno un colore: il sito ha una pagina per ogni finitura. Se la togli per sempre va tolta anche la pagina."]]],
+  "tesi.copertine.*.piu_scelto": ["Tra i più scelti", "Mette un'etichetta accanto al colore e lo fa vedere per primo. Segnane pochi, e solo se è vero."],
+  "tesi-tempi": ["Tempi e chiusure", "Da qui il sito calcola la data che promette a chi ordina. Se manca una chiusura, promette un giorno in cui non lavori.", [
+    ["Chiudo all'improvviso", "Aggiungi subito la chiusura e pubblica. Poi scrivi a chi ha già ordinato."]]],
+  "tesi.chiusure": ["Giorni di chiusura", "Ferie, ponti, giorni in cui la bottega non lavora. Il sito salta questi giorni nel calcolo.", [
+    ["Chiudo un giorno solo", "Metti la stessa data in «Dal» e «Al»."],
+    ["Le chiusure passate", "Non danno fastidio. Puoi toglierle con la ✕."],
+    ["Si accende anche l'avviso?", "No: l'avviso di chiusura è a parte, in «Inizio», e vale per il sito di aziende ed enti."]]],
+  "tesi.ordini.ora_limite": ["Ora limite", "Chi ordina prima di quest'ora può veder partire la tesi il giorno stesso. Un numero intero: 12 vuol dire mezzogiorno."],
+  "tesi.ordini.giorni_massimi_lavorazione": ["Giorni di lavorazione", "Il ritardo massimo che il sito promette, in giorni lavorativi.", [
+    ["Sessione di laurea, troppi ordini", "Alzalo per quel periodo: meglio una data più lontana e rispettata."]]],
+  "tesi.bottega.orari": ["Orari di ritiro", "Gli orari scritti nel sito delle tesi. Se cambi quelli della bottega, cambia anche questi."],
+
   // ---- Orari ----
   orari: ["Orari di apertura", "Gli orari normali della settimana. Si aggiornano nei contatti e in fondo a ogni pagina, anche nei siti della casa editrice e della bottega.", [
     ["Chiudo a pranzo", "Usa «+ Orario» per avere due fasce: mattina e pomeriggio."],
@@ -281,7 +348,14 @@ window.AIUTO = [
     ["Ho dimenticato la password", "Dal pannello non si recupera: ne va impostata una nuova. I dati del sito e le modifiche in attesa non si perdono."],
     ["Uso un computer non mio", "Quando hai finito pubblica, poi apri «Versioni» e premi «Esci dal pannello»."],
     ["Lavoriamo in due", "Va bene, ma su sezioni diverse. Se pubblicate la stessa sezione, il pannello ferma il secondo e non cancella il lavoro del primo. Il secondo si segna le sue modifiche, sceglie «Riparti dal sito attuale» in «Versioni» e le riscrive."],
-    ["Non trovo una voce", "Scrivi una parola in «Cerca nel pannello», in cima al menu. Trova servizi, prodotti, lavori, documenti e anche queste domande."],
+    ["Non trovo una voce", "Scrivi una parola in «Cerca nel pannello», in cima al menu. Trova servizi, prodotti, lavori, libri, copertine, documenti e anche queste domande."],
+  ]],
+  ["I tre siti", [
+    ["Come capisco quale sito sto cambiando?", "Il menu è diviso per sito: aziende ed enti, casa editrice, tesi. Accanto a ogni nome c'è «vedi il sito»."],
+    ["Devo pubblicare tre volte?", "No, «Pubblica» manda tutto insieme. Ogni sito poi si aggiorna per conto suo, in pochi minuti."],
+    ["Una modifica per le tesi tocca gli altri siti?", "No. Solo gli orari di apertura valgono per più siti."],
+    ["È cominciato l'anno accademico", "Svuota l'elenco dei libri dei corsi e aggiungi quelli nuovi: apriranno il catalogo.", "adottati", "Apri i libri dei corsi"],
+    ["Una carta per le copertine è finita", "Spegni il colore: dal sito delle tesi sparisce finché non lo riaccendi.", "copertine", "Apri le copertine"],
   ]],
   ["Casi particolari", [
     ["Chiudo per ferie o per un imprevisto", "Accendi l'avviso di chiusura: basta un clic e va online subito.", "inizio", "Apri l'avviso"],
@@ -294,7 +368,7 @@ window.AIUTO = [
   ["Che cosa non si cambia da qui", [
     ["Telefono, email, indirizzo e partita IVA", "Non cambiano quasi mai e un errore creerebbe problemi con le fatture. Per questo non sono nel pannello."],
     ["Il catalogo sul MePA", "Il pannello non è collegato al MePA. Prezzi, codici e articoli vanno aggiornati anche là."],
-    ["Le richieste di preventivo", "Non arrivano nel pannello: le ricevi per email."],
+    ["Ordini, richieste e preventivi", "Non arrivano nel pannello: le ricevi per email."],
     ["Pagine legali, colori e struttura del sito", "Restano fissi, così non si possono rompere."],
   ]],
 ];

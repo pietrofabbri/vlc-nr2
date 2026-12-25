@@ -138,7 +138,8 @@ def fascia_prezzo(prodotto: dict, tempo: str) -> str:
 GIORNI = {"lun": "lunedì", "mar": "martedì", "mer": "mercoledì", "gio": "giovedì", "ven": "venerdì", "sab": "sabato", "dom": "domenica"}
 GIORNI_SCHEMA = dict(zip(GIORNI, ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")))
 # Modificabili dal pannello: sono i soli file che _worker.js accetta
-DATI_PANNELLO = ("forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti")
+DATI_PANNELLO = ("forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti", "collane")
+FACOLTATIVI_PANNELLO = ("ordini", "libri-extra")  # se mancano, il pannello lo dice
 
 
 def orari_in_parole(orari: dict) -> str:
@@ -201,11 +202,20 @@ def file_caricati(dati: dict) -> set[str]:
         d["file"].removeprefix("assets/") for d in dati["documenti"]["documenti"] if d["file"]}
 
 
-def pubblica_pannello(out: Path, originali: dict) -> None:
+def libri_pannello() -> dict:
+    """Il catalogo nella forma usata dal pannello (stessa forma in _worker.js, daCsv)."""
+    with open(SRC / "data" / "libri.csv", encoding="utf-8") as f:
+        righe = list(csv.DictReader(f, delimiter=";"))
+    return {"libri": [{"id": r["isbn"] or f"riga-{i}", "isbn": r["isbn"], "titolo": r["titolo"], "autori": r["autori"], "anno": r["anno"],
+                       "prezzo": float(r["prezzo_eur"]) if r["prezzo_eur"] else None, "collana": r["collana"], "note": r["note"],
+                       "nascosto": any(e in r["note"] for e in ESCLUSI), "foto": []} for i, r in enumerate(righe)]}
+
+
+def pubblica_pannello(out: Path, originali: dict, siti: list[dict]) -> None:
     """Il pannello legge i dati dalla repo; finché non è collegato funziona in prova con dati.js, che è pubblico: solo ciò che il sito mostra già."""
     pannello = SRC / "pannello"
     shutil.copytree(pannello, out / "pannello", ignore=shutil.ignore_patterns("_worker.js"))
-    originali = {n: {k: v for k, v in d.items() if k not in ("nota", "fonte")} for n, d in originali.items()}
+    originali = {n: {k: v for k, v in d.items() if k not in ("nota", "fonte")} if isinstance(d, dict) else d for n, d in originali.items()}
     originali["bottega"] = {k: v for k, v in originali["bottega"].items() if k not in ("telefono", "email")}  # mai in chiaro
     originali["lavori"] = {**originali["lavori"], "lavori": [x if x["autorizzato"] else {**x, "nome": ""} for x in originali["lavori"]["lavori"]]}
     visibili = [p for p in originali["forniture"]["prodotti"] if not p["nascosto"]]
@@ -215,8 +225,9 @@ def pubblica_pannello(out: Path, originali: dict) -> None:
     originali["prezzi"]["prodotti"] = [p for p in originali["prezzi"]["prodotti"] if p["slug"] in slug]
     originali["documenti"]["documenti"] = [d if d["pubblico"] else {**d, "file": ""} for d in originali["documenti"]["documenti"]]
     originali["documenti"]["fiscali"] = {**originali["documenti"]["fiscali"], "pec": ""}  # mai in chiaro
+    indirizzi = {s["slug"]: s.get("url") or s.get("anteprima", "") for s in siti} | {"istituzioni": "../index.html"}  # collegamenti nel menu
     collegato = os.environ.get("PANNELLO_PASSWORD") and os.environ.get("PANNELLO_GITHUB_TOKEN")  # allora i dati arrivano solo dopo l'accesso
-    (out / "pannello" / "dati.js").write_text(f"window.DATI = {'null' if collegato else json.dumps(originali, ensure_ascii=False)};\n", encoding="utf-8")
+    (out / "pannello" / "dati.js").write_text(f"window.DATI = {'null' if collegato else json.dumps(originali, ensure_ascii=False)};\nwindow.SITI = {json.dumps(indirizzi)};\n", encoding="utf-8")
     shutil.copy(pannello / "_worker.js", out / "_worker.js")
     (out / "_routes.json").write_text('{"version": 1, "include": ["/api/*"], "exclude": []}\n', encoding="utf-8")
     (out / "_headers").write_text(
@@ -286,6 +297,11 @@ def main() -> None:
         dati.setdefault(f.stem, leggi(f.name))
 
     originali = {n: leggi(f"{n}.json") for n in DATI_PANNELLO}
+    for n in FACOLTATIVI_PANNELLO:
+        originali[n] = leggi(f"{n}.json") if (SRC / "data" / f"{n}.json").exists() else None
+    tesi = os.environ.get("DATI_TESI")  # solo per l'anteprima: il catalogo delle tesi sta in un'altra repo
+    originali["tesi"] = json.loads(Path(tesi).read_text(encoding="utf-8")) if tesi else None
+    originali["libri"] = libri_pannello()
     staging = not a.produzione
     prepara_forniture(dati, staging)
     unisci_forniture(dati)
@@ -377,7 +393,7 @@ def main() -> None:
                         pagina=modello[:-5], percorso=f"{sotto}/{v['slug']}.html", **{chiave: v}, **contesto(sito, "../")), encoding="utf-8")
             indirizzo = sito.get("url") or sito["anteprima"]
             rifinisci_enti(out, dati, indirizzo if staging else sito.get("url", ""), staging)
-            pubblica_pannello(out, originali)
+            pubblica_pannello(out, originali, siti["siti"])
         if a.anteprima:  # pagina 404 propria, con percorsi assoluti
             (out / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(sito, "/")), encoding="utf-8")
             (out / "robots.txt").write_text(robots(True), encoding="utf-8")
