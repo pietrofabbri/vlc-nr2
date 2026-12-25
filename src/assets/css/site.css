@@ -429,7 +429,7 @@ html[data-sito="edizioni"] { --display: var(--body); --paper: #FFFFFF; --surface
 .domanda { border-top: 1px solid var(--line); }
 .domanda:last-of-type { border-bottom: 1px solid var(--line); }
 .domanda summary { cursor: pointer; font-weight: 650; padding: .9rem 0; }
-.cifre { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; margin: 1.5rem 0; }
+.cifre { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 1rem; margin: 1.5rem 0; }
 .cifre div { background: var(--surface); border-radius: 8px; padding: 1.1rem 1.3rem; }
 .cifre dt { color: var(--muted); font-size: .9rem; }
 .cifre dd { margin: 0; font-weight: 650; font-size: 1.2rem; }
