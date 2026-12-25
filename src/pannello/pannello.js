@@ -639,7 +639,7 @@
   // ---- Avvio ----
   function entra(perche) {
     menu.innerHTML = ""; barra.hidden = true;
-    corpo.innerHTML = '<form id="entra" class="scheda entra"><h1>Entra nel pannello</h1>' + (perche ? "<p>" + esc(perche) + "</p>" : "") + '<div class="errore" role="alert" hidden></div><div class="campo"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="b">Entra</button><details class="tenue"><summary>Non riesci a entrare?</summary><p>Controlla maiuscole e spazi. Se la password è persa, chiedi a chi segue il sito di impostarne una nuova: i dati e le modifiche in attesa non si perdono.</p></details></form>';
+    corpo.innerHTML = '<form id="entra" class="scheda entra"><h1>Entra nel pannello</h1>' + (perche ? "<p>" + esc(perche) + "</p>" : "") + '<div class="errore" role="alert" hidden></div><div class="campo"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="b">Entra</button><details class="tenue"><summary>Non riesci a entrare?</summary><p>Controlla maiuscole e spazi. Se la password è persa ne va impostata una nuova: i dati e le modifiche in attesa non si perdono.</p></details></form>';
     document.getElementById("password").focus();
   }
   function parti(dati, base, daCapo) {

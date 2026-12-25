@@ -188,7 +188,7 @@ window.GUIDA = {
     ["Un ente mi chiede un documento che non è qui", "Mandaglielo per email. Aggiungilo qui solo se te lo chiedono spesso."]]],
   "doc-foglio-mepa": ["Come acquistarci sul MePA", "Un foglio per chi compra: categorie, passaggi e dati della bottega. Lo prepara il sito."],
   "doc-scheda-fornitore": ["Scheda fornitore", "I dati che un ufficio copia per registrarti: ragione sociale, partita IVA, sede e fatturazione. Lo prepara il sito.", [
-    ["C'è un dato sbagliato", "I dati fiscali non si cambiano da qui: avvisa chi segue il sito."]]],
+    ["C'è un dato sbagliato", "I dati fiscali non si cambiano dal pannello. Finché non è corretto, manda all'ufficio i dati giusti per email."]]],
   "doc-listino": ["Listino in PDF", "Il tuo listino, sempre uguale ai prezzi del sito. Quando pubblichi un prezzo nuovo si rifà da solo."],
   "doc-conto-dedicato": ["Conto corrente dedicato", "La dichiarazione con cui dici all'ente su quale conto pagarti e chi può usarlo. La legge la chiede per i lavori pubblici.", [
     ["Lo rendo pubblico?", "No: contiene IBAN e codice fiscale. Mandalo solo all'ente che lo chiede."],
@@ -209,8 +209,8 @@ window.GUIDA = {
     ["Passata la data sparisce da solo?", "Sparisce la prima volta che il sito si aggiorna dopo quella data. Se vuoi toglierlo subito, premi «Togli il file» e pubblica."]]],
   "documenti.documenti.*.pubblico": ["Scaricabile dal sito", "Acceso: chiunque può scaricarlo. Spento: il sito mostra solo il nome e il pulsante per chiedertelo.", [
     ["Quali tengo privati?", "Tutti quelli con IBAN, codice fiscale, firma o documento di identità."],
-    ["L'ho pubblicato per errore", "Spegnilo e pubblica subito. Se conteneva dati delicati avvisa chi segue il sito: qualcuno potrebbe averlo già scaricato."],
-    ["Il pannello rifiuta un PDF privato", "L'archivio del sito è ancora visibile a tutti e il pannello ti protegge. Va reso privato una volta sola, da chi segue il sito."]]],
+    ["L'ho pubblicato per errore", "Spegnilo e pubblica subito. Tieni presente che qualcuno potrebbe averlo già scaricato."],
+    ["Il pannello rifiuta un PDF privato", "L'archivio del sito è ancora visibile a tutti e il pannello ti protegge. Va reso privato una volta sola, poi il pannello accetta anche i PDF privati."]]],
   pdf: ["Il file", "Solo PDF, fino a 8 MB. Se ne carichi uno nuovo prende il posto del vecchio.", [
     ["Ho un foglio di carta", "Fotografalo con la funzione «scansiona documento» del telefono: crea un PDF."],
     ["Ha la firma digitale e finisce in .p7m", "Qui non si può caricare. Mandalo all'ente per email così com'è, senza trasformarlo."]]],
@@ -219,7 +219,7 @@ window.GUIDA = {
   testi: ["I testi delle pagine", "Le parole principali del sito, divise per pagina. Frasi brevi: chi compra legge in fretta.", [
     ["Ci sono parole fra graffe", "{ordine_minimo}, {risposta}, {dal}, {mepa} e {piva} diventano il dato vero. Se lo cambi in «Condizioni», si aggiorna dappertutto."],
     ["Ho cancellato una graffa per sbaglio", "Annulla la modifica da «Rivedi», oppure riscrivila uguale."],
-    ["Un testo non lo trovo qui", "Alcuni sono fissi, come le pagine legali e le spiegazioni sul MePA. Chiedi a chi segue il sito."]]],
+    ["Un testo non lo trovo qui", "Alcuni sono fissi, come le pagine legali e le spiegazioni sul MePA."]]],
   "testi.home.titolo": ["Titolo della pagina iniziale", "La prima cosa che si legge. Di' che cosa fai, in meno di dieci parole."],
   "testi.home.sotto": ["Sottotitolo", "Per chi lavori e dove. Una frase."],
   "testi.home.aziende": ["Riquadro per le aziende", "Sotto la foto che porta alla pagina delle aziende. Nomina due o tre cose che comprano da te."],
@@ -244,7 +244,7 @@ window.GUIDA = {
   "enti.enti.*.consiglio": ["Consiglio", "Un suggerimento pratico per chiederti il preventivo. Si apre con un clic. Se lo lasci vuoto non compare."],
   "forniture.ordine_minimo": ["Ordine minimo", "L'importo sotto il quale di solito non accetti un lavoro. Cambiandolo si aggiorna in tutte le pagine e nei testi.", [
     ["Per un cliente faccio un'eccezione", "Certo: il sito dice «salvo casi particolari che valutiamo insieme»."],
-    ["Non voglio un minimo", "Il sito lo scrive in più pagine: prima di toglierlo parlane con chi segue il sito."]]],
+    ["Non voglio un minimo", "Il sito lo scrive in più pagine, quindi un importo ci vuole. Puoi abbassarlo quanto vuoi."]]],
   "forniture.risposta": ["Tempo di risposta", "Entro quanto rispondi a chi chiede un preventivo. Completa la frase «Rispondiamo entro…».", [
     ["È un periodo pieno", "Scrivi un tempo più lungo: è meglio di una promessa mancata. Se sei via, usa l'avviso di chiusura."]]],
 
@@ -268,7 +268,7 @@ window.AIUTO = [
   ["Entrare e usare il pannello", [
     ["Posso usarlo dal telefono?", "Sì, e puoi caricare le foto appena scattate. Le modifiche non pubblicate però restano sul dispositivo dove le hai fatte."],
     ["Mi chiede di nuovo la password", "È normale: dopo dodici ore devi rientrare. Le modifiche in attesa non si perdono."],
-    ["Ho dimenticato la password", "Dal pannello non si recupera. Chiedi a chi segue il sito di impostarne una nuova."],
+    ["Ho dimenticato la password", "Dal pannello non si recupera: ne va impostata una nuova. I dati del sito e le modifiche in attesa non si perdono."],
     ["Uso un computer non mio", "Quando hai finito pubblica, poi apri «Versioni» e premi «Esci dal pannello»."],
     ["Lavoriamo in due", "Va bene, ma su sezioni diverse. Se pubblicate la stessa sezione, il pannello ferma il secondo e non cancella il lavoro del primo. Il secondo si segna le sue modifiche, sceglie «Riparti dal sito attuale» in «Versioni» e le riscrive."],
     ["Non trovo una voce", "Scrivi una parola in «Cerca nel pannello», in cima al menu. Trova servizi, prodotti, lavori, documenti e anche queste domande."],
@@ -278,13 +278,13 @@ window.AIUTO = [
     ["Aumentano i costi dei materiali", "Nel listino apri «Cambia più prezzi o giorni insieme» e scrivi la percentuale. Poi aggiorna anche il catalogo MePA.", "listino", "Apri il listino"],
     ["Smetto per un po' di fare un lavoro", "Nascondi il servizio invece di eliminarlo: aprilo, scheda «Dove compare», e spegni «Visibile sul sito».", "servizi", "Apri i servizi"],
     ["Un cliente vuole che tolga il suo nome", "Apri il lavoro, spegni l'autorizzazione e pubblica. Il nome sparisce, il lavoro resta.", "lavori", "Apri i lavori"],
-    ["Ho pubblicato un documento riservato", "Spegni «Scaricabile dal sito» e pubblica subito. Poi avvisa chi segue il sito, perché una copia può restare nell'archivio.", "documenti", "Apri i documenti"],
+    ["Ho pubblicato un documento riservato", "Spegni «Scaricabile dal sito» e pubblica subito. Dal sito sparisce in pochi minuti, ma una copia può restare nell'archivio.", "documenti", "Apri i documenti"],
     ["Devo caricare molte foto", "Caricane una trentina, pubblica, poi continua: tutte insieme potrebbero essere troppo pesanti."],
   ]],
   ["Che cosa non si cambia da qui", [
-    ["Telefono, email, indirizzo e partita IVA", "Non cambiano quasi mai e un errore creerebbe problemi con le fatture. Per aggiornarli chiedi a chi segue il sito."],
+    ["Telefono, email, indirizzo e partita IVA", "Non cambiano quasi mai e un errore creerebbe problemi con le fatture. Per questo non sono nel pannello."],
     ["Il catalogo sul MePA", "Il pannello non è collegato al MePA. Prezzi, codici e articoli vanno aggiornati anche là."],
     ["Le richieste di preventivo", "Non arrivano nel pannello: le ricevi per email."],
-    ["Pagine legali, colori e struttura del sito", "Restano fissi, così non si possono rompere. Se vuoi cambiarli chiedi a chi segue il sito."],
+    ["Pagine legali, colori e struttura del sito", "Restano fissi, così non si possono rompere."],
   ]],
 ];
