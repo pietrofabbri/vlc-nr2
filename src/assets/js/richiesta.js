@@ -74,9 +74,9 @@
       var tutto = "A: " + email + "\nOggetto: " + oggetto + "\n\n" + testo;
       (navigator.clipboard ? navigator.clipboard.writeText(tutto) : Promise.reject()).then(function () {
         b.textContent = "Copiato";
-        setTimeout(function () { b.textContent = "Copi il testo"; }, 2000);
+        setTimeout(function () { b.textContent = "Copia il testo"; }, 2000);
       }, function () {
-        b.textContent = "Selezioni il testo qui sopra e lo copi";
+        b.textContent = "Copia non riuscita: il testo è qui sotto";
       });
     };
     esito.scrollIntoView({ behavior: "smooth", block: "nearest" });

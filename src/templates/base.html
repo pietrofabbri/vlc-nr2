@@ -16,7 +16,7 @@
 </head>
 <body>
 <a class="salta" href="#contenuto">Vai al contenuto</a>
-{% if staging %}<div class="staging"><p>Ambiente di prova dei siti di Volta la carta: niente di quello che vede qui è ancora pubblico. {% if sito.slug == "istituzioni" %}<a href="{{ radice }}lavori.html#foto">Le foto sono provvisorie</a>. {% endif %}<a href="{{ portale }}index.html">Tutti i siti in prova</a></p></div>{% endif %}
+{% if staging %}<div class="staging"><p>Ambiente di prova dei siti di Volta la carta: niente di quello che c'è qui è ancora pubblico. {% if sito.slug == "istituzioni" %}<a href="{{ radice }}lavori.html#foto">Le foto sono provvisorie</a>. {% endif %}<a href="{{ portale }}index.html">Tutti i siti in prova</a></p></div>{% endif %}
 <header class="testata">
   {% if sito.selettore != "piede" %}{% include "megamenu.html" %}{% endif %}
   <div class="testata__in">

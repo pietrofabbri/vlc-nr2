@@ -1,20 +1,27 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import mepa_light, scheda, strutturati with context %}
+{% from "macro-enti.html" import mepa_light, scheda, rapidi, strutturati with context %}
 {% block titolo %}Servizi di legatoria e stampa per enti e aziende · Volta la carta{% endblock %}
 {% block descrizione %}Rilegatura di riviste, libri e delibere, registri numerati, doni istituzionali, attestati, atti di convegno, quaderni e album personalizzati, per aziende ed enti pubblici.{% endblock %}
 {% block head %}{{ strutturati("Servizi", [["Servizi", "servizi.html"]]) }}{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
   <h1>Servizi</h1>
-  <ul class="forniture">{% for p in dati.forniture.prodotti %}{{ scheda(p) }}{% endfor %}</ul>
+  <p class="sezione__intro">Per aziende ed enti. Se il tuo lavoro non c'è, <a class="collegamento" href="preventivo.html?tipo=informazioni&amp;prodotto=altro">descrivicelo</a>.</p>
+  <ul class="forniture forniture--due">{% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}{{ scheda(p) }}{% endfor %}</ul>
   <div style="margin-top:2.5rem">{{ mepa_light() }}</div>
+  <section class="voce"><h2>Rapidi e flessibili</h2>
+  {{ rapidi() }}</section>
   <section class="voce"><h2>Facciamo anche</h2>
-  <div class="aree aree--due">
-  {% for s in dati.servizi.servizi if s.id in ("pubblicazioni", "stampa", "archivi", "gadget") %}
-    <section class="area" id="{{ s.id }}"><h3>{{ s.nome }}</h3>
-    {% if s.collegamento %}{% set dest = dati.siti.siti|selectattr("slug", "equalto", s.collegamento.sito)|first %}{% if vai(dest) %}<a class="collegamento" href="{{ vai(dest, s.collegamento.pagina) }}">{{ s.collegamento.nome }}</a>{% endif %}{% endif %}</section>
+  <div>
+  {% for s in dati.servizi.servizi if s.id != "rilegature" %}
+    <details class="tendina" id="{{ s.id }}"><summary>{{ s.nome }}<small>{{ s.breve }}</small></summary>
+    <div><ul>{% for v in s.voci %}<li>{{ v }}</li>{% endfor %}</ul>
+    {% if s.collegamento %}{% set dest = dati.siti.siti|selectattr("slug", "equalto", s.collegamento.sito)|first %}{% if vai(dest) %}<p><a class="collegamento" href="{{ vai(dest, s.collegamento.pagina) }}">{{ s.collegamento.nome }}</a></p>{% endif %}{% endif %}</div></details>
   {% endfor %}
   </div></section>
-  <p style="margin-top:2.5rem"><a class="bottone" href="preventivo.html">Chieda un preventivo</a></p>
+  <section class="voce" id="lavorazioni"><h2>Lavorazioni in bottega</h2>
+  <div><ul class="lavorazioni">{% for x in dati.servizi.lavorazioni %}<li>{{ x }}</li>{% endfor %}</ul>
+  <p style="margin-top:1.25rem">Non trovi il tuo lavoro? <a class="collegamento" href="preventivo.html?tipo=informazioni&amp;prodotto=altro">Descrivicelo</a></p></div></section>
+  <p style="margin-top:2.5rem"><a class="bottone" href="preventivo.html">Chiedi un preventivo</a></p>
 </div>
 {% endblock %}

@@ -10,11 +10,11 @@
   <h1>Contatti</h1>
   <p class="sezione__intro">La bottega è aperta al pubblico {{ dati.bottega.orari }}, in {{ dati.bottega.indirizzo|replace('Via ', 'via ') }} a Ferrara.</p>
   <div class="contatti">
-    <section class="contatto"><h2>Scriva</h2><p>Rispondiamo entro {{ dati.forniture.risposta }}.</p><p>{{ rivela("mail", "Mostri l'email", "", "", "bottone") }}</p></section>
-    <section class="contatto"><h2>Chiami</h2><p>Negli orari della bottega.</p><p>{{ rivela("tel", "Mostri il numero", "", "", "bottone bottone--chiaro") }}</p></section>
-    <section class="contatto"><h2>Venga in bottega</h2><p>{{ indirizzo }}</p><p><a class="bottone bottone--chiaro" href="https://www.google.com/maps/search/?api=1&query={{ ('Volta la carta, ' ~ indirizzo)|url }}" target="_blank" rel="noopener">Apra la mappa</a></p></section>
+    <section class="contatto"><h2>Scrivi</h2><p>Rispondiamo entro {{ dati.forniture.risposta }}.</p><p>{{ rivela("mail", "Mostra l'email", "", "", "bottone") }}</p></section>
+    <section class="contatto"><h2>Chiama</h2><p>Negli orari della bottega.</p><p>{{ rivela("tel", "Mostra il numero", "", "", "bottone bottone--chiaro") }}</p></section>
+    <section class="contatto"><h2>Vieni in bottega</h2><p>{{ indirizzo }}</p><p><a class="bottone bottone--chiaro" href="https://www.google.com/maps/search/?api=1&query={{ ('Volta la carta, ' ~ indirizzo)|url }}" target="_blank" rel="noopener">Apri la mappa</a></p></section>
   </div>
-  <section class="voce"><h2>Ci faccia una domanda</h2>
+  <section class="voce"><h2>Facci una domanda</h2>
   <div>  <p>Per un preventivo o un campione è più rapido il <a class="collegamento" href="preventivo.html">modulo guidato</a>.</p>
   <form class="richiesta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Domanda da {nome}">
     <div class="richiesta__campi">
@@ -22,7 +22,7 @@
       <label><span>Ente o azienda <span class="facoltativo">(facoltativo)</span></span><input type="text" name="ente" autocomplete="organization" data-etichetta="Ente o azienda"></label>
       <label class="richiesta__largo">Domanda<textarea name="domanda" rows="4" data-etichetta="Domanda" required></textarea></label>
     </div>
-    <button type="submit" class="bottone">Prepari l'email</button>
+    <button type="submit" class="bottone">Prepara l'email</button>
     {{ pronta() }}
   </form></div></section>
 </div>

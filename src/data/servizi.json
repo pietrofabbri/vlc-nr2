@@ -1,5 +1,6 @@
 {
  "fonte": "Servizi di Volta la carta (second brain: info-pubbliche/01-azienda, elenco attrezzature su Drive). Niente referenze in evidenza (scelta del titolare).",
+ "lavorazioni": ["Stampa digitale a colori", "Rilegatura rigida", "Brossura", "Punto metallico", "Spirale", "Titoli in oro a caldo", "Stampa a caldo a colori", "Incisione", "Timbro a secco", "Plastificazione", "Cordonatura", "Angoli arrotondati", "Foratura", "Magneti", "Impaginazione e grafica"],
  "servizi": [
   {"id": "pubblicazioni", "nome": "Pubblicazioni e atti", "breve": "Atti di convegno, collane, cataloghi di mostre e pubblicazioni con ISBN.",
    "testo": "La nostra casa editrice cura, impagina, stampa e rilega: il volume ha il suo ISBN, entra nei cataloghi e, se serve, è pronto per il giorno dell'evento.",
@@ -14,7 +15,7 @@
   {"id": "archivi", "nome": "Archivi e documenti in libro", "breve": "Documenti, fotografie e memorie d'archivio trasformati in un volume.",
    "testo": "Per comuni, parrocchie, fondazioni e associazioni: raccogliamo, ordiniamo e curiamo il materiale con chi lo conosce, poi lo stampiamo e lo rileghiamo.",
    "voci": ["Trascrizione e cura del materiale", "Impaginazione con fotografie", "Stampa, rilegatura ed eventuale ISBN"]},
-  {"id": "gadget", "nome": "Gadget personalizzati", "breve": "Segnalibri, cartoline, magneti e quaderni con il vostro logo o le vostre immagini.",
+  {"id": "gadget", "nome": "Gadget personalizzati", "breve": "Segnalibri, cartoline, magneti e quaderni con il tuo logo o le tue immagini.",
    "testo": "Oggetti di carta prodotti e confezionati da noi, per eventi, bookshop e omaggi.",
    "voci": ["Segnalibri e cartoline", "Magneti", "Quaderni e blocchetti con copertina personalizzata"]},
   {"id": "rilegature", "nome": "Rilegature di documenti", "breve": "Registri, raccolte e documenti rilegati, anche con finiture di pregio.",

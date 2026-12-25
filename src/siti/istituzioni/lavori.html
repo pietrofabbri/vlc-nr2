@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import lavori, prova, tavola, strutturati with context %}
+{% from "macro-enti.html" import lavori, tavola, strutturati with context %}
 {% block titolo %}Lavori eseguiti per enti e aziende · Volta la carta{% endblock %}
 {% block descrizione %}Lavori di legatoria e stampa realizzati per enti pubblici e aziende: che cosa abbiamo fatto, quantità e tempi.{% endblock %}
 {% block head %}{{ strutturati("Lavori eseguiti", [["Lavori eseguiti", "lavori.html"]]) }}{% endblock %}
@@ -7,18 +7,16 @@
 <div class="pagina pagina--larga">
   <h1>Lavori eseguiti</h1>
   {% if dati.lavori.lavori %}
-  <p class="sezione__intro">Che cos'è, quante copie, quanto tempo.</p>
+  <p class="sezione__intro">Scegli una foto per vederla in grande.</p>
   {{ lavori(dati.lavori.lavori) }}
-  <p>Cerca un lavoro simile al suo? <a class="collegamento" href="preventivo.html?tipo=informazioni">Ce lo descriva</a>.</p>
-  {% else %}
-  {% if staging %}<div class="percorsi percorsi--tre">{% for f in ["album", "canapa", "quaderni"] %}{{ prova(f, false) }}{% endfor %}</div>{% endif %}
-  <div class="azioni" style="margin-top:2rem"><a class="bottone" href="preventivo.html?tipo=campione">Chieda un campione</a><a class="bottone bottone--chiaro" href="contatti.html">Venga in bottega</a></div>
+  <p class="segue">Vuoi qualcosa di simile, con il tuo logo o stemma? <a class="collegamento" href="preventivo.html?tipo=informazioni&amp;prodotto=altro">Descrivicelo</a></p>
   {% endif %}
+  <div class="azioni" style="margin-top:2rem"><a class="bottone" href="preventivo.html">Chiedi un preventivo</a><a class="bottone bottone--chiaro" href="preventivo.html?tipo=campione">Chiedi un campione</a></div>
   <section class="voce"><h2>Che cosa scriviamo sul dorso</h2>
   {{ tavola() }}</section>
   <p class="nota" style="margin-top:2rem">Il nome di un cliente compare solo con il suo sì scritto. <a href="autorizzazione.html">Il modulo di autorizzazione</a></p>
 {% if staging %}  <details class="tendina" id="foto" style="margin-top:2rem"><summary>Autori delle foto provvisorie</summary><div>
-  <p>Queste foto servono solo alla prova e non mostrano la nostra bottega. Le tre in cima a questa pagina sono lavori nostri.</p>
+  <p>Queste foto servono solo alla prova e non mostrano la nostra bottega. I lavori in cima a questa pagina invece sono nostri.</p>
   <ul>{% for f in dati["foto-prova"].foto.values() if f.autore %}<li>{{ f.testo }}: <a href="{{ f.fonte }}" rel="noopener" target="_blank">{{ f.autore }}, {{ f.raccolta }}</a>{% if f.raccolta == "Flickr" %}, licenza <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener" target="_blank">CC BY 2.0</a>, ritagliata{% endif %}</li>{% endfor %}</ul></div></details>
 {% endif %}</div>
 {% endblock %}

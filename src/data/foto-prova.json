@@ -1,23 +1,23 @@
 {
- "nota": "Fotografie vere per la prova (decisione 0010), da sostituire con foto scattate in bottega. Quelle con «autore» vengono da raccolte libere: non sono lavori nostri, le dichiara la barra in cima a ogni pagina con l'elenco degli autori in «Lavori eseguiti» e non entrano nel sito pubblico. Quelle senza «autore» sono lavori della bottega, dall'archivio del titolare. «servizi»: quale foto usa ogni servizio finché non ne ha una sua. «parti»: posizione dei numeri sulla foto «riviste», in percento.",
+ "nota": "Fotografie vere per la prova (decisione 0010), da sostituire con foto scattate in bottega. Quelle con «autore» vengono da raccolte libere: non sono lavori nostri, le dichiara la barra in cima a ogni pagina con l'elenco degli autori in «Lavori eseguiti» e non entrano nel sito pubblico. I lavori della bottega stanno invece in lavori.json. «servizi»: quale foto usa ogni servizio finché non ne ha una sua. «parti»: posizione dei numeri sulla foto «delibere», in percento.",
  "foto": {
   "banco": {
-   "testo": "Mani che misurano un foglio con la riga su un tappeto da taglio, tra carte e attrezzi",
-   "autore": "Antoni Shkraba",
+   "testo": "Mani che stendono un foglio di cuoio sul banco da lavoro",
+   "autore": "cottonbro studio",
    "raccolta": "Pexels",
-   "fonte": "https://www.pexels.com/photo/6620987/"
+   "fonte": "https://www.pexels.com/photo/6653226/"
   },
   "delibere": {
-   "testo": "Pila alta di registri rilegati in mezza tela con dorsi chiari e tasselli rossi",
-   "autore": "Michel Stockman",
-   "raccolta": "Unsplash",
-   "fonte": "https://images.unsplash.com/photo-1730998043691-2f47aabf24c7"
+   "testo": "Volumi in tela rossa con titolo e anni in oro sul dorso",
+   "autore": "Christian Wasserfallen",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/36207460/"
   },
   "riviste": {
-   "testo": "Volumi blu tutti uguali su uno scaffale, con titolo e numero in oro sul dorso",
-   "autore": "Janet Lindenmuth",
-   "raccolta": "Flickr",
-   "fonte": "https://www.flickr.com/photos/j3net/6685181829"
+   "testo": "Scaffale di volumi in pelle e pergamena con titoli in oro",
+   "autore": "autore da completare",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1472173148041-00294f0814a2"
   },
   "registro": {
    "testo": "Grande registro antico in pelle e carta arancione, con centinaia di pagine",
@@ -37,17 +37,11 @@
    "raccolta": "Pexels",
    "fonte": "https://www.pexels.com/photo/31435379/"
   },
-  "stampa": {
-   "testo": "Una mano stende inchiostro arancione sui rulli di una macchina da stampa",
-   "autore": "Antoni Shkraba",
-   "raccolta": "Pexels",
-   "fonte": "https://www.pexels.com/photo/6620992/"
-  },
   "dono": {
-   "testo": "Tre quaderni in pelle impilati su un tavolo di legno",
-   "autore": "Tim Wildsmith",
+   "testo": "Quaderno in pelle verde con ciondolo dorato, accanto a una penna",
+   "autore": "Prophsee Journals",
    "raccolta": "Unsplash",
-   "fonte": "https://images.unsplash.com/photo-1720534195942-d55d1760df95"
+   "fonte": "https://images.unsplash.com/photo-1612907527100-f02bb2b26b1d"
   },
   "laboratorio": {
    "testo": "Quaderno cucito aperto, con le pagine bianche",
@@ -62,10 +56,10 @@
    "fonte": "https://images.unsplash.com/photo-1774891937497-96df6a794bd9"
   },
   "convegno": {
-   "testo": "Volumi in tela nera, blu e grigia impilati",
-   "autore": "LUM3N",
-   "raccolta": "Pexels",
-   "fonte": "https://www.pexels.com/photo/326624/"
+   "testo": "Libro bianco in piedi, con titolo impresso a rilievo",
+   "autore": "Thought Catalog",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1519764340700-3db40311f21e"
   },
   "consegna": {
    "testo": "Una persona chiude una scatola di cartone su un tavolo da lavoro",
@@ -74,19 +68,16 @@
    "fonte": "https://images.unsplash.com/photo-1449247666642-264389f5f5b1"
   },
   "sociali": {
-   "testo": "Registro dei soci in tela grigia con angoli blu, appoggiato su una sedia di legno",
-   "autore": "Mick Haupt",
-   "raccolta": "Unsplash",
-   "fonte": "https://images.unsplash.com/photo-1595014361820-91c39c0cf800"
-  },
-  "quaderni": {
-   "testo": "Tre quaderni rilegati in carta verde a fiori, uno con elastico e uno con segnalibro"
+   "testo": "Volumi in pelle scura impilati su uno scaffale di legno",
+   "autore": "hello aesthe",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/28238206/"
   },
   "restauro": {
-   "testo": "Libri rilegati visti dal taglio delle pagine",
-   "autore": "Emily",
-   "raccolta": "Pexels",
-   "fonte": "https://www.pexels.com/photo/768125/"
+   "testo": "Libro con dorso verde e carta marmorizzata su un tavolo di legno",
+   "autore": "autore da completare",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1681118984261-f3fa5ac52054"
   },
   "catalogo": {
    "testo": "Catalogo a colori aperto a ventaglio, con copertina rossa",
@@ -94,11 +85,17 @@
    "raccolta": "Unsplash",
    "fonte": "https://unsplash.com/photos/black-red-and-white-striped-textile-Ov7uQoarS7w"
   },
-  "album": {
-   "testo": "Grande album con dorso in tela verde e carta fiorentina"
+  "bottega": {
+   "testo": "Una persona con grembiule arrotola una pelle su un banco di legno",
+   "autore": "cottonbro studio",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/6653236/"
   },
-  "canapa": {
-   "testo": "Volume in carta di canapa con dorso in pelle bronzo"
+  "oro": {
+   "testo": "Lettere impresse in oro su una copertina blu",
+   "autore": "Brett Jordan",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1627626147442-98bd5d06745c"
   }
  },
  "servizi": {
@@ -113,21 +110,17 @@
   "consegna-urgente": "consegna",
   "libri-sociali": "sociali",
   "cataloghi-libri-aziendali": "catalogo",
-  "quaderni-agende-diari": "quaderni",
-  "album-fotografie": "album"
+  "quaderni-agende-diari": "dono",
+  "album-fotografie": "dono"
  },
  "parti": {
   "titolo": [
-   52.2,
-   27.5
+   11,
+   63
   ],
-  "numero": [
-   52.2,
-   50.5
-  ],
-  "contenuto": [
-   52.2,
-   68
+  "anno": [
+   11,
+   75
   ]
  }
 }

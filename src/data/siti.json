@@ -150,7 +150,7 @@
   {
    "slug": "istituzioni",
    "nome": "Enti e aziende",
-   "marchio": "Volta la carta per enti e aziende",
+   "marchio": "Volta la carta per aziende ed enti",
    "firma": "legatoria, stampa, forniture · Ferrara",
    "per": "Aziende, enti pubblici, università, biblioteche, archivi, musei",
    "descrizione": "Rilegature, registri, pubblicazioni e doni istituzionali per aziende ed enti. Acquisti anche sul MePA.",
@@ -166,6 +166,13 @@
       "servizi",
       "fornitura",
       "configuratore"
+     ]
+    },
+    {
+     "nome": "Per le aziende",
+     "url": "aziende.html",
+     "pagine": [
+      "aziende"
      ]
     },
     {
@@ -209,10 +216,6 @@
    ],
    "piede": [
     {
-     "nome": "Servizi per le aziende",
-     "url": "aziende.html"
-    },
-    {
      "nome": "Come acquistarci sul MePA",
      "url": "foglio-mepa.html"
     },
@@ -221,7 +224,7 @@
      "url": "configuratore.html"
     },
     {
-     "nome": "Cerchi nel sito",
+     "nome": "Cerca nel sito",
      "url": "cerca.html"
     }
    ],

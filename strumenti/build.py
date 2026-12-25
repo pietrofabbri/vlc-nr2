@@ -256,7 +256,7 @@ def rifinisci_enti(out: Path, dati: dict, base: str, staging: bool) -> None:
         return
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{base}{'' if p['u'] == 'index.html' else p['u']}</loc></url>\n" for p in pagine) + "</urlset>\n", encoding="utf-8")
-    (out / "llms.txt").write_text("# Volta la carta per enti e aziende\n\n> Legatoria, stampa e pubblicazioni a Ferrara per aziende ed enti pubblici. "
+    (out / "llms.txt").write_text("# Volta la carta per aziende ed enti\n\n> Legatoria, stampa e pubblicazioni a Ferrara per aziende ed enti pubblici. "
         f"Abilitata al MePA dal {dati['bottega']['mepa']}.\n\n## Pagine\n\n"
         + "".join(f"- [{p['t']}]({base}{p['u']}): {p['d']}\n" for p in pagine), encoding="utf-8")
 

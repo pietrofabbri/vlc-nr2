@@ -83,11 +83,11 @@ def film_mepa(piva: str) -> list:
             return rett(150, y, 660, 86, "#DCE6F2" if si else "#fff", BLU if si else RIGA, 2) + f'<circle cx="184" cy="{y + 43}" r="11" fill="#fff" stroke="{BLU}" stroke-width="2"/>' + (f'<circle cx="184" cy="{y + 43}" r="6" fill="{BLU}"/>' if si else "") + testo(216, y + 38, a, 22, peso=600) + testo(216, y + 66, d, 19, TENUE)
         return schermo(testo(150, 146, "Tipo di acquisto", 27, peso=600) + riga(176, "Ordine diretto", "per un lavoro a catalogo", t > .6) + riga(276, "Trattativa diretta", "per un lavoro su misura", False) + cursore(tra(760, 500, t), tra(460, 226, t)), tit)
 
-    dati = [("Quantità", "20 volumi"), ("Consegna", "30 marzo"), ("CIG", "il codice del suo ente")]
+    dati = [("Quantità", "20 volumi"), ("Consegna", "30 marzo"), ("CIG", "il codice del tuo ente")]
     compila = lambda t: schermo(testo(150, 146, "Dati dell'ordine", 27, peso=600) + "".join(campo(176 + i * 66, n, v, min(1, max(0, t * 3 - i))) for i, (n, v) in enumerate(dati)) + bottone(636, 400, 174, "Invia"), tit)  # noqa: E731
     fine = lambda t: schermo(testo(150, 146, "Ordine inviato", 27, peso=600) + "".join(testo(150, 204 + i * 50, n, 20, TENUE) + testo(340, 204 + i * 50, v, 21) + rett(150, 222 + i * 50, 660, 1.5, RIGA) for i, (n, v) in enumerate([("Fornitore", "Volta la carta"), *dati[:2]])) + (segno(158, 390, 10) + testo(184, 396, "Il fornitore ha ricevuto l'ordine", 21, BLU, peso=600) if t > .5 else ""), tit)  # noqa: E731
     f = []
-    for i, (d, t) in enumerate([(cerca, "Cerchi la nostra partita IVA"), (trova, "Scelga Volta la carta"), (scegli, "Ordine diretto o trattativa diretta"), (compila, "Indichi quantità, data e CIG"), (fine, "L'ordine è inviato")], 1):
+    for i, (d, t) in enumerate([(cerca, "Cerca la nostra partita IVA"), (trova, "Scegli Volta la carta"), (scegli, "Ordine diretto o trattativa diretta"), (compila, "Indica quantità, data e CIG"), (fine, "L'ordine è inviato")], 1):
         f += muovi(d, i, 5, t)
     return f
 
@@ -101,11 +101,11 @@ def allegati(y, t=1.0) -> str:
 
 def film_inoltro() -> list:
     scheda = lambda t: schermo(testo(150, 150, "Rilegatura delle riviste", 31, peso=500) + testo(150, 190, "Le annate diventano volumi uguali tra loro.", 21, TENUE) + rett(150, 226, 660, 1.5, INCHIOSTRO) + testo(150, 274, "Se decide un altro ufficio", 23, peso=600)  # noqa: E731
-                               + testo(150, 308, "L'email è già scritta e contiene i documenti.", 20, TENUE) + bottone(150, 336, 320, "Inoltri all'ufficio acquisti", INCHIOSTRO if t > .9 else BLU) + cursore(tra(780, 420, t), tra(470, 362, t)), "La scheda del lavoro")
+                               + testo(150, 308, "L'email è già scritta e contiene i documenti.", 20, TENUE) + bottone(150, 336, 320, "Inoltra all'ufficio acquisti", INCHIOSTRO if t > .9 else BLU) + cursore(tra(780, 420, t), tra(470, 362, t)), "La scheda del lavoro")
     email = lambda t: schermo(testo(150, 134, "Oggetto", 19, TENUE) + testo(250, 134, "Rilegatura delle riviste, Volta la carta", 21, peso=600) + rett(150, 152, 660, 1.5, RIGA) + testo(150, 192, "Vi inoltro un lavoro che ci interessa.", 21)  # noqa: E731
                               + testo(150, 224, "Qui trovate tutti i documenti utili:", 21) + allegati(250, t), "Nuova email")
     invio = lambda t: schermo(testo(150, 134, "A", 19, TENUE) + testo(250, 134, "ufficio acquisti"[:round(16 * t)], 21, peso=600) + rett(150, 152, 660, 2, BLU) + testo(150, 192, "Vi inoltro un lavoro che ci interessa.", 21) + testo(150, 224, "Qui trovate tutti i documenti utili:", 21) + allegati(250) + bottone(636, 436, 174, "Invia"), "Nuova email")  # noqa: E731
-    return muovi(scheda, 1, 3, "Prema il pulsante nella scheda") + muovi(email, 2, 3, "L'email è già scritta") + muovi(invio, 3, 3, "Aggiunga il destinatario e invii")
+    return muovi(scheda, 1, 3, "Premi il pulsante nella scheda") + muovi(email, 2, 3, "L'email è già scritta") + muovi(invio, 3, 3, "Aggiungi il destinatario e invia")
 
 
 def film_ricevuta(b: dict) -> list:

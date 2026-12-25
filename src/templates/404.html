@@ -6,11 +6,11 @@
   <p class="occhiello">Errore 404</p>
   <h1>Questa pagina non c'è</h1>
   {% if sito.slug == "istituzioni" %}
-  <p class="sezione__intro">L'indirizzo è cambiato o contiene un errore. Cerchi qui sotto quello che le serve, oppure parta da una delle pagine principali.</p>
+  <p class="sezione__intro">L'indirizzo è cambiato o contiene un errore. Cerca qui sotto quello che ti serve, oppure parti da una delle pagine principali.</p>
   <form class="cerca-home" action="{{ radice }}cerca.html" role="search">
-    <label for="q" class="visivo-nascosto">Che cosa cerca?</label>
+    <label for="q" class="visivo-nascosto">Che cosa cerchi?</label>
     <input type="search" id="q" name="q" placeholder="Per esempio: registro">
-    <button type="submit" class="bottone">Cerchi</button>
+    <button type="submit" class="bottone">Cerca</button>
   </form>
   <ul>
   {% for v in sito.menu %}<li><a class="collegamento" href="{{ radice }}{{ v.url }}">{{ v.nome }}</a></li>{% endfor %}

@@ -13,21 +13,21 @@
    "nome": "Archivi",
    "titolo": "Legatoria per archivi",
    "risposta": "Rileghiamo registri, fascicoli e copie per archivi pubblici e privati e trasformiamo documenti e fotografie in volumi. Acquisti sul MePA, con ordine diretto o su preventivo.",
-   "consiglio": "Per i documenti originali o tutelati ci scriva prima con qualche foto: le diciamo che cosa possiamo fare e che cosa no."
+   "consiglio": "Per i documenti originali o tutelati scrivici prima con qualche foto: ti diciamo che cosa possiamo fare e che cosa no."
   },
   {
    "slug": "comuni",
    "nome": "Comuni",
    "titolo": "Rilegatura di delibere e registri per comuni",
    "risposta": "Rileghiamo delibere e determine, prepariamo registri con pagine numerate e realizziamo doni ufficiali per i comuni. Acquisti sul MePA, con ordine diretto o su preventivo.",
-   "consiglio": "Le delibere si possono anche stampare da noi: ci manda i PDF e riceve i volumi pronti."
+   "consiglio": "Le delibere si possono anche stampare da noi: ci mandi i PDF e ricevi i volumi pronti."
   },
   {
    "slug": "universita",
    "nome": "Università",
    "titolo": "Stampa e legatoria per università e dipartimenti",
    "risposta": "Per atenei e dipartimenti realizziamo atti di convegno con ISBN, quaderni di laboratorio, attestati, rilegature di riviste e doni ufficiali. Acquisti sul MePA, con ordine diretto o su preventivo.",
-   "consiglio": "Se il lavoro è finanziato da un progetto può indicarci già il CUP: lo riportiamo in fattura."
+   "consiglio": "Se il lavoro è finanziato da un progetto puoi indicarci già il CUP: lo riportiamo in fattura."
   },
   {
    "slug": "musei",

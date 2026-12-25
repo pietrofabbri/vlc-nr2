@@ -1,5 +1,5 @@
 {
- "nota": "Documenti per gli uffici acquisti. «generato»: il PDF lo crea strumenti/documenti.py. Gli altri si caricano dal pannello in src/assets/documenti/; senza file, o dopo la scadenza, il documento si chiede per email. «pubblico»: false tiene il file nell'archivio e sul sito mostra «Lo chieda per email» (decisione 0008). «fiscali»: dati fissi ancora da completare.",
+ "nota": "Documenti per gli uffici acquisti. «generato»: il PDF lo crea strumenti/documenti.py. Gli altri si caricano dal pannello in src/assets/documenti/; senza file, o dopo la scadenza, il documento si chiede per email. «pubblico»: false tiene il file nell'archivio e sul sito mostra «Chiedilo per email» (decisione 0008). «fiscali»: dati fissi ancora da completare.",
  "fiscali": {
   "codice_destinatario": "",
   "rea": "",

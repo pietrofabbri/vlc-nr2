@@ -2,13 +2,13 @@
 {% from "macro.html" import pronta with context %}
 {% from "macro-enti.html" import strutturati with context %}
 {% block titolo %}Configuratore di quaderni, agende, diari e album personalizzati · Volta la carta{% endblock %}
-{% block descrizione %}Componga quaderni, agende, diari e album di fotografie con il nome o il logo della sua azienda o del suo ente: formato, materiale, colore e pagine.{% endblock %}
+{% block descrizione %}Componi quaderni, agende, diari e album di fotografie con il nome o il logo della tua azienda o del tuo ente: formato, materiale, colore e pagine.{% endblock %}
 {% block head %}{{ strutturati("Configuratore", [["Servizi", "servizi.html"], ["Configuratore", "configuratore.html"]]) }}{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
   <nav class="briciole" aria-label="Percorso"><a href="servizi.html">Servizi</a> › Configuratore</nav>
-  <h1>Componga il suo quaderno o album</h1>
-  <p class="sezione__intro">Scelga formato, materiale e colore: l'anteprima si aggiorna a ogni scelta. Poi ci manda la richiesta e riceve il preventivo entro {{ dati.forniture.risposta }}.</p>
+  <h1>Componi il tuo quaderno o album</h1>
+  <p class="sezione__intro">Scegli formato, materiale e colore: l'anteprima si aggiorna a ogni scelta. Poi mandaci la richiesta e ricevi il preventivo entro {{ dati.forniture.risposta }}.</p>
   <div class="configuratore">
     <div class="anteprima">
       <div class="anteprima__scena"><div class="anteprima__libro"><span class="anteprima__titolo"></span></div></div>
@@ -31,16 +31,16 @@
         {% endfor %}
       </fieldset>
       <div class="richiesta__campi">
-        <label>Scritta in copertina<input type="text" name="scritta" maxlength="60" value="Il vostro nome" data-etichetta="Scritta in copertina"></label>
+        <label>Scritta in copertina<input type="text" name="scritta" maxlength="60" value="Il tuo nome" data-etichetta="Scritta in copertina"></label>
         <label>Logo o stemma<select name="logo" data-etichetta="Logo"><option>No</option><option>Sì, lo mandiamo in risposta</option></select></label>
         <label>Quantità<input type="text" name="quantita" placeholder="Per esempio: 30" data-etichetta="Quantità" required></label>
-        <label>Data entro cui le serve<input type="text" name="scadenza" data-etichetta="Entro il"></label>
+        <label>Data entro cui ti serve<input type="text" name="scadenza" data-etichetta="Entro il"></label>
         <label>Ente o azienda<input type="text" name="ente" autocomplete="organization" data-etichetta="Ente o azienda" required></label>
         <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Referente" required></label>
         <label class="richiesta__largo">Altre indicazioni<textarea name="note" rows="3" data-etichetta="Indicazioni"></textarea></label>
       </div>
       <p class="nota">Ordine minimo {{ dati.forniture.ordine_minimo }} €, salvo casi particolari che valutiamo insieme.</p>
-      <button type="submit" class="bottone">Chieda il preventivo</button>
+      <button type="submit" class="bottone">Chiedi il preventivo</button>
       {{ pronta() }}
     </form>
   </div>

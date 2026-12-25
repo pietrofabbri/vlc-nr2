@@ -7,8 +7,8 @@
 <div class="pagina pagina--larga">
   <nav class="briciole" aria-label="Percorso"><a href="../servizi.html">Servizi</a> › {{ ente.nome }}</nav>
   <h1>{{ ente.titolo }}</h1>
-  <div class="azioni"><a class="bottone" href="../preventivo.html">Chieda un preventivo</a><a class="bottone bottone--chiaro" href="../acquisti-pa.html">Come acquistare</a></div>
-  <ul class="forniture" style="margin-top:2.5rem">{% for p in ente.prodotti %}{{ scheda(p) }}{% endfor %}</ul>
+  <div class="azioni"><a class="bottone" href="../preventivo.html">Chiedi un preventivo</a><a class="bottone bottone--chiaro" href="../acquisti-pa.html">Come acquistare</a></div>
+  <ul class="forniture forniture--due" style="margin-top:2.5rem">{% for p in ente.prodotti %}{{ scheda(p) }}{% endfor %}</ul>
   {% if ente.lavori %}<section class="voce"><h2>Un lavoro eseguito</h2>{{ lavori(ente.lavori[:3]) }}</section>{% endif %}
   <section class="voce"><h2>Dalla richiesta alla consegna</h2>
   {{ tragitto() }}</section>

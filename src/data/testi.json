@@ -3,8 +3,8 @@
  "home": {
   "titolo": "Stampa, legatoria e pubblicazioni in un solo laboratorio",
   "sotto": "Per aziende ed enti pubblici, a Ferrara dal {dal}.",
-  "aziende": "Registri, cataloghi, quaderni e doni, anche in pochi esemplari.",
-  "enti": "Delibere, riviste, registri e attestati, con le carte pronte per l'ufficio acquisti.",
+  "aziende": "Libri sociali, cataloghi, agende e doni con il tuo logo.",
+  "enti": "Delibere, riviste, registri e attestati, anche sul MePA.",
   "in_evidenza": [
    "rilegatura-riviste",
    "registro-pagine-numerate",
@@ -16,14 +16,36 @@
    "libri-sociali",
    "cataloghi-libri-aziendali",
    "quaderni-agende-diari"
+  ],
+  "rapidi": [
+   {
+    "titolo": "Preventivo in pochi giorni",
+    "testo": "Entro {risposta}, con la data di consegna."
+   },
+   {
+    "titolo": "Tre tempi di consegna",
+    "testo": "Programmata, normale o urgente: scegli tu."
+   },
+   {
+    "titolo": "Un po' subito, il resto dopo",
+    "testo": "Se la data è vicina, consegniamo a parti."
+   },
+   {
+    "titolo": "Poche copie, poi altre",
+    "testo": "Si parte da {ordine_minimo} e si ristampa quando serve."
+   }
   ]
  },
  "aziende": {
-  "intro": "Libri sociali, cataloghi, quaderni e doni, anche in pochi esemplari. L'ordine minimo è di {ordine_minimo}, salvo casi particolari.",
+  "intro": "Libri sociali, cataloghi, agende e doni con il tuo logo. Anche in pochi esemplari.",
   "faq": [
    {
     "domanda": "Qual è l'ordine minimo?",
     "risposta": "L'ordine minimo è di {ordine_minimo}, salvo casi particolari che valutiamo insieme."
+   },
+   {
+    "domanda": "Serve il MePA?",
+    "risposta": "No, il MePA riguarda gli enti pubblici. Un'azienda chiede il preventivo, approva la bozza e riceve lavoro e fattura elettronica."
    },
    {
     "domanda": "Fate doni aziendali su misura?",
@@ -51,7 +73,7 @@
    },
    {
     "domanda": "E se il lavoro è urgente?",
-    "risposta": "Ci dica la data: le proponiamo la prima possibile e, se aiuta, una prima consegna parziale."
+    "risposta": "Dicci la data: ti proponiamo la prima possibile e, se aiuta, una prima consegna parziale."
    }
   ],
   "fine_anno": {

@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% from "macro.html" import pronta with context %}
 {% from "macro-enti.html" import mepa_light, strutturati with context %}
-{% block titolo %}Chieda un preventivo o un campione · Volta la carta per enti e aziende{% endblock %}
+{% block titolo %}Chiedi un preventivo o un campione · Volta la carta per enti e aziende{% endblock %}
 {% block descrizione %}Modulo guidato per chiedere un preventivo, un campione o un'informazione su rilegature, registri, pubblicazioni e doni istituzionali. Risposta entro {{ dati.forniture.risposta }}.{% endblock %}
 {% block head %}{{ strutturati("Preventivo", [["Preventivo", "preventivo.html"]]) }}{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
-  <h1>Chieda un preventivo</h1>
+  <h1>Chiedi un preventivo</h1>
   <div class="modulo-e-guida">
   <form class="richiesta" id="preventivo" data-richiesta data-v="{{ cifrato }}" data-oggetto="{tipo}: {prodotto} · {ente}"
         data-intro="Buongiorno, ecco la nostra richiesta.">
-    <fieldset class="passo"><legend>1. Di che cosa ha bisogno?</legend>
+    <fieldset class="passo"><legend>1. Di che cosa hai bisogno?</legend>
       <div class="richiesta__scelta">
         <label><input type="radio" name="tipo" value="Richiesta di preventivo" data-tipo="preventivo" data-etichetta="Richiesta" checked> Un preventivo</label>
         <label><input type="radio" name="tipo" value="Richiesta di campione" data-tipo="campione" data-etichetta="Richiesta"> Un campione</label>
@@ -18,15 +18,15 @@
       </div>
       <label>Lavoro
         <select name="prodotto" data-etichetta="Lavoro" required>
-          <option value="">Scelga</option>
-          {% for p in dati.forniture.prodotti %}<option value="{{ p.nome }}" data-slug="{{ p.slug }}">{{ p.nome }}</option>{% endfor %}
-          <option value="Altro lavoro">Altro lavoro</option>
+          <option value="">Scegli</option>
+          {% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}<option value="{{ p.nome }}" data-slug="{{ p.slug }}">{{ p.nome }}</option>{% endfor %}
+          <option value="Altro lavoro" data-slug="altro">Altro lavoro</option>
         </select>
       </label>
     </fieldset>
 
     <fieldset class="passo"><legend>2. Il lavoro</legend>
-      {% for p in dati.forniture.prodotti %}
+      {% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}
       <div class="richiesta__campi" data-se="prodotto={{ p.nome }}" hidden>
         {% for d in p.domande %}
         <label>{{ d.etichetta }}
@@ -41,28 +41,29 @@
           <label>Consegna
             <select name="consegna" data-etichetta="Consegna"><option value="">Da definire</option>{% for t in dati.forniture.tempi %}<option>{{ t.nome }}</option>{% endfor %}</select>
           </label>
-          <label>Data entro cui le serve<input type="text" name="scadenza" placeholder="Per esempio: 20 marzo" data-etichetta="Entro il"></label>
+          <label>Data entro cui ti serve<input type="text" name="scadenza" placeholder="Per esempio: 20 marzo" data-etichetta="Entro il"></label>
+          <div data-se="consegna=Urgente" hidden><label>Una parte subito, il resto dopo?<select name="parziale" data-etichetta="Consegna parziale"><option value="">Da definire</option><option>Va bene</option><option>No, serve tutto insieme</option></select></label></div>
         </div>
         <p class="nota">Ordine minimo {{ dati.forniture.ordine_minimo }} €, salvo casi particolari che valutiamo insieme.</p>
       </div>
       <div data-se="tipo=Richiesta di campione" hidden>
         <label>Indirizzo a cui spedire il campione<textarea name="indirizzo" rows="3" autocomplete="street-address" data-etichetta="Indirizzo per il campione" data-obbligatorio="si"></textarea></label>
       </div>
-      <label style="margin-top:1rem">Altre indicazioni o domande<textarea name="descrizione" rows="4" placeholder="Misure, materiali, colori, dubbi: scriva liberamente." data-etichetta="Indicazioni"></textarea></label>
+      <label style="margin-top:1rem">Altre indicazioni o domande<textarea name="descrizione" rows="4" placeholder="Misure, materiali, colori, dubbi: scrivi liberamente." data-etichetta="Indicazioni"></textarea></label>
     </fieldset>
 
-    <fieldset class="passo"><legend>3. Chi è</legend>
+    <fieldset class="passo"><legend>3. Chi sei</legend>
       <div class="richiesta__campi">
         <label>Ente o azienda<input type="text" name="ente" autocomplete="organization" data-etichetta="Ente o azienda" required></label>
         <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Referente" required></label>
         <label><span>Ufficio <span class="facoltativo">(facoltativo)</span></span><input type="text" name="ufficio" data-etichetta="Ufficio"></label>
         <label><span>Telefono <span class="facoltativo">(facoltativo)</span></span><input type="tel" name="telefono" autocomplete="tel" data-etichetta="Telefono"></label>
       </div>
-      <details class="tendina"><summary>Acquista per un ente pubblico? Può portarsi avanti</summary>
+      <details class="tendina"><summary>Acquisti per un ente pubblico? Puoi portarti avanti</summary>
         <div>
-          <p><strong>Sono tutti dati facoltativi.</strong> Se li ha già, ci risparmiamo qualche email; altrimenti li chiederemo solo al momento dell'ordine.</p>
+          <p><strong>Sono tutti dati facoltativi.</strong> Se li hai già, ci risparmiamo qualche email; altrimenti li chiederemo solo al momento dell'ordine.</p>
           <div class="richiesta__campi">
-            <label>Come pensate di acquistare
+            <label>Come pensi di acquistare
               <select name="acquisto" data-etichetta="Acquisto"><option value="">Non so ancora</option><option>MEPA Light</option><option>MePA, ordine diretto</option><option>MePA, trattativa diretta</option><option>Fuori dal MePA</option></select>
             </label>
             <label>Codice univoco dell'ufficio<input type="text" name="sdi" data-etichetta="Codice univoco ufficio"></label>
@@ -74,14 +75,14 @@
         </div>
       </details>
     </fieldset>
-    <button type="submit" class="bottone">Prepari l'email</button>
+    <button type="submit" class="bottone">Prepara l'email</button>
     {{ pronta() }}
   </form>
   <aside aria-label="Che cosa succede dopo">
     <ul class="guida">
-      <li><div><strong>La invia lei</strong>Il modulo scrive l'email, parte dalla sua casella</div></li>
+      <li><div><strong>La invii tu</strong>Il modulo scrive l'email, parte dalla tua casella</div></li>
       <li><div><strong>Rispondiamo</strong>Entro {{ dati.forniture.risposta }}</div></li>
-      <li><div><strong>Approva la bozza</strong>Prima non si produce nulla</div></li>
+      <li><div><strong>Approvi la bozza</strong>Prima non si produce nulla</div></li>
     </ul>
     <div style="margin-top:1.5rem">{{ mepa_light() }}</div>
   </aside>

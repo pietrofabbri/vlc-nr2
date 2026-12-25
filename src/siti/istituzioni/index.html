@@ -1,23 +1,23 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import mepa_light, immagine, tragitto, scheda, prova, figura, lavorazione, strutturati with context %}
-{% block titolo %}Volta la carta per enti e aziende · legatoria e stampa a Ferrara, anche sul MePA{% endblock %}
+{% from "macro-enti.html" import mepa_light, immagine, tragitto, scheda, prova, figura, lavori, rapidi, strutturati with context %}
+{% block titolo %}Volta la carta per aziende ed enti · legatoria e stampa a Ferrara, anche sul MePA{% endblock %}
 {% block descrizione %}Rilegature, registri, pubblicazioni e doni istituzionali per aziende ed enti pubblici, realizzati in un solo laboratorio a Ferrara. Acquisti sul MePA, con ordine diretto o su preventivo.{% endblock %}
-{% block head %}{{ strutturati("Volta la carta per enti e aziende") }}{% endblock %}
+{% block head %}{{ strutturati("Volta la carta per aziende ed enti") }}{% endblock %}
 {% block contenuto %}
 <div class="copertina">{% if dati.testi.chi_siamo.foto %}<figure class="foto">{{ immagine(dati.testi.chi_siamo.foto[0], "La bottega") }}</figure>{% else %}{{ prova("banco", false) }}{% endif %}</div>
 <div class="apertura">
   <h1>{{ dati.testi.home.titolo }}</h1>
   <div>
     <p>{{ dati.testi.home.sotto }}</p>
-    <a class="bottone" href="preventivo.html">Chieda un preventivo</a>
+    <a class="bottone" href="preventivo.html">Chiedi un preventivo</a>
   </div>
 </div>
 
 <div class="modi">
   <nav class="vie" aria-label="Tre modi per acquistare">
-    <a class="via" href="acquisti-pa.html#mepa"><strong>Sul MePA</strong></a>
-    <a class="via" href="acquisti-pa.html#ordine-diretto"><strong>Con ordine diretto</strong></a>
-    <a class="via" href="preventivo.html"><strong>Su preventivo</strong></a>
+    <a class="via" href="preventivo.html"><strong>Su preventivo</strong><span>Aziende ed enti</span></a>
+    <a class="via" href="acquisti-pa.html#ordine-diretto"><strong>Con ordine diretto</strong><span>Enti pubblici</span></a>
+    <a class="via" href="acquisti-pa.html#mepa"><strong>Sul MePA</strong><span>Enti pubblici</span></a>
   </nav>
   {{ mepa_light() }}
 </div>
@@ -25,16 +25,22 @@
 <section class="sezione">
   {% set scelti = {} %}{% for p in dati.forniture.prodotti %}{% set _ = scelti.update({p.slug: p}) %}{% endfor %}
   <div class="percorsi">
-    <a class="percorso" href="aziende.html">{% if scelti["libri-sociali"] %}{{ figura(scelti["libri-sociali"]) }}{% endif %}<h2>Per le aziende</h2></a>
-    <a class="percorso" href="acquisti-pa.html">{% if scelti["rilegatura-delibere"] %}{{ figura(scelti["rilegatura-delibere"]) }}{% endif %}<h2>Per gli enti pubblici</h2></a>
+    <a class="percorso" href="aziende.html">{% if staging %}{{ prova("dono") }}{% endif %}<h2>Per le aziende</h2><p>{{ dati.testi.home.aziende }}</p></a>
+    <a class="percorso" href="acquisti-pa.html">{% if scelti["rilegatura-delibere"] %}{{ figura(scelti["rilegatura-delibere"]) }}{% endif %}<h2>Per gli enti pubblici</h2><p>{{ dati.testi.home.enti }}</p></a>
   </div>
 
+  <h2 class="titolo-sezione">Rapidi e flessibili</h2>
+  {{ rapidi() }}
+
   <h2 class="titolo-sezione">Che cosa facciamo</h2>
-  <ul class="forniture forniture--fitte">{% for p in dati.forniture.prodotti if p.slug in dati.testi.home.in_evidenza and p.slug not in ("libri-sociali", "rilegatura-delibere") %}{{ scheda(p) }}{% endfor %}</ul>
-  <p class="segue"><a class="collegamento" href="servizi.html">Tutti i servizi</a></p>
+  <ul class="forniture forniture--fitte">{% for p in dati.forniture.prodotti if p.slug in dati.testi.home.in_evidenza and p.slug != "rilegatura-delibere" %}{% if loop.index <= 8 %}{{ scheda(p) }}{% endif %}{% endfor %}</ul>
+  <p class="segue"><a class="collegamento" href="servizi.html">Tutti i servizi e le lavorazioni</a></p>
+
+  {% if dati.lavori.lavori %}<h2 class="titolo-sezione">Lavori usciti dalla bottega</h2>
+  {{ lavori(dati.lavori.lavori[3:7] or dati.lavori.lavori[:4], "forniture--fitte") }}
+  <p class="segue"><a class="collegamento" href="lavori.html">Tutti i lavori</a></p>{% endif %}
 
   <h2 class="titolo-sezione">Dalla richiesta alla consegna</h2>
   {{ tragitto() }}
 </section>
-{% if staging %}<div class="striscia">{{ lavorazione() }}</div>{% endif %}
 {% endblock %}

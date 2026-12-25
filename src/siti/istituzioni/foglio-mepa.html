@@ -7,18 +7,18 @@
 <div class="pagina pagina--larga">
   <nav class="briciole" aria-label="Percorso"><a href="acquisti-pa.html">Acquisti per la PA</a> › Come acquistarci sul MePA</nav>
   <h1>Come acquistarci sul MePA</h1>
-  <p class="sezione__intro">Ci cerchi su acquistinretepa.it con la partita IVA {{ dati.bottega.piva }}, poi scelga l'ordine diretto o la trattativa diretta.</p>
+  <p class="sezione__intro">Cercaci su acquistinretepa.it con la partita IVA {{ dati.bottega.piva }}, poi scegli l'ordine diretto o la trattativa diretta.</p>
   <div class="coppia"><ol class="passi">
-    <li><strong>Entri su acquistinretepa.it</strong> con le credenziali del suo ente.</li>
-    <li><strong>Cerchi il fornitore</strong> {{ dati.bottega.ragione_sociale }}, partita IVA {{ dati.bottega.piva }}.</li>
-    <li><strong>Scelga come comprare</strong>: ordine diretto se il lavoro è a catalogo, trattativa diretta se è su misura.</li>
-    <li><strong>Indichi</strong> quantità, data di consegna, CIG ed eventuale CUP.</li>
+    <li><strong>Entra su acquistinretepa.it</strong> con le credenziali del tuo ente.</li>
+    <li><strong>Cerca il fornitore</strong> {{ dati.bottega.ragione_sociale }}, partita IVA {{ dati.bottega.piva }}.</li>
+    <li><strong>Scegli come comprare</strong>: ordine diretto se il lavoro è a catalogo, trattativa diretta se è su misura.</li>
+    <li><strong>Indica</strong> quantità, data di consegna, CIG ed eventuale CUP.</li>
   </ol>
   {{ gif("ordine-mepa", "Esempio semplificato di ordine sul MePA: si cerca la partita IVA, si sceglie Volta la carta, si sceglie l'ordine diretto, si indicano quantità, data e CIG, si invia.") }}</div>
-  <div class="azioni"><a class="bottone" href="documenti/come-acquistarci-sul-mepa.pdf" download>Scarichi il foglio in PDF</a><a class="bottone bottone--chiaro" href="modelli.html">Testi pronti per gli atti</a></div>
+  <div class="azioni"><a class="bottone" href="documenti/come-acquistarci-sul-mepa.pdf" download>Scarica il foglio in PDF</a><a class="bottone bottone--chiaro" href="modelli.html">Testi pronti per gli atti</a></div>
   <div style="margin-top:1.5rem">{{ mepa_light() }}</div>
   <section class="voce"><h2>I lavori con il nome usato sul MePA</h2>
   <div><ul class="registro">{% for p in dati.forniture.prodotti if p.mepa %}<li><a href="servizi/{{ p.slug }}.html">{{ p.nome }}{% if p.prezzi.codice %} <span>codice {{ p.prezzi.codice }}</span>{% endif %}</a></li>{% endfor %}</ul>
-  <p style="margin-top:1.25rem">Qualcosa non torna? <a class="collegamento" href="contatti.html">Ci scriva</a>: la aiutiamo a completare l'ordine.</p></div></section>
+  <p style="margin-top:1.25rem">Qualcosa non torna? <a class="collegamento" href="contatti.html">Scrivici</a>: ti aiutiamo a completare l'ordine.</p></div></section>
 </div>
 {% endblock %}

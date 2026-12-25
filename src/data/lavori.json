@@ -1,4 +1,257 @@
 {
  "nota": "Lavori eseguiti: solo lavori veri. «ente» è il tipo di cliente. «nome» si mostra solo se «autorizzato» è true (autorizzazione scritta). Le foto stanno in src/assets/foto/. Ogni lavoro compare da solo nella pagina Lavori eseguiti, nella scheda del servizio e nella pagina del tipo di ente.",
- "lavori": []
+ "lavori": [
+  {
+   "id": "ceramica",
+   "titolo": "Album in pelle con ceramica d'arte",
+   "prodotto": "doni-istituzionali",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "35 × 35 cm, 60 fogli. Pelle, dorso con nervi in rilievo e formella in ceramica d'arte in copertina.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "album-ceramica.jpg",
+     "testo": "Particolare di un album in pelle bordeaux: dorso con nervo in rilievo e formella in ceramica gialla e arancio"
+    }
+   ]
+  },
+  {
+   "id": "pavone-pelle",
+   "titolo": "Album in pelle e carta pavone",
+   "prodotto": "album-fotografie",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "35 × 35 cm, 60 fogli. Dorso e angoli in pelle, piatti in carta marmorizzata a pavone.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "album-pavone-pelle.jpg",
+     "testo": "Album con dorso e angoli in pelle bordeaux e carta marmorizzata a pavone nei toni dell'oro e del rosso"
+    }
+   ]
+  },
+  {
+   "id": "agenda-blu",
+   "titolo": "Agenda con incisione e murrina",
+   "prodotto": "quaderni-agende-diari",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Copertina blu con cornice in oro, fiori a colori e una murrina in vetro al centro.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "agenda-blu.jpg",
+     "testo": "Agenda blu con cornice incisa in oro, fiori colorati e murrina in vetro"
+    }
+   ]
+  },
+  {
+   "id": "murrina",
+   "titolo": "Album con incisione e murrina",
+   "prodotto": "doni-istituzionali",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "35 × 35 cm, 60 fogli. Riquadro in carta viola, incisione a colori e murrina in vetro.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "album-murrina.jpg",
+     "testo": "Album nero con riquadro viola e fiore inciso in oro e argento attorno a una murrina"
+    }
+   ]
+  },
+  {
+   "id": "finestra",
+   "titolo": "Album rosso con finestra",
+   "prodotto": "album-fotografie",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "35 × 35 cm, 60 fogli. La finestra in copertina accoglie un acquerello, una foto o uno stemma.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "album-finestra.jpg",
+     "testo": "Album rosso con una finestra nel piatto che mostra un piccolo acquerello"
+    }
+   ]
+  },
+  {
+   "id": "incisione",
+   "titolo": "Incisione a colori sulla copertina",
+   "prodotto": "quaderni-agende-diari",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Decoro inciso e colorato. Lo stesso lavoro si può fare con un logo o uno stemma.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "incisione-blu.jpg",
+     "testo": "Particolare di una copertina blu con ramo fiorito inciso in oro, verde e rosso"
+    }
+   ]
+  },
+  {
+   "id": "pelle-verde",
+   "titolo": "Album in pelle verde e carta pavone",
+   "prodotto": "album-fotografie",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "30 × 30 cm, 50 fogli. Dorso e angoli in pelle.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "album-pelle-verde.jpg",
+     "testo": "Album con dorso in pelle verde e carta marmorizzata rossa e blu"
+    }
+   ]
+  },
+  {
+   "id": "agenda-oro",
+   "titolo": "Agenda con anno e decoro",
+   "prodotto": "quaderni-agende-diari",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Anno e decoro a colori impressi sulla copertina.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "agenda-oro.jpg",
+     "testo": "Agenda color oro con l'anno 2015 e un ramo fiorito impressi in copertina"
+    }
+   ]
+  },
+  {
+   "id": "foglia-oro",
+   "titolo": "Album in canapa con inserto d'arte",
+   "prodotto": "album-fotografie",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "30 × 30 cm, 50 fogli. Carta di canapa, inserto dipinto e tocchi d'oro.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "album-canapa-foglia-oro.jpg",
+     "testo": "Album blu con fascia in carta di canapa e un inserto dipinto con fiori rossi"
+    }
+   ]
+  },
+  {
+   "id": "rubrica",
+   "titolo": "Libro con rubrica e segnalibro",
+   "prodotto": "quaderni-agende-diari",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Pagine stampate su tracciato, rubrica a gradini dalla A alla Z, segnalibro.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "libro-rubrica.jpg",
+     "testo": "Angolo di un libro aperto con rubrica a gradini e segnalibro dorato"
+    }
+   ]
+  },
+  {
+   "id": "corteccia",
+   "titolo": "Album in carta corteccia",
+   "prodotto": "album-fotografie",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "35 × 35 cm, 60 fogli. Piatti in carta effetto corteccia, dorso rosso.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "album-corteccia.jpg",
+     "testo": "Album con piatti in carta color corteccia e dorso rosso"
+    }
+   ]
+  },
+  {
+   "id": "canapa",
+   "titolo": "Volume in carta di canapa",
+   "prodotto": "doni-istituzionali",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Piatti in carta di canapa, dorso color bronzo.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "volume-canapa.jpg",
+     "testo": "Volume in carta di canapa chiara con dorso color bronzo"
+    }
+   ]
+  },
+  {
+   "id": "fiorentina",
+   "titolo": "Album in tela e carta fiorentina",
+   "prodotto": "album-fotografie",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Dorso in tela verde, piatti in carta fiorentina.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "album-carta-fiorentina.jpg",
+     "testo": "Grande album con dorso in tela verde e carta fiorentina"
+    }
+   ]
+  },
+  {
+   "id": "quaderni",
+   "titolo": "Quaderni coordinati",
+   "prodotto": "quaderni-agende-diari",
+   "ente": "",
+   "per": "",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Tre formati con la stessa carta, con elastico o segnalibro.",
+   "quantita": "",
+   "tempi": "",
+   "foto": [
+    {
+     "file": "quaderni-verdi.jpg",
+     "testo": "Tre quaderni rilegati in carta verde a fiori, uno con elastico e uno con segnalibro"
+    }
+   ]
+  }
+ ]
 }

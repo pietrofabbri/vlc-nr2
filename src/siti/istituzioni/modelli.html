@@ -7,11 +7,11 @@
 {% set b = dati.bottega %}
 <div class="pagina">
   <nav class="briciole" aria-label="Percorso"><a href="acquisti-pa.html">Acquisti per la PA</a> › Testi pronti</nav>
-  <h1>Testi pronti per i suoi atti</h1>
-  <p class="sezione__intro">Copi, completi le parti tra parentesi e adatti alle regole del suo ente. La verifica finale spetta al responsabile del procedimento.</p>
+  <h1>Testi pronti per i tuoi atti</h1>
+  <p class="sezione__intro">Copia, completa le parti tra parentesi e adatta alle regole del tuo ente. La verifica finale spetta al responsabile del procedimento.</p>
 
   <h2 id="trattativa" style="margin-top:2.5rem">Trattativa diretta sul MePA</h2>
-  <p>Bastano cinque dati: che cosa le serve, quante copie, entro quando, dove consegnare e l'importo massimo.</p>
+  <p>Bastano cinque dati: che cosa ti serve, quante copie, entro quando, dove consegnare e l'importo massimo.</p>
   <pre class="modello" id="testo-trattativa" tabindex="0">Oggetto: fornitura di [lavoro, per esempio: rilegatura delle delibere 2026]
 
 Fornitore invitato: {{ b.ragione_sociale }}, P.IVA {{ b.piva }}
@@ -25,7 +25,7 @@ Fornitore invitato: {{ b.ragione_sociale }}, P.IVA {{ b.piva }}
 Codice univoco ufficio: [codice]   CIG: [codice]   CUP, se previsto: [codice]
 Responsabile del procedimento: [nome]
 Si richiede una bozza o un campione da approvare prima della produzione: [sì/no]</pre>
-  <p class="azioni"><button type="button" class="bottone bottone--piccolo" data-copia-da="testo-trattativa">Copi il testo</button><a class="collegamento" href="preventivo.html">Le serve aiuto? Ci descriva il lavoro</a></p>
+  <p class="azioni"><button type="button" class="bottone bottone--piccolo" data-copia-da="testo-trattativa">Copia il testo</button><a class="collegamento" href="preventivo.html">Ti serve aiuto? Descrivici il lavoro</a></p>
 
   <h2 id="determina" style="margin-top:3rem">Determina di affidamento diretto</h2>
   <p>Per importi sotto i 140.000 € (IVA esclusa), la soglia dell'affidamento diretto per forniture e servizi.</p>
@@ -49,7 +49,7 @@ DETERMINA
 
 Il responsabile del procedimento
 [nome]</pre>
-  <p class="azioni"><button type="button" class="bottone bottone--piccolo" data-copia-da="testo-determina">Copi il testo</button><a class="collegamento" href="acquisti-pa.html#documenti">Documenti da allegare</a></p>
+  <p class="azioni"><button type="button" class="bottone bottone--piccolo" data-copia-da="testo-determina">Copia il testo</button><a class="collegamento" href="acquisti-pa.html#documenti">Documenti da allegare</a></p>
 </div>
 {% endblock %}
 {% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

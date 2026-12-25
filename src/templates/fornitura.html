@@ -13,9 +13,9 @@
       <h1>{{ titolo }}</h1>
       <p class="sezione__intro">{{ p.breve }}</p>
       <div class="azioni">
-        <a class="bottone" href="../preventivo.html?prodotto={{ p.slug }}">Chieda un preventivo</a>
-        {% if not p.senza_tempi %}<a class="bottone bottone--chiaro" href="../preventivo.html?prodotto={{ p.slug }}&amp;tipo=campione">Chieda un campione</a>{% endif %}
-        {% if p.configura %}<a class="collegamento" href="../configuratore.html">Lo componga nel configuratore</a>{% endif %}
+        <a class="bottone" href="../preventivo.html?prodotto={{ p.slug }}">Chiedi un preventivo</a>
+        {% if not p.senza_tempi %}<a class="bottone bottone--chiaro" href="../preventivo.html?prodotto={{ p.slug }}&amp;tipo=campione">Chiedi un campione</a>{% endif %}
+        {% if p.configura %}<a class="collegamento" href="../configuratore.html">Componilo nel configuratore</a>{% endif %}
       </div>
     </div>
     <div>{% if p.foto|length > 1 %}<div class="galleria">{% for f in p.foto %}{{ immagine(f, p.nome) }}{% endfor %}</div>{% else %}{{ figura(p) }}{% endif %}</div>
@@ -41,7 +41,8 @@
   </div></section>
   {% endif %}
 
-  {% if p.lavori %}<section class="voce"><h2>Un lavoro eseguito</h2>{{ lavori(p.lavori[:3]) }}</section>{% endif %}
+  {% if p.lavori %}<section class="voce"><h2>Lavori eseguiti</h2>
+  <div>{{ lavori((p.lavori if p.foto else p.lavori[1:] + p.lavori[:1])[:6]) }}</div></section>{% endif %}
 
   {{ inoltra(p) }}
 
@@ -49,8 +50,8 @@
   <div>
   {% if p.voci %}<details class="tendina"><summary>Che cosa comprende</summary><div><ul>{% for v in p.voci %}<li>{{ v }}</li>{% endfor %}</ul></div></details>{% endif %}
   {{ domande(p.faq) }}
-  {{ mepa_light() }}
-  {{ rotazione() }}
+  {% if p.mepa %}{{ mepa_light() }}
+  {{ rotazione() }}{% endif %}
   </div></section>
 </div>
 {% endblock %}

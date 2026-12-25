@@ -65,7 +65,7 @@
    "faq": [
     {
      "domanda": "Potete seguire lo stile delle annate già rilegate?",
-     "risposta": "Sì. Ci mandi una foto del dorso o un volume di riferimento: riprendiamo colore, caratteri e posizione del titolo."
+     "risposta": "Sì. Mandaci una foto del dorso o un volume di riferimento: riprendiamo colore, caratteri e posizione del titolo."
     },
     {
      "domanda": "Che cosa vi serve per il preventivo?",
@@ -117,11 +117,11 @@
    "faq": [
     {
      "domanda": "Rilegate anche volumi rovinati?",
-     "risposta": "Ci mandi qualche foto: le diciamo che cosa si può fare e con quale risultato, prima del preventivo."
+     "risposta": "Mandaci qualche foto: ti diciamo che cosa si può fare e con quale risultato, prima del preventivo."
     },
     {
      "domanda": "Fate restauro di libri antichi?",
-     "risposta": "Per i volumi antichi o tutelati ci scriva prima con le foto: valutiamo caso per caso se il lavoro è adatto al nostro laboratorio."
+     "risposta": "Per i volumi antichi o tutelati scrivici prima con le foto: valutiamo caso per caso se il lavoro è adatto al nostro laboratorio."
     }
    ],
    "nascosto": false,
@@ -139,8 +139,8 @@
     "comuni",
     "archivi"
    ],
-   "breve": "Con le colonne e l'intestazione del suo ufficio.",
-   "risposta": "Realizziamo registri rigidi con pagine numerate, stampati con l'intestazione e le colonne che servono al suo ufficio.",
+   "breve": "Con le colonne e l'intestazione del tuo ufficio.",
+   "risposta": "Realizziamo registri rigidi con pagine numerate, stampati con l'intestazione e le colonne che servono al tuo ufficio.",
    "voci": [
     "Numerazione delle pagine già stampata",
     "Intestazione, stemma e tracciato delle colonne su misura",
@@ -177,7 +177,7 @@
    "faq": [
     {
      "domanda": "Potete ripetere un registro che usiamo già?",
-     "risposta": "Sì. Ci mandi la foto o la scansione di una pagina: riprendiamo colonne e intestazione."
+     "risposta": "Sì. Mandaci la foto o la scansione di una pagina: riprendiamo colonne e intestazione."
     },
     {
      "domanda": "Le pagine sono numerate in stampa?",
@@ -231,7 +231,7 @@
     },
     {
      "domanda": "Che cosa scrivete sul dorso?",
-     "risposta": "Quello che usa il suo ente: di solito organo, anno e numeri del primo e dell'ultimo atto."
+     "risposta": "Quello che usa il tuo ente: di solito organo, anno e numeri del primo e dell'ultimo atto."
     }
    ],
    "nascosto": false,
@@ -244,7 +244,8 @@
   {
    "slug": "doni-istituzionali",
    "nome": "Dono ufficiale",
-   "titolo": "Doni istituzionali personalizzati",
+   "titolo": "Doni istituzionali e aziendali",
+   "nome_aziende": "Doni per clienti e collaboratori",
    "mepa": true,
    "aziende": true,
    "enti": [
@@ -296,7 +297,7 @@
     },
     {
      "domanda": "Che cosa vi serve per lo stemma o il logo?",
-     "risposta": "Il file in formato vettoriale, se c'è. Altrimenti l'immagine più grande che avete: controlliamo noi se è adatta."
+     "risposta": "Il file in formato vettoriale, se c'è. Altrimenti l'immagine più grande che hai: controlliamo noi se è adatta."
     }
    ],
    "nascosto": false,
@@ -340,11 +341,11 @@
    "faq": [
     {
      "domanda": "Possiamo usare il nostro tracciato?",
-     "risposta": "Sì. Ci mandi un PDF o anche solo uno schizzo: prepariamo una bozza da approvare."
+     "risposta": "Sì. Mandaci un PDF o anche solo uno schizzo: prepariamo una bozza da approvare."
     },
     {
      "domanda": "Si possono riordinare uguali?",
-     "risposta": "Sì. Ci indichi il lavoro precedente nella richiesta: ripartiamo da quello."
+     "risposta": "Sì. Indicaci il lavoro precedente nella richiesta: ripartiamo da quello."
     }
    ],
    "nascosto": false,
@@ -389,11 +390,11 @@
    "faq": [
     {
      "domanda": "Potete inserire i nomi al posto nostro?",
-     "risposta": "Sì. Ci mandi un elenco Excel con i nomi: li stampiamo su ogni attestato e le inviamo una bozza."
+     "risposta": "Sì. Mandaci un elenco Excel con i nomi: li stampiamo su ogni attestato e ti inviamo una bozza."
     },
     {
      "domanda": "Preparate voi la grafica?",
-     "risposta": "Sì, oppure usiamo la sua. In entrambi i casi approva una bozza prima della stampa."
+     "risposta": "Sì, oppure usiamo la tua. In entrambi i casi approvi una bozza prima della stampa."
     }
    ],
    "nascosto": false,
@@ -464,8 +465,8 @@
     "musei"
    ],
    "senza_tempi": true,
-   "breve": "Le diciamo subito la prima data possibile.",
-   "risposta": "Se la data è vicina, ci scriva quando le serve il lavoro: le proponiamo la prima data possibile e, se aiuta, una prima consegna parziale.",
+   "breve": "Ti diciamo subito la prima data possibile.",
+   "risposta": "Se la data è vicina, scrivici quando ti serve il lavoro: ti proponiamo la prima data possibile e, se aiuta, una prima consegna parziale.",
    "voci": [
     "Risposta con la prima data possibile",
     "Consegna parziale: una parte delle copie subito, il resto dopo",
@@ -483,7 +484,7 @@
    "faq": [
     {
      "domanda": "E se la data non è possibile?",
-     "risposta": "Glielo diciamo subito, con la prima data che possiamo rispettare e la quantità che possiamo consegnare prima."
+     "risposta": "Te lo diciamo subito, con la prima data che possiamo rispettare e la quantità che possiamo consegnare prima."
     }
    ],
    "nascosto": false,
@@ -569,7 +570,7 @@
    "faq": [
     {
      "domanda": "Potete occuparvi anche dell'impaginazione?",
-     "risposta": "Sì. Ci manda testi e immagini, noi prepariamo le bozze da approvare."
+     "risposta": "Sì. Ci mandi testi e immagini, noi prepariamo le bozze da approvare."
     }
    ],
    "nascosto": false,
@@ -588,7 +589,7 @@
     "universita"
    ],
    "configura": true,
-   "breve": "Con logo, colori e pagine scelti da lei.",
+   "breve": "Con logo, colori e pagine scelti da te.",
    "risposta": "Realizziamo quaderni, taccuini, agende e diari con logo o nome in copertina: formato, materiale, colore e pagine interne si scelgono nel configuratore.",
    "voci": [
     "Copertina rigida o morbida",
@@ -663,7 +664,7 @@
    "faq": [
     {
      "domanda": "Potete stampare anche le fotografie?",
-     "risposta": "Sì: ci manda i file e prepariamo un album con le pagine già stampate."
+     "risposta": "Sì: ci mandi i file e prepariamo un album con le pagine già stampate."
     }
    ],
    "nascosto": false,

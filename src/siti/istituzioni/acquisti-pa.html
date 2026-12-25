@@ -7,8 +7,9 @@
 {% block contenuto %}
 <div class="pagina pagina--larga">
   <h1>Acquisti per la pubblica amministrazione</h1>
+  <p class="sezione__intro">Scegli il lavoro tra i <a class="collegamento" href="servizi.html">servizi</a>, poi il modo di acquistare.</p>
   <div class="albero">
-    <p class="albero__domanda">Il suo ente usa il MePA?</p>
+    <p class="albero__domanda">Il tuo ente usa il MePA?</p>
     <div class="rami">
     <div class="ramo"><p>Sì</p><div>
       <a class="foglia" href="#mepa-light"><small>Sotto 5.000 €</small><strong>MEPA Light</strong></a>
@@ -16,10 +17,10 @@
       <a class="foglia" href="modelli.html#trattativa"><small>Lavoro su misura</small><strong>Trattativa diretta</strong></a>
     </div></div>
     <div class="ramo"><p>No</p><div>
-      <a class="foglia" href="#ordine-diretto"><small>Con la procedura del suo ente</small><strong>Ordine diretto, documenti pronti</strong></a>
+      <a class="foglia" href="#ordine-diretto"><small>Con la procedura del tuo ente</small><strong>Ordine diretto, documenti pronti</strong></a>
     </div></div>
     <div class="ramo"><p>Non so ancora</p><div>
-      <a class="foglia" href="#preventivo"><small>Decide dopo</small><strong>Preventivo entro {{ dati.forniture.risposta }}</strong></a>
+      <a class="foglia" href="#preventivo"><small>Decidi dopo</small><strong>Preventivo entro {{ dati.forniture.risposta }}</strong></a>
     </div></div>
     </div>
   </div>
@@ -39,20 +40,20 @@
   </div></div></section>
 
   <section class="voce" id="ordine-diretto"><h2>Con ordine diretto, fuori dal MePA</h2>
-  <div><p>Con la procedura del suo ente. <a class="collegamento" href="modelli.html#determina">Il testo per la determina</a></p></div></section>
+  <div><p>Con la procedura del tuo ente. <a class="collegamento" href="modelli.html#determina">Il testo per la determina</a></p></div></section>
 
   <section class="voce" id="documenti"><h2>Documenti per la pratica</h2>
   <div>  <ul class="documenti">
   {% for d in dati.documenti.documenti %}
     <li{% if d.file %} class="pronto"{% endif %}><div><strong>{{ d.nome }}</strong></div>
-    {% if d.file %}<a class="bottone bottone--piccolo bottone--chiaro" href="{{ d.file }}" download aria-label="Scarichi il PDF: {{ d.nome }}">Scarichi il PDF</a>
-    {% else %}<div>{{ rivela("mail", "Lo chieda", "Richiesta documento: " ~ d.nome, "Buongiorno,\nper una pratica di acquisto ci serve questo documento: " ~ d.nome ~ ".\n\nEnte: \nUfficio: \n\nGrazie", "bottone bottone--piccolo bottone--chiaro") }}</div>{% endif %}</li>
+    {% if d.file %}<a class="bottone bottone--piccolo bottone--chiaro" href="{{ d.file }}" download aria-label="Scarica il PDF: {{ d.nome }}">Scarica il PDF</a>
+    {% else %}<div>{{ rivela("mail", "Chiedilo", "Richiesta documento: " ~ d.nome, "Buongiorno,\nper una pratica di acquisto ci serve questo documento: " ~ d.nome ~ ".\n\nEnte: \nUfficio: \n\nGrazie", "bottone bottone--piccolo bottone--chiaro") }}</div>{% endif %}</li>
   {% endfor %}
   </ul></div></section>
 
   <section class="voce" id="preventivo"><h2>Partendo da un preventivo</h2>
   <div>  {{ tragitto() }}
-  <p style="margin-top:1.5rem"><a class="bottone" href="preventivo.html">Chieda un preventivo</a></p></div></section>
+  <p style="margin-top:1.5rem"><a class="bottone" href="preventivo.html">Chiedi un preventivo</a></p></div></section>
 
   <section class="voce" id="fine-anno"><h2>Da chiudere entro l'anno?</h2>
   <div><p>Per lavoro e fattura entro il 31 dicembre conviene partire in autunno.</p>
