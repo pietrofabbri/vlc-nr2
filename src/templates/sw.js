@@ -3,9 +3,16 @@
 const COPIA = "vlc-enti-__VERSIONE__";
 const FILE = __FILE__;
 
+// Cloudflare Pages rimanda da «pagina.html» a «pagina»: una risposta arrivata da un rimando
+// non si può usare per aprire una pagina, quindi se ne salva una copia pulita.
+async function salva(c, indirizzo, risposta) {
+  if (!risposta.ok) return;
+  await c.put(indirizzo, risposta.redirected ? new Response(await risposta.blob(), { headers: risposta.headers }) : risposta);
+}
+
 self.addEventListener("install", (e) => {
   // Un file che non arriva non deve impedire di salvare gli altri
-  e.waitUntil(caches.open(COPIA).then((c) => Promise.allSettled(FILE.map((f) => c.add(f)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(COPIA).then((c) => Promise.allSettled(FILE.map((f) => fetch(f, { cache: "no-cache" }).then((r) => salva(c, f, r))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
