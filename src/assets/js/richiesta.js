@@ -3,6 +3,8 @@
 // come spedirla (programma di posta, Gmail) oppure copia il testo. L'indirizzo non è scritto
 // nell'HTML: si ricava al momento da data-v, come in contatti.js.
 (function () {
+  var TU = document.documentElement.dataset.tono === "tu"; // la casa editrice dà del tu, gli altri siti del lei
+
   function decodifica(v) {
     var s = atob(v);
     var b = new Uint8Array(s.length);
@@ -24,6 +26,7 @@
       var v = valore(campo);
       if (v) righe.push(campo.dataset.etichetta + ": " + v);
     });
+    if (form.dataset.righe) righe.push("", form.dataset.righe); // i libri del carrello (carrello.js)
     if (form.dataset.prezzo) {
       var copie = parseInt(form.querySelector("[name=copie]").value, 10) || 1;
       var tot = copie * Number(form.dataset.prezzo);
@@ -69,9 +72,9 @@
       var tutto = "A: " + email + "\nOggetto: " + oggetto + "\n\n" + testo;
       (navigator.clipboard ? navigator.clipboard.writeText(tutto) : Promise.reject()).then(function () {
         b.textContent = "Copiato";
-        setTimeout(function () { b.textContent = "Copi il testo"; }, 2000);
+        setTimeout(function () { b.textContent = TU ? "Copia il testo" : "Copi il testo"; }, 2000);
       }, function () {
-        b.textContent = "Selezioni il testo qui sopra e lo copi";
+        b.textContent = TU ? "Seleziona il testo e copialo" : "Selezioni il testo qui sopra e lo copi";
       });
     };
     esito.scrollIntoView({ behavior: "smooth", block: "nearest" });

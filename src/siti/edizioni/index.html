@@ -2,51 +2,29 @@
 {% from "macro.html" import scheda_breve with context %}
 {% block titolo %}Volta la carta edizioni · casa editrice universitaria a Ferrara{% endblock %}
 {% block descrizione %}Casa editrice di Ferrara: {{ dati.libri|length }} libri in {{ dati.collane|length }} collane di pedagogia, scienze dell'educazione e manualistica universitaria. Libri curati, stampati e rilegati nella nostra legatoria.{% endblock %}
+{% block head %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Organization", "name": "Volta la carta edizioni", "legalName": dati.bottega.ragione_sociale, "foundingDate": "2013", "address": {"@type": "PostalAddress", "streetAddress": dati.bottega.indirizzo, "postalCode": "44121", "addressLocality": "Ferrara", "addressCountry": "IT"}}|tojson }}</script>
+{% endblock %}
 {% block contenuto %}
 <section class="apertura">
-  <p class="occhiello">Casa editrice · Ferrara · dal 2013</p>
-  <h1>Libri di ricerca, curati e rilegati a Ferrara</h1>
-  <p class="apertura__sotto">Pedagogia, scienze dell'educazione e manuali universitari, con comitati scientifici e autori in Italia, Spagna e America Latina. Ogni libro è curato, stampato e rilegato nella nostra legatoria.</p>
+  <h1>Libri per studiare, nati a Ferrara</h1>
+  <p class="apertura__sotto">Pedagogia, scienze dell'educazione e manuali universitari. Li curiamo, li stampiamo e li rileghiamo noi della bottega.</p>
   <form class="cerca-home" action="libri.html" role="search">
-    <label for="q" class="visivo-nascosto">Cerchi un libro</label>
-    <input type="search" id="q" name="q" placeholder="Titolo, autore, ISBN o argomento">
-    <button type="submit" class="bottone">Cerca</button>
+    <label for="q" class="visivo-nascosto">Cerca un libro</label>
+    <input type="search" id="q" name="q" placeholder="Titolo, autore o ISBN del libro">
+    <button type="submit" class="bottone">Cerca il libro</button>
   </form>
-  <div class="azioni">
-    <a class="bottone bottone--chiaro" href="libri.html">Sfogli i libri</a>
-    <a class="bottone bottone--chiaro" href="pubblica.html">Pubblichi con noi</a>
+  <div class="porte">
+    <a class="porta" href="libri.html"><strong>Cerco un libro</strong><span>{{ dati.libri|length }} titoli da ordinare online o ritirare in bottega</span></a>
+    <a class="porta porta--chiara" href="pubblica.html"><strong>Voglio pubblicare</strong><span>Tesi di dottorato, manuali, atti, libri di ricerca</span></a>
   </div>
-  <ul class="fatti">
-    <li>{{ dati.libri|length }} libri con ISBN</li>
-    <li>{{ dati.collane|length }} collane</li>
-    <li>Premio della Società italiana di pedagogia 2022</li>
-  </ul>
 </section>
 
 <section class="sezione">
-  <h2>Ultime uscite</h2>
+  <h2>Novità</h2>
   <ul class="libri">
-  {% for b in dati.libri[:8] %}{{ scheda_breve(b, radice) }}{% endfor %}
+  {% for b in dati.libri[:6] %}{{ scheda_breve(b, radice) }}{% endfor %}
   </ul>
-  <p style="margin-top:1.5rem"><a class="collegamento" href="libri.html">Tutti i {{ dati.libri|length }} libri</a></p>
-</section>
-
-<section class="sezione" id="collane">
-  <h2>Le collane</h2>
-  <ul class="collane">
-  {% for c in dati.collane %}
-    <li style="--h: {{ c.tinta }}"><a class="collegamento" href="collane/{{ c.slug }}.html">{{ c.nome }}</a>{% if c.direzione %}<p>Direzione: {{ c.direzione }} · {{ c.libri|length }} libri</p>{% else %}<p>{{ c.libri|length }} libri</p>{% endif %}</li>
-  {% endfor %}
-  </ul>
-</section>
-
-<section class="sezione">
-  <h2>Per chi scrive</h2>
-  <div class="aree">
-    <div class="area"><h3>Dottori di ricerca</h3><p>La tesi di dottorato diventa un libro con ISBN, curato e stampato in poche copie o in tiratura.</p></div>
-    <div class="area"><h3>Docenti</h3><p>Dispense, lezioni e slide diventano un manuale che gli studenti adottano.</p></div>
-    <div class="area"><h3>Dipartimenti</h3><p>Atti di convegno e collane, con impaginazione uniforme e copie pronte per l'evento.</p></div>
-  </div>
-  <p style="margin-top:1.5rem"><a class="collegamento" href="pubblica.html">Come pubblicare con noi</a></p>
+  <p class="dopo"><a class="collegamento" href="libri.html">Tutti i {{ dati.libri|length }} libri</a> · <a class="collegamento" href="collane.html">Le {{ dati.collane|length }} collane</a></p>
 </section>
 {% endblock %}

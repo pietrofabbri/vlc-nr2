@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titolo %}Privacy e cookie · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Quali dati usa il sito di Volta la carta edizioni e perché. Nessun cookie di tracciamento.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Privacy e cookie</h1>
+  {% if staging %}<p class="avviso">Bozza da completare (tempi di conservazione, fornitori) e far verificare a un consulente prima della pubblicazione.</p>{% endif %}
+  <h2>Chi tratta i dati</h2>
+  <p>{{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}. Email: {{ rivela("mail") }}.</p>
+  <h2>Quali dati e perché</h2>
+  <p>Usiamo i dati che ci scrivi (nome, recapiti, indirizzo) per rispondere alle richieste, gestire gli ordini e rispettare gli obblighi fiscali. Non li usiamo per pubblicità.</p>
+  <h2>I tuoi diritti</h2>
+  <p>Puoi chiederci di vedere, correggere o cancellare i tuoi dati, di limitarne l'uso o di riceverne una copia, e puoi opporti al loro uso. Puoi anche rivolgerti al Garante per la protezione dei dati personali.</p>
+  <h2 id="cookie">Cookie</h2>
+  <p>Il sito non usa cookie di profilazione né servizi che tracciano. Il carrello, il nome e l'indirizzo che scrivi nei moduli restano memorizzati solo nel tuo browser, per non doverli riscrivere.</p>
+</div>
+{% endblock %}

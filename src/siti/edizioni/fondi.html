@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set enti = dati.siti.siti|selectattr("slug", "equalto", "istituzioni")|first %}
+{% block titolo %}Pubblicare un libro con i fondi di ricerca · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Guida in cinque passi per pubblicare un libro con i fondi di ricerca: che cosa verificare, a chi chiedere, quando consegnare i testi.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media">
+  <nav class="briciole" aria-label="Percorso"><a href="pubblica.html">Pubblica con noi</a> › Fondi di ricerca</nav>
+  <h1>Pubblicare con i fondi di ricerca</h1>
+  <p class="sezione__intro">Se il tuo progetto prevede spese di pubblicazione, il libro può essere pagato dal dipartimento. Ecco i passi, dal bando alla copia stampata.</p>
+  <ol class="flusso">
+    <li><strong>Regole</strong><span>Leggi il bando</span></li>
+    <li><strong>Prezzo</strong><span>Chiedi il preventivo</span></li>
+    <li><strong>Ordine</strong><span>Lo fa l'ufficio acquisti</span></li>
+    <li><strong>Libro</strong><span>Bozze e stampa</span></li>
+    <li><strong>Fattura</strong><span>Entro la chiusura del progetto</span></li>
+  </ol>
+  <details class="domanda"><summary>1. Che cosa verificare nel bando</summary><ul><li>Le spese di pubblicazione sono ammesse?</li><li>Entro quale data la spesa va fatturata e pagata?</li><li>È richiesto l'accesso aperto, cioè la lettura gratuita online?</li><li>Quali diciture e loghi vanno stampati nel libro?</li></ul><p>In caso di dubbio risponde l'ufficio ricerca del tuo ateneo.</p></details>
+  <details class="domanda"><summary>2. Come chiedere il preventivo</summary><p>Prepara titolo, numero di pagine, copie e data entro cui serve il libro. {% if vai(enti) %}<a class="collegamento" href="{{ vai(enti, 'preventivo.html') }}">Chiedi il preventivo sul sito per enti e aziende</a>{% endif %}</p></details>
+  <details class="domanda"><summary>3. Chi fa l'ordine</summary><p>Di solito l'ufficio acquisti del dipartimento, con le sue procedure. {% if vai(enti) %}Sul sito per enti trovi le <a class="collegamento" href="{{ vai(enti, 'pubblica-amministrazione.html') }}">informazioni per la pubblica amministrazione</a>.{% endif %}</p></details>
+  <details class="domanda"><summary>4. Quanto tempo serve</summary><p>Dal tuo «visto, si stampi» il libro è pronto entro una settimana lavorativa. Prima ci sono la cura del testo e le bozze: la durata dipende dal libro e la concordiamo all'inizio.</p></details>
+  <details class="domanda"><summary>5. Fattura e chiusura</summary><p>La fattura deve arrivare in tempo per la chiusura del progetto: indicaci la data fin dalla proposta.</p></details>
+
+  <section class="richiesta" id="scadenza">
+    <h2 class="richiesta__h">Quando devi dare il «visto, si stampi»?</h2>
+    <p class="richiesta__aiuto">Indica quando ti serve il libro: calcoliamo l'ultimo giorno utile, contando cinque giorni lavorativi. Festività e chiusure non sono comprese: tieni un margine.</p>
+    <div class="richiesta__campi"><label>Il libro mi serve entro<input type="date" id="serve"></label></div>
+    <p id="visto" aria-live="polite"></p>
+  </section>
+  <p><a class="bottone" href="pubblica.html#proposta">Proponi il tuo libro</a></p>
+</div>
+{% endblock %}
+{% block script %}<script>
+document.getElementById("serve").addEventListener("input", function () {
+  var p = document.getElementById("visto");
+  if (!this.value) { p.textContent = ""; return; }
+  var d = new Date(this.value + "T12:00"), n = 5, oggi = new Date();
+  while (n) { d.setDate(d.getDate() - 1); if (d.getDay() % 6) n--; }
+  p.textContent = d < oggi ? "I tempi sono molto stretti: scrivici, vediamo insieme che cosa si può fare."
+    : "Dai il «visto, si stampi» entro " + d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".";
+});
+</script>{% endblock %}

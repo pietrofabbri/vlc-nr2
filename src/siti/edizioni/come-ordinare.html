@@ -1,23 +1,35 @@
 {% extends "base.html" %}
-{% block titolo %}Come ordinare · Volta la carta{% endblock %}
-{% block descrizione %}I libri si ordinano per email: rispondiamo con totale, tempi e modalità di pagamento. Ritiro gratuito a Ferrara o spedizione.{% endblock %}
+{% from "macro.html" import pronta with context %}
+{% block titolo %}Come ordinare · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Come ordinare, pagare e ricevere i libri di Volta la carta edizioni. Ritiro gratuito a Ferrara, spedizione in Italia e nell'Unione europea. Sezione per le librerie.{% endblock %}
 {% block contenuto %}
 <div class="pagina">
   <h1>Come ordinare</h1>
-  <p class="sezione__intro">I libri si ordinano per email. Non c'è un carrello: ci scrive, le rispondiamo noi.</p>
   <ol class="passi">
-    <li><strong>Ci scrive</strong> cosa desidera, quante copie e se vuole ritirare in sede o ricevere a casa. Nella scheda di ogni libro un breve modulo prepara l'email per lei.</li>
-    <li><strong>Le rispondiamo</strong> con disponibilità, totale, spedizione e modalità di pagamento.</li>
-    <li><strong>Conferma e paga</strong>; prepariamo l'ordine.</li>
-    <li><strong>Ritira o riceve</strong>: ritiro gratuito in via Voltapaletto 25, oppure spedizione.</li>
+    <li><strong>Trova il libro</strong> e premi «Ordina».</li>
+    <li><strong>Apri il carrello</strong>: scegli le copie e se ritirare in bottega o ricevere a casa.</li>
+    <li><strong>Controlla il totale</strong>, spedizione compresa, prima di pagare.</li>
+    <li><strong>Ritira o ricevi</strong> i tuoi libri.</li>
   </ol>
 
-  <h2>Spedizioni</h2>
-  <p>In Italia spediamo con corriere o posta; il costo è indicato nella nostra risposta, prima di pagare.</p>
-  <p><strong>Fuori dall'Unione europea</strong> il pacco passa la dogana del Paese di arrivo: dazi, IVA di importazione e spese di sdoganamento sono a carico di chi riceve e si pagano al corriere o alla dogana. Non sono compresi nel nostro prezzo e non dipendono da noi.</p>
+  <h2>Le domande più frequenti</h2>
+  <details class="domanda"><summary>Come pago?</summary><p>{% if dati.ordini.pagamento_attivo %}Online, al termine dell'ordine, su una pagina di pagamento protetta.{% else %}Il pagamento online sta per arrivare. Per ora il carrello prepara un'email: ti rispondiamo con il totale e le modalità di pagamento.{% endif %}</p></details>
+  <details class="domanda"><summary>Quanto costa la spedizione?</summary><p>Il costo compare nel carrello, prima di pagare. Il ritiro in bottega è gratuito.</p></details>
+  <details class="domanda"><summary>Come ricevo il libro?</summary><p>Lo ritiri in {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }} ({{ dati.bottega.orari }}), oppure lo spediamo all'indirizzo che indichi.</p></details>
+  <details class="domanda"><summary>Spedite all'estero?</summary><p>Spediamo in Italia e nell'Unione europea. Fuori dall'Unione europea non vendiamo.</p></details>
+  <details class="domanda"><summary>Posso restituire un libro?</summary><p>Sì, entro 14 giorni dalla consegna. Trovi condizioni e modulo nella pagina <a href="recesso.html">Recedere dal contratto qui</a>.</p></details>
 
-  <h2>Librerie e biblioteche</h2>
-  <p>Se è una libreria, una biblioteca o un ente, ci scriva per le condizioni: {{ rivela("mail") }}.</p>
-
+  <h2 id="librerie">Librerie e biblioteche</h2>
+  <p>Vuoi ordinare i nostri testi per la tua libreria o biblioteca? Scrivici titoli e copie: ti rispondiamo con disponibilità e condizioni.</p>
+  <form class="richiesta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Ordine da libreria o biblioteca" data-intro="Buongiorno, vorremmo ordinare i seguenti libri.">
+    <div class="richiesta__campi">
+      <label>Libreria o biblioteca<input type="text" name="ente" autocomplete="organization" data-etichetta="Libreria o biblioteca" required></label>
+      <label>Città<input type="text" name="citta" autocomplete="address-level2" data-etichetta="Città" required></label>
+      <label class="richiesta__largo">Titoli o ISBN, con le copie<textarea name="titoli" rows="4" data-etichetta="Libri" required></textarea></label>
+    </div>
+    <button type="submit" class="bottone">Prepara l'email</button>
+    {{ pronta() }}
+  </form>
 </div>
 {% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

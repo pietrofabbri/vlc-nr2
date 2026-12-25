@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
+{% block titolo %}Carrello · Volta la carta edizioni{% endblock %}
+{% block descrizione %}I libri che stai ordinando da Volta la carta edizioni.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media" id="carrello">
+  <h1>Il tuo carrello</h1>
+  <div data-vuoto>
+    <p class="sezione__intro">Il carrello è vuoto.</p>
+    <p><a class="bottone" href="libri.html">Cerca un libro</a></p>
+  </div>
+  <form class="richiesta" data-richiesta data-carrello hidden data-v="{{ cifrato }}" data-oggetto="Ordine di libri" data-intro="Buongiorno, vorrei ordinare questi libri.">
+    <ul class="righe" data-righe></ul>
+    <fieldset class="richiesta__scelta">
+      <legend>Come ricevi i libri</legend>
+      {% for c in dati.ordini.consegna %}
+      <label><input type="radio" name="consegna" value="{{ c.nome }}" data-etichetta="Consegna" data-costo="{{ '' if c.prezzo is none else c.prezzo }}"{% if loop.first %} checked{% endif %}> {{ c.nome }} · {% if c.prezzo is none %}costo da confermare{% elif c.prezzo == 0 %}gratuito{% else %}{{ c.prezzo|euro }}{% endif %}</label>
+      {% endfor %}
+    </fieldset>
+    <dl class="totali" aria-live="polite"><dt>Libri</dt><dd data-somma></dd><dt>Consegna</dt><dd data-consegna></dd><dt>Totale</dt><dd><strong data-totale></strong></dd></dl>
+    <div class="richiesta__campi">
+      <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Nome" required></label>
+      <div data-spedizione hidden>
+        <label>Indirizzo di spedizione<textarea name="indirizzo" rows="3" autocomplete="street-address" placeholder="Via, numero, CAP, città, Paese" data-etichetta="Indirizzo di spedizione"></textarea></label>
+      </div>
+      <label class="richiesta__largo"><span>Note <span class="facoltativo">(facoltative)</span></span><textarea name="note" rows="2" data-etichetta="Note"></textarea></label>
+    </div>
+    <p class="richiesta__aiuto">Pagamento online in arrivo: per ora prepariamo l'email dell'ordine e ti rispondiamo con totale e modalità di pagamento. Hai 14 giorni dalla consegna per <a href="recesso.html">recedere</a>. <a href="condizioni.html">Condizioni di vendita</a></p>
+    <button type="submit" class="bottone">Prepara l'ordine</button>
+    {{ pronta() }}
+  </form>
+</div>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

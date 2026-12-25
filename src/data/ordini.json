@@ -1,0 +1,10 @@
+{
+ "nota": "Consegna e prezzi di partenza della casa editrice. «prezzo»: null = importo non ancora deciso, il sito lo dice. Il pagamento online si attiva con «pagamento_attivo» quando il servizio (lo stesso del sito delle tesi) è collegato.",
+ "pagamento_attivo": false,
+ "consegna": [
+  {"id": "ritiro", "nome": "Ritiro in bottega a Ferrara", "prezzo": 0},
+  {"id": "italia", "nome": "Spedizione in Italia", "prezzo": null},
+  {"id": "ue", "nome": "Spedizione nell'Unione europea", "prezzo": null}
+ ],
+ "pubblicare": {"prezzo_base": 700, "libro_ricerca_completo": 2500}
+}

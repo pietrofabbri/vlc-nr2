@@ -11,11 +11,11 @@
 {% endmacro %}
 
 {% macro scheda_breve(b, radice) %}
-<li class="libro" data-collana="{{ b.collana.slug if b.collana else '' }}" data-anno="{{ b.anno or 0 }}" data-prezzo="{{ b.prezzo or 9999 }}" data-titolo="{{ b.titolo|lower }}" data-testo="{{ (b.titolo ~ ' ' ~ b.autori ~ ' ' ~ b.isbn ~ ' ' ~ (b.collana.nome if b.collana else ''))|lower }}">
+<li class="libro" data-collana="{{ b.collana.slug if b.collana else '' }}" data-anno="{{ b.anno or 0 }}" data-adottato="{{ 'si' if b.adottato else '' }}" data-rango="{{ b.rango }}" data-prezzo="{{ b.prezzo or 9999 }}" data-titolo="{{ b.titolo|lower }}" data-testo="{{ (b.titolo ~ ' ' ~ b.autori ~ ' ' ~ b.isbn ~ ' ' ~ (b.collana.nome if b.collana else ''))|lower }}">
   {{ copertina(b, radice ~ "libri/" ~ b.isbn ~ ".html", radice) }}
   <p class="libro__titolo"><a href="{{ radice }}libri/{{ b.isbn }}.html">{{ b.titolo }}</a></p>
   {% if b.autori %}<p class="libro__autori">{{ b.autori }}</p>{% endif %}
-  <p class="libro__meta">{% if b.anno %}{{ b.anno }} · {% endif %}{% if b.prezzo %}<span class="libro__prezzo">{{ b.prezzo|euro }}</span>{% endif %}</p>
+  <p class="libro__meta">{% if b.anno %}{{ b.anno }} · {% endif %}{% if b.prezzo %}<span class="libro__prezzo">{{ b.prezzo|euro }}</span>{% endif %}{% if b.esaurito %} · Esaurito{% endif %}</p>
 </li>
 {% endmacro %}
 
@@ -26,11 +26,11 @@
 
 {% macro pronta() %}
 <div class="richiesta__pronta" hidden aria-live="polite">
-  <p class="richiesta__titolo">L'email è pronta. Come preferisce inviarla?</p>
+  <p class="richiesta__titolo">L'email è pronta. Come {{ 'preferisci' if sito.tono == 'tu' else 'preferisce' }} inviarla?</p>
   <div class="azioni">
     <a class="bottone" data-posta href="#">Apri il programma di posta</a>
     <a class="bottone bottone--chiaro" data-gmail href="#" target="_blank" rel="noopener">Apri in Gmail</a>
-    <button type="button" class="bottone bottone--chiaro" data-copia>Copi il testo</button>
+    <button type="button" class="bottone bottone--chiaro" data-copia>{{ 'Copia' if sito.tono == 'tu' else 'Copi' }} il testo</button>
   </div>
   <p class="richiesta__nota">Indirizzo: <strong data-indirizzo></strong></p>
   <details class="richiesta__dettaglio"><summary>Vedi il testo</summary><pre data-anteprima></pre></details>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titolo %}Accessibilità · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Impegno per l'accessibilità del sito di Volta la carta edizioni e come segnalare un problema.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Accessibilità</h1>
+  {% if staging %}<p class="avviso">Bozza: la dichiarazione definitiva si scrive dopo la verifica completa del sito.</p>{% endif %}
+  <p class="sezione__intro">Vogliamo che chiunque possa cercare e ordinare un libro, anche con la tastiera o con un lettore di schermo.</p>
+  <p>Il nostro obiettivo è il livello AA delle linee guida internazionali WCAG 2.2. Se trovi un ostacolo, scrivici che cosa stavi facendo e con quale dispositivo: {{ rivela("mail") }}.</p>
+</div>
+{% endblock %}

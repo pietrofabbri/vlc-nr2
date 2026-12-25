@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titolo %}Casa editrice universitaria a Ferrara · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Volta la carta è una casa editrice di Ferrara che pubblica manuali, tesi di dottorato e libri di ricerca. {{ dati.libri|length }} titoli in {{ dati.collane|length }} collane. Da {{ dati.ordini.pubblicare.prezzo_base|euro }}.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Casa editrice universitaria a Ferrara</h1>
+  <p class="sezione__intro">Volta la carta è una casa editrice indipendente di Ferrara, a pochi passi dall'università. Pubblica manuali, tesi di dottorato, atti di convegno e libri di ricerca: {{ dati.libri|length }} titoli in {{ dati.collane|length }} collane dal 2013.</p>
+  <h2>Perché pubblicare qui</h2>
+  <ul>
+    <li><strong>Parli con chi fa il libro:</strong> l'editore e la bottega lavorano nello stesso posto.</li>
+    <li><strong>Stampa e rilegatura interne:</strong> il libro non passa da una tipografia esterna.</li>
+    <li><strong>Aperti a tutti gli atenei:</strong> puoi proporre un libro ovunque insegni o faccia ricerca.</li>
+    <li><strong>Prezzo e tempi chiari:</strong> da {{ dati.ordini.pubblicare.prezzo_base|euro }}, con il libro pronto entro una settimana lavorativa dal «visto, si stampi».</li>
+  </ul>
+  <p class="azioni"><a class="bottone" href="pubblica.html">Pubblica con noi</a><a class="collegamento" href="collane.html">Vedi le collane</a></p>
+</div>
+{% endblock %}

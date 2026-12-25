@@ -23,6 +23,7 @@ import base64
 import csv
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 from urllib.parse import quote
@@ -65,7 +66,58 @@ def rivela(recapiti: dict, tipo: str, etichetta: str = "", oggetto: str = "", te
     )
 
 
-def carica_libri(collane: list[dict]) -> list[dict]:
+PARTICELLE = {"de", "di", "del", "della", "la", "lo", "dal", "van", "von"}
+
+
+def nomi_autori(autori: str) -> tuple[list[tuple[str, str]], bool]:
+    """'S. Zanazzi, A. Gramigna (cur.)' -> ([('Zanazzi', 'S.'), ('Gramigna', 'A.')], True)."""
+    cura = "(cur.)" in autori
+    pulito = re.sub(r"\(.*?\)", "", autori).strip()
+    nomi = []
+    for n in filter(None, (x.strip() for x in pulito.split(","))):
+        if n.startswith("Ass. "):  # un'associazione non ha nome e cognome
+            nomi.append((n, ""))
+            continue
+        parti = n.split()
+        i = len(parti) - 1
+        while i > 1 and parti[i - 1].lower() in PARTICELLE:
+            i -= 1
+        nomi.append((" ".join(parti[i:]), " ".join(parti[:i])))
+    return nomi, cura
+
+
+def citazioni(b: dict) -> dict:
+    """Citazione APA e file per i programmi di bibliografia (BibTeX, RIS)."""
+    nomi, cura = nomi_autori(b["autori"])
+    def iniziali(nome: str) -> str:
+        return " ".join(p[0] + "." for p in nome.split())
+    apa = [f"{c}, {iniziali(n)}" if n else c for c, n in nomi]
+    chi = ", ".join(apa[:-1]) + " & " + apa[-1] if len(apa) > 1 else "".join(apa)
+    if cura and chi:
+        chi += " (cur.)"
+    per_esteso = [f"{c}, {n}" if n else "{" + c + "}" for c, n in nomi]
+    anno = b["anno"] or "s.d."
+    ruolo = "editor" if cura else "author"
+    bib = [f"@book{{volta{b['isbn']},"]
+    if nomi:
+        bib.append(f"  {ruolo} = {{{' and '.join(per_esteso)}}},")
+    bib.append(f"  title = {{{b['titolo']}}},")
+    if b["anno"]:
+        bib.append(f"  year = {{{b['anno']}}},")
+    if b["collana"]:
+        bib.append(f"  series = {{{b['collana']['nome']}}},")
+    bib += ["  publisher = {Volta la carta},", "  address = {Ferrara},", f"  isbn = {{{b['isbn']}}}", "}"]
+    ris = ["TY  - BOOK"] + [f"{'ED' if cura else 'AU'}  - {x.strip('{}')}" for x in per_esteso] + [f"TI  - {b['titolo']}"]
+    if b["anno"]:
+        ris.append(f"PY  - {b['anno']}")
+    if b["collana"]:
+        ris.append(f"T3  - {b['collana']['nome']}")
+    ris += ["PB  - Volta la carta", "CY  - Ferrara", f"SN  - {b['isbn']}", "ER  - "]
+    return {"apa_chi": chi, "apa_anno": anno, "bib": "\n".join(bib) + "\n", "ris": "\r\n".join(ris) + "\r\n",
+            "scholar": [f"{c}, {n}" if n else c for c, n in nomi]}
+
+
+def carica_libri(collane: list[dict], extra: dict) -> list[dict]:
     per_nome = {c["nome"]: c for c in collane}
     libri = []
     with open(SRC / "data" / "libri.csv", encoding="utf-8") as f:
@@ -84,7 +136,13 @@ def carica_libri(collane: list[dict]) -> list[dict]:
                 "gratuito": "download gratuito" in r["note"],
                 "foto": next((f"copertine/{isbn}{e}" for e in (".jpg", ".png", ".webp")
                               if (SRC / "assets" / "copertine" / f"{isbn}{e}").exists()), ""),
+                "adottato": isbn in extra["adottati"],
+                "esaurito": isbn in extra["esauriti"],
+                "rango": extra["richiesti"].index(isbn) + 1 if isbn in extra["richiesti"] else 9999,
+                "anteprima": extra["anteprime"].get(isbn, ""),
+                "aperto": extra["accesso_aperto"].get(isbn),
             })
+            libri[-1]["cita"] = citazioni(libri[-1])
     libri.sort(key=lambda b: (b["anno"] or "0000", b["titolo"]), reverse=True)
     return libri
 
@@ -99,13 +157,13 @@ def main() -> None:
     bottega, collane, siti = leggi("bottega.json"), leggi("collane.json"), leggi("siti.json")
     for i, c in enumerate(collane):  # una tinta per collana, per le copertine disegnate
         c["tinta"] = [165, 15, 215, 35, 340, 275, 190, 95, 0, 45][i % 10]
-    libri = carica_libri(collane)
+    libri = carica_libri(collane, leggi("libri-extra.json"))
     for c in collane:
         c["libri"] = [b for b in libri if b["collana"] is c]
     dati = {"bottega": bottega, "collane": collane, "siti": siti, "libri": libri,
             "anni": sorted({b["anno"] for b in libri if b["anno"]})}
     for f in sorted((SRC / "data").glob("*.json")):  # dati dei singoli siti (negozio, materiali, servizi…)
-        dati.setdefault(f.stem, leggi(f.name))
+        dati.setdefault(f.stem.replace("-", "_"), leggi(f.name))
 
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -169,6 +227,11 @@ def main() -> None:
                 altri = [x for x in (b["collana"]["libri"] if b["collana"] else []) if x is not b][:4]
                 (out / "libri" / f"{b['isbn']}.html").write_text(
                     scheda.render(pagina="libro", libro=b, altri=altri, **contesto(sito, "../")), encoding="utf-8")
+                for tipo in ("bib", "ris"):
+                    (out / "libri" / f"{b['isbn']}.{tipo}").write_bytes(b["cita"][tipo].encode("utf-8"))
+            indice = [{"i": b["isbn"], "t": b["titolo"], "a": b["autori"], "c": b["collana"]["nome"] if b["collana"] else ""}
+                      for b in libri]  # ricerca istantanea in testata (assets/js/cerca.js)
+            (out / "assets" / "libri.json").write_text(json.dumps(indice, ensure_ascii=False), encoding="utf-8")
             (out / "collane").mkdir()
             pagina_collana = env.get_template("collana.html")
             for c in collane:

@@ -4,9 +4,11 @@
 {% block contenuto %}
 <div class="pagina">
   <h1>Chi siamo</h1>
-  <p class="sezione__intro">Volta la carta edizioni nasce nel 2013 da una legatoria di Ferrara, attiva dal {{ dati.bottega.dal }} in via Voltapaletto, a pochi passi dall'università.</p>
-  <p>Il catalogo conta oggi {{ dati.libri|length }} titoli in {{ dati.collane|length }} collane, soprattutto di pedagogia, scienze dell'educazione e manualistica universitaria. Le proposte per le collane sono valutate da comitati scientifici, con autori in Italia, Spagna e America Latina.</p>
+  <p class="sezione__intro">Siamo una casa editrice nata nel 2013 dentro una legatoria di Ferrara, attiva dal {{ dati.bottega.dal }} in via Voltapaletto, a pochi passi dall'università.</p>
+  <p>Nel catalogo trovi {{ dati.libri|length }} titoli in {{ dati.collane|length }} collane, soprattutto di pedagogia, scienze dell'educazione e manualistica universitaria, con autori in Italia, Spagna e America Latina.</p>
   <p>Nel 2022 <em>Teoria e metodologia della ricerca educativa</em> di Giorgio Poletti ha vinto il premio della Società italiana di pedagogia.</p>
-  <p>Curiamo, stampiamo e rileghiamo nella nostra legatoria: chi pubblica con noi segue il libro dalla bozza alla copia finita.</p>
+  <p>Curiamo, stampiamo e rileghiamo noi della bottega: chi pubblica con noi segue il libro dalla bozza alla copia finita.</p>
+  <h2>Gli altri siti di Volta la carta</h2>
+  <p>{% for s in dati.siti.siti if s.slug != sito.slug and vai(s) %}<a class="collegamento" href="{{ vai(s) }}">{{ s.nome }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
 </div>
 {% endblock %}
