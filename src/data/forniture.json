@@ -465,12 +465,13 @@
     "musei"
    ],
    "senza_tempi": true,
-   "breve": "Ti diciamo subito la prima data possibile.",
-   "risposta": "Se la data è vicina, scrivici quando ti serve il lavoro: ti proponiamo la prima data possibile e, se aiuta, una prima consegna parziale.",
+   "breve": "In giornata ti diciamo la prima data possibile.",
+   "risposta": "Se la data è vicina, scrivici quando ti serve il lavoro: negli orari di apertura ti rispondiamo in giornata, con la prima data possibile.",
    "voci": [
-    "Risposta con la prima data possibile",
+    "Risposta in giornata, negli orari di apertura",
     "Consegna parziale: una parte delle copie subito, il resto dopo",
-    "Si aggiunge a uno qualsiasi degli altri lavori"
+    "Si aggiunge a uno qualsiasi degli altri lavori",
+    "Un esempio vero: tre copie di una tesi, stampate e rilegate in due ore"
    ],
    "domande": [
     {
@@ -490,6 +491,148 @@
    "nascosto": false,
    "foto": [],
    "configura": false,
+   "titolo": ""
+  },
+  {
+   "slug": "stampa-rilegatura-quantita",
+   "nome": "Stampa e rilegatura in quantità",
+   "mepa": false,
+   "aziende": true,
+   "enti": [],
+   "breve": "Manuali, dispense e relazioni, in brossura o a spirale.",
+   "risposta": "Stampiamo e rileghiamo manuali, dispense, relazioni e listini in più copie, in brossura o con spirale metallica.",
+   "voci": [
+    "Brossura o spirale metallica",
+    "A colori o in bianco e nero",
+    "Tutte le copie insieme oppure a parti"
+   ],
+   "domande": [
+    {
+     "etichetta": "Rilegatura",
+     "opzioni": [
+      "Brossura",
+      "Spirale metallica",
+      "Mi consigliate voi"
+     ]
+    },
+    {
+     "etichetta": "File",
+     "opzioni": [
+      "Pronti per la stampa",
+      "Da impaginare"
+     ]
+    },
+    {
+     "etichetta": "Stampa",
+     "opzioni": [
+      "A colori",
+      "In bianco e nero",
+      "Mista"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Brossura o spirale?",
+     "risposta": "La spirale metallica resta aperta sul tavolo: va bene per i manuali. La brossura ha il dorso, come un libro."
+    },
+    {
+     "domanda": "Posso ricevere le copie a parti?",
+     "risposta": "Sì. Indica quante ne servono subito e quando ti serve il resto."
+    },
+    {
+     "domanda": "Posso cambiare il testo dopo l'ordine?",
+     "risposta": "Sì, finché la stampa non è cominciata."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "menu-listini",
+   "nome": "Menu e listini",
+   "mepa": false,
+   "aziende": true,
+   "enti": [],
+   "breve": "Per ristoranti, alberghi e negozi.",
+   "risposta": "Stampiamo menu e listini per ristoranti, alberghi e negozi, con copertina rigida, a spirale o a punto metallico.",
+   "voci": [
+    "Copertina rigida in tela, similpelle o pelle, con il tuo logo",
+    "Pagine plastificate",
+    "Impaginazione, se il testo è pronto e la grafica no"
+   ],
+   "domande": [
+    {
+     "etichetta": "Che cosa",
+     "opzioni": [
+      "Menu",
+      "Listino",
+      "Altro"
+     ]
+    },
+    {
+     "etichetta": "Grafica",
+     "opzioni": [
+      "Pronta",
+      "Da fare insieme"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Potete occuparvi della grafica?",
+     "risposta": "Sì. Ci mandi testi, prezzi e logo, e approvi la bozza prima della stampa."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "stampe-carta-a-mano",
+   "nome": "Stampe su carta fatta a mano",
+   "mepa": false,
+   "aziende": true,
+   "enti": [],
+   "breve": "Acquerelli e immagini su carte di pregio.",
+   "risposta": "Stampiamo acquerelli, vedute e altre immagini su carta fatta a mano, d'Amalfi o Fabriano, come dono o ricordo.",
+   "voci": [
+    "La tua sede, la tua città o un'immagine a tua scelta",
+    "Carta fatta a mano, d'Amalfi o Fabriano",
+    "Anche in formato cartolina"
+   ],
+   "domande": [
+    {
+     "etichetta": "Immagine",
+     "opzioni": [
+      "Ce l'ho già",
+      "Da scegliere insieme"
+     ]
+    },
+    {
+     "etichetta": "Uso",
+     "opzioni": [
+      "Dono",
+      "Fiera o evento",
+      "Vendita"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Che immagine serve?",
+     "risposta": "Un file grande e nitido. Se hai solo l'originale su carta, lo scansioniamo noi."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
    "titolo": ""
   },
   {

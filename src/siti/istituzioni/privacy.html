@@ -4,7 +4,7 @@
 {% block contenuto %}
 <div class="pagina">
   <h1>Informativa sulla privacy</h1>
-  {% if staging %}<div class="avviso"><p>Bozza da far controllare al consulente prima della pubblicazione.</p></div>{% endif %}
+  {% if staging %}<div class="avviso"><p>Bozza da far controllare al titolare prima della pubblicazione.</p></div>{% endif %}
   <p class="sezione__intro">I moduli di questo sito non inviano dati a un server: preparano un'email che tu controlli e spedisci. Trattiamo quindi solo i dati che decidi di mandarci.</p>
   <h2>Titolare del trattamento</h2>
   <p>{{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}, P.IVA {{ dati.bottega.piva }}. Email: {{ rivela("mail") }}.</p>

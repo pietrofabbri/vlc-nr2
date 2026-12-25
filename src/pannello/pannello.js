@@ -26,7 +26,7 @@
   function euro(n) { return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + " €"; }
   function quanti(n, uno, tanti) { return n + " " + (n === 1 ? uno : tanti); }
 
-  var FORMA_BOZZA = "ora-2"; // cambia quando cambia la forma dei dati: le bozze vecchie non si riaprono
+  var FORMA_BOZZA = "ora-3"; // cambia quando cambia la forma dei dati: le bozze vecchie non si riaprono
   function bozza(scrivi) { // una sola voce in IndexedDB: con un argomento la scrive, senza la legge
     return new Promise(function (ok, no) {
       var a = indexedDB.open("pannello-enti", 1);
@@ -129,7 +129,7 @@
       fuori.push({ titolo: titolo, vai: vai, campi: campi, annulla: function () { metti(p, copia(a)); } });
     };
     singolo("forniture.ordine_minimo", "Ordine minimo (€)", "testi-condizioni"); singolo("forniture.risposta", "Tempo di risposta", "testi-condizioni"); singolo("forniture.tempi", "Descrizione dei tempi di consegna", "testi-condizioni");
-    singolo("testi.home", "Pagina iniziale", "testi-home"); singolo("testi.aziende", "Pagina Aziende", "testi-aziende"); singolo("testi.pa", "Acquisti per la PA", "testi-pa"); singolo("testi.chi_siamo", "Chi siamo", "testi-chi-siamo"); singolo("configuratore", "Configuratore", "materiali");
+    singolo("testi.home", "Pagina iniziale", "testi-home"); singolo("testi.aziende", "Pagina Aziende", "testi-aziende"); singolo("testi.servizi", "Pagina Servizi", "testi-servizi"); singolo("testi.pa", "Acquisti per la PA", "testi-pa"); singolo("testi.chi_siamo", "Chi siamo", "testi-chi-siamo"); singolo("configuratore", "Configuratore", "materiali");
     if (!uguale(S.orig.bottega.orari, S.dati.bottega.orari)) fuori.push({ titolo: "Orari di apertura", vai: "orari", campi: GIORNI.filter(function (g) { return !uguale(S.orig.bottega.orari[g[0]], S.dati.bottega.orari[g[0]]); }).map(function (g) { return { nome: g[1], prima: S.orig.bottega.orari[g[0]].join(" e ") || "chiuso", dopo: S.dati.bottega.orari[g[0]].join(" e ") || "chiuso" }; }), annulla: function () { S.dati.bottega.orari = copia(S.orig.bottega.orari); } });
     singolo("avviso", "Avviso di chiusura", "inizio");
     return fuori;
@@ -358,6 +358,7 @@
       q = q || "home"; var g = "Fra graffe ci sono dati che si aggiornano da soli, per esempio {ordine_minimo}: lasciali così.", T = {
         home: ["Pagina iniziale", function () { return campo("area", "testi.home.titolo", "Titolo") + campo("area", "testi.home.sotto", "Sottotitolo") + campo("area", "testi.home.aziende", "Riquadro «Per le aziende»") + campo("area", "testi.home.enti", "Riquadro «Per gli enti pubblici»") + blocchi("testi.home.rapidi", "Rapidi e flessibili", "Aggiungi un punto", "punto", function (p) { return campo("testo", p + ".titolo", "In grassetto") + campo("area", p + ".testo", "Testo"); }) + pillole("testi.home.in_evidenza", "Servizi in evidenza", S.dati.forniture.prodotti.map(function (p) { return [p.slug, p.nome]; }), "Seguono l'ordine dell'elenco dei servizi."); }],
         aziende: ["Aziende", function () { return campo("area", "testi.aziende.intro", "Introduzione") + faq("testi.aziende.faq"); }],
+        servizi: ["Servizi", function () { return campo("area", "testi.servizi.frase", "Frase di presentazione") + campo("area", "testi.servizi.intro", "Introduzione") + lista("testi.servizi.lavorazioni", "Lavorazioni", "Aggiungi una lavorazione") + lista("testi.servizi.materiali", "Materiali", "Aggiungi un materiale") + campo("testo", "testi.servizi.misure", "Misure") + lista("testi.servizi.insoliti", "Le richieste più insolite", "Aggiungi un lavoro"); }],
         pa: ["Acquisti PA", function () { return capo("<h2>Lavori da chiudere entro l'anno</h2>", "fine-anno") + "<p class=\"tenue\">Il sito mostra le date solo se ci sono tutte e tre.</p><div class=\"griglia\">" + campo("data", "testi.pa.fine_anno.preventivo", "Richiesta di preventivo entro il") + campo("data", "testi.pa.fine_anno.ordine", "Ordine entro il") + campo("data", "testi.pa.fine_anno.consegna", "Consegna e fattura entro il") + "</div>" + faq("testi.pa.faq"); }],
         "chi-siamo": ["Chi siamo", function () { return campo("area", "testi.chi_siamo.titolo", "Titolo") + campo("area", "testi.chi_siamo.intro", "Introduzione") + gruppo("Foto della bottega", "testi.chi_siamo.foto") + foto("testi.chi_siamo.foto") + "</fieldset>" + blocchi("testi.chi_siamo.punti", "Punti di forza", "Aggiungi un punto", "punto", function (p) { return campo("testo", p + ".titolo", "In grassetto") + campo("area", p + ".testo", "Testo"); }); }],
         enti: ["Pagine per ente", function () { return capo('<p class="tenue">Una pagina per ogni tipo di ente, per chi arriva da Google.</p>', "testi-enti") + S.dati.enti.enti.map(function (e, i) { return "<h2>" + esc(e.nome) + "</h2>" + campo("testo", "enti.enti." + i + ".titolo", "Titolo") + campo("area", "enti.enti." + i + ".risposta", "Testo per Google", { nota: "Nei risultati di ricerca, non nella pagina" }) + campo("area", "enti.enti." + i + ".consiglio", "Consiglio"); }).join(""); }],

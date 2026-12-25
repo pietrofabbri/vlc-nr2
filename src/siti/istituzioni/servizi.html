@@ -6,7 +6,8 @@
 {% block contenuto %}
 <div class="pagina pagina--larga">
   <h1>Servizi</h1>
-  <p class="sezione__intro">Per aziende ed enti. Se il tuo lavoro non c'è, <a class="collegamento" href="preventivo.html?tipo=informazioni&amp;prodotto=altro">descrivicelo</a>.</p>
+  <p class="sezione__intro">{{ dati.testi.servizi.intro }} Se il tuo lavoro non c'è, <a class="collegamento" href="preventivo.html?tipo=informazioni&amp;prodotto=altro">descrivicelo</a>.</p>
+  <p class="motto">{{ dati.testi.servizi.frase }} <a class="collegamento" href="#lavorazioni">Che cosa sappiamo fare</a></p>
   {{ per_chi() }}
   <ul class="forniture forniture--due" data-ordina>{% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}{{ scheda(p) }}{% endfor %}{% for a in dati.prodotti.prodotti %}{{ prodotto(a) }}{% endfor %}</ul>
   <div style="margin-top:2.5rem">{{ mepa_light() }}</div>
@@ -14,14 +15,18 @@
   {{ rapidi() }}</section>
   <section class="voce"><h2>Facciamo anche</h2>
   <div>
-  {% for s in dati.servizi.servizi if s.id != "rilegature" %}
+  {% for s in dati.servizi.servizi %}
     <details class="tendina" id="{{ s.id }}"><summary>{{ s.nome }}<small>{{ s.breve }}</small></summary>
     <div><ul>{% for v in s.voci %}<li>{{ v }}</li>{% endfor %}</ul>
     {% if s.collegamento %}{% set dest = dati.siti.siti|selectattr("slug", "equalto", s.collegamento.sito)|first %}{% if vai(dest) %}<p><a class="collegamento" href="{{ vai(dest, s.collegamento.pagina) }}">{{ s.collegamento.nome }}</a></p>{% endif %}{% endif %}</div></details>
   {% endfor %}
   </div></section>
-  <section class="voce" id="lavorazioni"><h2>Lavorazioni in bottega</h2>
-  <div><ul class="lavorazioni">{% for x in dati.servizi.lavorazioni %}<li>{{ x }}</li>{% endfor %}</ul>
+  <section class="voce" id="lavorazioni"><h2>Che cosa sappiamo fare</h2>
+  {% set c = dati.testi.servizi %}
+  <div><h3>Lavorazioni</h3><ul class="lavorazioni">{% for x in c.lavorazioni %}<li>{{ x }}</li>{% endfor %}</ul>
+  {% if c.materiali %}<h3>Materiali</h3><ul class="lavorazioni">{% for x in c.materiali %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+  {% if c.misure %}<p class="nota" style="margin-top:1rem">{{ c.misure }}</p>{% endif %}
+  {% if c.insoliti %}<h3>Le richieste più insolite</h3><ul class="insoliti">{% for x in c.insoliti %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
   <p style="margin-top:1.25rem">Non trovi il tuo lavoro? <a class="collegamento" href="preventivo.html?tipo=informazioni&amp;prodotto=altro">Descrivicelo</a></p></div></section>
   <p style="margin-top:2.5rem"><a class="bottone" href="preventivo.html">Chiedi un preventivo</a></p>
 </div>

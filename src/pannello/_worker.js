@@ -107,7 +107,8 @@ const FORMA = {
   prezzi: (d) => elenco(d.prodotti) && d.prodotti.every((p) => /^[a-z0-9-]{1,80}$/.test(p.slug)),
   lavori: (d) => elenco(d.lavori) && d.lavori.every((l) => l.titolo && elenco(l.foto) && typeof l.autorizzato === "boolean" && (l.autorizzato || !l.nome)),
   documenti: (d) => elenco(d.documenti) && d.documenti.every((x) => x.nome && typeof x.pubblico === "boolean" && /^((assets\/)?documenti\/[a-z0-9-]+\.pdf)?$/.test(x.file)),
-  testi: (d) => ["home", "aziende", "pa", "chi_siamo"].every((k) => d[k] && typeof d[k] === "object") && elenco(d.aziende.prima),
+  testi: (d) => ["home", "aziende", "servizi", "pa", "chi_siamo"].every((k) => d[k] && typeof d[k] === "object") && elenco(d.aziende.prima)
+    && ["lavorazioni", "materiali", "insoliti"].every((k) => elenco(d.servizi[k])),
   configuratore: (d) => elenco(d.materiali) && d.materiali.length > 0 && elenco(d.formati) && elenco(d.pagine_album) && d.formati.every((f) => f.nome && f.l > 0 && f.h > 0 && elenco(f.per))
     && d.materiali.every((m) => m.nome && elenco(m.colori) && m.colori.length && m.colori.every((c) => c.nome && /^[a-z0-9-]+\.(jpg|png|webp)$/.test(c.foto))),
   prodotti: (d) => elenco(d.prodotti) && d.prodotti.every((p) => /^[a-z0-9-]{1,80}$/.test(p.slug) && p.nome && elenco(p.foto) && typeof p.confermato === "boolean")

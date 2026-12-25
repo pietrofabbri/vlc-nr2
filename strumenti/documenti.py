@@ -74,8 +74,8 @@ def genera(cartella: Path, dati: dict, base: str, fascia) -> None:
         contatti,
     ], b)
 
-    righe = [["Ragione sociale", b["ragione_sociale"]], ["Sede", f"{b['indirizzo']}, {b['cap_citta']}"], ["Partita IVA", b["piva"]],
-             ["Codice destinatario", fiscali["codice_destinatario"]], ["PEC", "alla pagina dei contatti" if fiscali["pec"] else ""],
+    righe = [["Ragione sociale", b["ragione_sociale"]], ["Legale rappresentante", fiscali["legale"]], ["Sede", f"{b['indirizzo']}, {b['cap_citta']}"], ["Partita IVA", b["piva"]],
+             ["Codice destinatario", fiscali["codice_destinatario"]], ["PEC", "alla pagina «Dati dell'impresa» del sito" if fiscali["pec"] else ""],
              ["Numero REA", fiscali["rea"]], ["Codici ATECO", fiscali["ateco"]],
              ["MePA", f"Abilitata dal {b['mepa']}: Libri e pubblicazioni; Servizi di stampa e grafica"],
              ["In attività dal", str(b["dal"])], ["Orari", b["orari"]]]

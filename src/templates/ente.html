@@ -9,7 +9,7 @@
   <h1>{{ ente.titolo }}</h1>
   <div class="azioni"><a class="bottone" href="../preventivo.html">Chiedi un preventivo</a><a class="bottone bottone--chiaro" href="../acquisti-pa.html">Come acquistare</a></div>
   <ul class="forniture forniture--due" style="margin-top:2.5rem">{% for p in ente.prodotti %}{{ scheda(p) }}{% endfor %}</ul>
-  {% if ente.lavori %}<section class="voce"><h2>Un lavoro eseguito</h2>{{ lavori(ente.lavori[:3]) }}</section>{% endif %}
+  {% if ente.lavori %}<section class="voce"><h2>Lavori eseguiti</h2>{{ lavori(ente.lavori[:3]) }}</section>{% endif %}
   <section class="voce"><h2>Dalla richiesta alla consegna</h2>
   {{ tragitto() }}</section>
   <section class="voce"><h2>Dettagli</h2>

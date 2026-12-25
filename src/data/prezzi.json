@@ -183,6 +183,66 @@
    }
   },
   {
+   "slug": "stampa-rilegatura-quantita",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "menu-listini",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "stampe-carta-a-mano",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
    "slug": "libri-sociali",
    "codice": "",
    "da": null,

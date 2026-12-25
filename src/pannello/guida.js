@@ -227,6 +227,16 @@ window.GUIDA = {
   "testi.home.rapidi": ["Rapidi e flessibili", "Quattro frasi brevi che si vedono in tre pagine: iniziale, servizi e aziende. Scrivi solo quello che puoi mantenere.", [
     ["In questo periodo non riesco a fare urgenze", "Togli o cambia quella frase, e rimettila quando il lavoro cala."]]],
   "testi.aziende.intro": ["Introduzione", "Sotto il titolo della pagina «Per le aziende»."],
+  "testi.servizi.frase": ["Frase di presentazione", "Si legge in cima alla pagina «Servizi». Una riga, con parole tue."],
+  "testi.servizi.intro": ["Introduzione della pagina Servizi", "Dice in una frase quanto è largo quello che sai fare: da un lavoro piccolo a uno grande."],
+  "testi.servizi.lavorazioni": ["Lavorazioni", "L'elenco di quello che sai fare, nella pagina «Servizi». Una lavorazione per riga, due o tre parole.", [
+    ["Una macchina è ferma", "Togli la voce e rimettila quando riparte."],
+    ["Una fase la fa un altro laboratorio", "Puoi lasciarla, se il lavoro lo segui e lo consegni tu."]]],
+  "testi.servizi.materiali": ["Materiali", "I materiali che usi di solito. Quelli dell'anteprima di quaderni e album si cambiano in «Configuratore».", [
+    ["Un materiale è finito", "Se torna presto, lascialo. Se non lo trovi più, toglilo."]]],
+  "testi.servizi.misure": ["Misure", "Fin dove arrivi con stampa e rilegatura. Se la lasci vuota, la riga sparisce."],
+  "testi.servizi.insoliti": ["Le richieste più insolite", "Tre o quattro lavori fuori dal comune: fanno capire che si può chiedere anche altro.", [
+    ["Posso scrivere per chi era?", "Solo se il cliente ha detto sì per iscritto. Altrimenti racconta il lavoro senza il nome."]]],
   "fine-anno": ["Lavori di fine anno", "Gli enti devono spendere e ricevere la fattura entro dicembre. Queste tre date dicono fino a quando possono scriverti.", [
     ["Come le scelgo?", "Parti dall'ultima consegna che riesci a fare e torna indietro del tempo che ti serve per lavorare e per rispondere."],
     ["Ne so solo una", "Il sito aspetta di averle tutte e tre."],

@@ -72,6 +72,8 @@ def rivela(recapiti: dict, tipo: str, etichetta: str = "", oggetto: str = "", te
     Con `oggetto` il clic apre direttamente l'email già compilata."""
     if tipo == "tel":
         valore, scritta = recapiti["telefono"], etichetta or "mostra il numero"
+    elif tipo == "pec":
+        valore, scritta = recapiti["pec"], etichetta or "mostra la PEC"
     else:
         valore, scritta = recapiti["email"], etichetta or "mostra l'email"
     extra = ""
@@ -212,6 +214,7 @@ def pubblica_pannello(out: Path, originali: dict) -> None:
     originali["forniture"]["prodotti"] = visibili
     originali["prezzi"]["prodotti"] = [p for p in originali["prezzi"]["prodotti"] if p["slug"] in slug]
     originali["documenti"]["documenti"] = [d if d["pubblico"] else {**d, "file": ""} for d in originali["documenti"]["documenti"]]
+    originali["documenti"]["fiscali"] = {**originali["documenti"]["fiscali"], "pec": ""}  # mai in chiaro
     collegato = os.environ.get("PANNELLO_PASSWORD") and os.environ.get("PANNELLO_GITHUB_TOKEN")  # allora i dati arrivano solo dopo l'accesso
     (out / "pannello" / "dati.js").write_text(f"window.DATI = {'null' if collegato else json.dumps(originali, ensure_ascii=False)};\n", encoding="utf-8")
     shutil.copy(pannello / "_worker.js", out / "_worker.js")
@@ -305,7 +308,7 @@ def main() -> None:
 
     def contesto(sito: dict, radice: str) -> dict:
         """Variabili di ogni pagina: il sito, i recapiti e vai() per i collegamenti tra i siti."""
-        recapiti = {"telefono": bottega["telefono"], "email": sito.get("email") or bottega["email"]}
+        recapiti = {"telefono": bottega["telefono"], "email": sito.get("email") or bottega["email"], "pec": dati["documenti"]["fiscali"]["pec"]}
         portale = radice + ("../" if sito.get("cartella") else "")
         if a.anteprima:  # il portale resta sull'ambiente di prova di GitHub Pages
             portale = os.environ.get("PROVA_PORTALE") or siti.get("prova_portale", "")

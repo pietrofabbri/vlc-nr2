@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macro-enti.html" import mepa_light, immagine, tragitto, scheda, prodotto, per_chi, prova, figura, lavori, rapidi, strutturati with context %}
 {% block titolo %}Volta la carta per aziende ed enti · legatoria e stampa a Ferrara, anche sul MePA{% endblock %}
-{% block descrizione %}Rilegature, registri, pubblicazioni e doni istituzionali per aziende ed enti pubblici, realizzati in un solo laboratorio a Ferrara. Acquisti sul MePA, con ordine diretto o su preventivo.{% endblock %}
+{% block descrizione %}Rilegature, registri, pubblicazioni e doni istituzionali per aziende ed enti pubblici, seguiti da una sola bottega a Ferrara. Acquisti sul MePA, con ordine diretto o su preventivo.{% endblock %}
 {% block head %}{{ strutturati("Volta la carta per aziende ed enti") }}{% endblock %}
 {% block contenuto %}
 <div class="copertina">{% if dati.testi.chi_siamo.foto %}<figure class="foto">{{ immagine(dati.testi.chi_siamo.foto[0], "La bottega") }}</figure>{% else %}{{ prova("banco", false) }}{% endif %}</div>

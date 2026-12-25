@@ -114,7 +114,9 @@
 {% endmacro %}
 
 {% macro lavori(elenco, classe="") %}
-<ul class="forniture lavori {{ classe }}" data-lavori="{{ radice }}preventivo.html">{% for l in elenco %}{{ lavoro(l) }}{% endfor %}</ul>
+{% if elenco|selectattr("foto")|list %}<ul class="forniture lavori {{ classe }}" data-lavori="{{ radice }}preventivo.html">{% for l in elenco if l.foto %}{{ lavoro(l) }}{% endfor %}</ul>{% endif %}
+{% set senza = elenco|rejectattr("foto")|list %}
+{% if senza %}<ul class="lavori-testo">{% for l in senza %}<li><strong>{{ l.titolo }}</strong><span>{{ [l.nome if l.nome and l.autorizzato else ("Per " ~ l.per[:1]|lower ~ l.per[1:] if l.per else ""), l.testo, l.quantita, l.tempi]|select|map("trim", ".")|join(". ") }}.</span></li>{% endfor %}</ul>{% endif %}
 {% endmacro %}
 
 {# Velocità e flessibilità: quattro fatti, dal pannello. #}

@@ -252,6 +252,58 @@
      "testo": "Tre quaderni rilegati in carta verde a fiori, uno con elastico e uno con segnalibro"
     }
    ]
+  },
+  {
+   "id": "libro-bambini",
+   "titolo": "Libro per bambini",
+   "prodotto": "",
+   "ente": "comuni",
+   "per": "Un comune",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Pubblicato con la nostra casa editrice.",
+   "quantita": "",
+   "tempi": "",
+   "foto": []
+  },
+  {
+   "id": "cartelline-sposi",
+   "titolo": "Cartelline per gli sposi",
+   "prodotto": "",
+   "ente": "comuni",
+   "per": "Un comune",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Cartelline personalizzate, 32 × 45 cm.",
+   "quantita": "",
+   "tempi": "",
+   "foto": []
+  },
+  {
+   "id": "delibere-sanita",
+   "titolo": "Delibere rilegate",
+   "prodotto": "rilegatura-delibere",
+   "ente": "",
+   "per": "Un'azienda sanitaria",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "",
+   "quantita": "",
+   "tempi": "",
+   "foto": []
+  },
+  {
+   "id": "citta-acquerello",
+   "titolo": "Vedute della città ad acquerello",
+   "prodotto": "stampe-carta-a-mano",
+   "ente": "",
+   "per": "Un'azienda di Ferrara",
+   "nome": "",
+   "autorizzato": false,
+   "testo": "Stampe per una fiera campionaria internazionale.",
+   "quantita": "",
+   "tempi": "",
+   "foto": []
   }
  ]
 }

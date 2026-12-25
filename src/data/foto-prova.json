@@ -96,6 +96,24 @@
    "autore": "Brett Jordan",
    "raccolta": "Unsplash",
    "fonte": "https://images.unsplash.com/photo-1627626147442-98bd5d06745c"
+  },
+  "spirale": {
+   "testo": "Fascicoli rilegati con spirale metallica, impilati",
+   "autore": "autore da completare",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1590326815757-2a287c1f1638"
+  },
+  "menu": {
+   "testo": "Menu stampato su un tavolo apparecchiato",
+   "autore": "autore da completare",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/313700/"
+  },
+  "acquerello": {
+   "testo": "Pennello che stende il colore su un acquerello",
+   "autore": "autore da completare",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/7858858/"
   }
  },
  "servizi": {
@@ -111,7 +129,10 @@
   "libri-sociali": "sociali",
   "cataloghi-libri-aziendali": "catalogo",
   "quaderni-agende-diari": "dono",
-  "album-fotografie": "dono"
+  "album-fotografie": "dono",
+  "stampa-rilegatura-quantita": "spirale",
+  "menu-listini": "menu",
+  "stampe-carta-a-mano": "acquerello"
  },
  "parti": {
   "titolo": [

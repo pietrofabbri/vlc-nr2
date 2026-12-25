@@ -243,3 +243,16 @@ html[data-sito="istituzioni"] .piede__marchio, .piede__titolo { color: #fff; fon
   .documenti li { grid-template-columns: minmax(0, 1fr); } .documenti li > :last-child { justify-self: start; }
   .menu { gap: 0 1.2rem; }
 }
+
+/* Che cosa sappiamo fare; lavori ancora senza foto */
+.motto { font-size: 1.2rem; font-weight: 600; margin: 0 0 2rem; }
+.motto a { font-size: 1rem; font-weight: 400; margin-left: .75rem; }
+#lavorazioni h3 { margin: 2rem 0 .5rem; font-size: 1.1rem; }
+#lavorazioni h3:first-child { margin-top: 0; }
+.insoliti, .lavori-testo { list-style: none; margin: 0; padding: 0 !important; }
+.insoliti li { margin: 0; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.lavori-testo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem; }
+.forniture + .lavori-testo { margin-top: 2.5rem; }
+.lavori-testo li { margin: 0; border-top: 1px solid var(--line); padding-top: .75rem; }
+.lavori-testo strong, .lavori-testo span { display: block; }
+.lavori-testo span { color: var(--muted); }
