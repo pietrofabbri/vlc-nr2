@@ -274,3 +274,6 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0; line-height: 1.15; }
   .pagina .righe--ferme li { grid-template-columns: minmax(0, 1fr) auto; }
   .righe .rivela { justify-self: start; }
 }
+
+/* Ogni collegamento si sottolinea al passaggio del mouse, e quando ci si arriva con la tastiera */
+a:hover, a:focus-visible { text-decoration-line: underline !important; text-underline-offset: .2em; }
