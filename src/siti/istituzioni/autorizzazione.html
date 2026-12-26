@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
+{% block titolo %}Autorizzazione a citare il tuo ente · Volta la carta{% endblock %}
+{% block descrizione %}Modulo con cui un ente o un'azienda autorizza Volta la carta a mostrare un lavoro eseguito, con o senza il nome.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <nav class="briciole" aria-label="Percorso"><a href="lavori.html">Lavori eseguiti</a> › Autorizzazione</nav>
+  <h1>Possiamo mostrare il lavoro fatto per voi?</h1>
+  <p class="sezione__intro">Scegli che cosa possiamo pubblicare. Senza una risposta scritta non mostriamo il nome. L'autorizzazione è gratuita e si può ritirare in ogni momento con una email.</p>
+  <form class="richiesta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Autorizzazione a mostrare un lavoro: {ente}"
+        data-intro="Buongiorno, con la presente comunichiamo a {{ dati.bottega.nome }} che cosa può pubblicare sul lavoro indicato qui sotto, a titolo gratuito e fino a revoca."
+        data-chiusura="Possiamo ritirare l'autorizzazione in ogni momento con una email.">
+    <div class="richiesta__campi">
+      <label>Ente o azienda<input type="text" name="ente" autocomplete="organization" data-etichetta="Ente o azienda" required></label>
+      <label>Lavoro<input type="text" name="lavoro" placeholder="Per esempio: delibere 2025" data-etichetta="Lavoro" required></label>
+      <label>Chi autorizza<input type="text" name="nome" autocomplete="name" data-etichetta="Chi autorizza" required></label>
+      <label>Ruolo<input type="text" name="ruolo" data-etichetta="Ruolo" required></label>
+    </div>
+    <fieldset class="richiesta__scelta"><legend>Che cosa possiamo pubblicare</legend>
+      <label><input type="radio" name="consenso" value="foto del lavoro e nome dell'ente" data-etichetta="Possono essere pubblicati" required> Foto e nome</label>
+      <label><input type="radio" name="consenso" value="solo foto del lavoro, senza nome" data-etichetta="Possono essere pubblicati"> Solo le foto, senza nome</label>
+      <label><input type="radio" name="consenso" value="nulla" data-etichetta="Possono essere pubblicati"> Niente</label>
+    </fieldset>
+    <fieldset class="richiesta__scelta"><legend>Etichetta discreta con QR all'interno dei prossimi lavori</legend>
+      <label><input type="radio" name="etichetta" value="sì" data-etichetta="Etichetta con QR nei prossimi lavori"> Va bene</label>
+      <label><input type="radio" name="etichetta" value="no" data-etichetta="Etichetta con QR nei prossimi lavori" checked> No, grazie</label>
+    </fieldset>
+    <button type="submit" class="bottone">Prepara l'email</button>
+    {{ pronta() }}
+  </form>
+</div>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

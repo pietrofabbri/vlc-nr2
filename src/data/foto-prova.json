@@ -1,0 +1,147 @@
+{
+ "nota": "Fotografie vere per la prova (decisione 0010), da sostituire con foto scattate in bottega. Quelle con «autore» vengono da raccolte libere: non sono lavori nostri, le dichiara la barra in cima a ogni pagina con l'elenco degli autori in «Lavori eseguiti» e non entrano nel sito pubblico. I lavori della bottega stanno invece in lavori.json. «servizi»: quale foto usa ogni servizio finché non ne ha una sua. «parti»: posizione dei numeri sulla foto «delibere», in percento.",
+ "foto": {
+  "banco": {
+   "testo": "Mani che stendono un foglio di cuoio sul banco da lavoro",
+   "autore": "cottonbro studio",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/6653226/"
+  },
+  "delibere": {
+   "testo": "Volumi in tela rossa con titolo e anni in oro sul dorso",
+   "autore": "Christian Wasserfallen",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/36207460/"
+  },
+  "riviste": {
+   "testo": "Scaffale di volumi in pelle e pergamena con titoli in oro",
+   "autore": "autore da completare",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1472173148041-00294f0814a2"
+  },
+  "registro": {
+   "testo": "Grande registro antico in pelle e carta arancione, con centinaia di pagine",
+   "autore": "Andreas Conrad",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1797397088443-ee57cb0ff2ac"
+  },
+  "campioni": {
+   "testo": "Rotoli di tela naturale in toni chiari e grigi",
+   "autore": "Kaja Reichardt",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1621882844178-fa8129633ce4"
+  },
+  "cucitura": {
+   "testo": "Mani che forano con un punteruolo i fascicoli di un quaderno da cucire",
+   "autore": "Nur Demirbaş",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/31435379/"
+  },
+  "dono": {
+   "testo": "Quaderno in pelle verde con ciondolo dorato, accanto a una penna",
+   "autore": "Prophsee Journals",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1612907527100-f02bb2b26b1d"
+  },
+  "laboratorio": {
+   "testo": "Quaderno cucito aperto, con le pagine bianche",
+   "autore": "Ranurte",
+   "raccolta": "Unsplash",
+   "fonte": "https://unsplash.com/photos/an-open-book-with-blank-pages-is-visible-a5WMWvb2la8"
+  },
+  "attestato": {
+   "testo": "Sigillo per ceralacca e buste su un tavolo di legno",
+   "autore": "Raymond Petrik",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1774891937497-96df6a794bd9"
+  },
+  "convegno": {
+   "testo": "Libro bianco in piedi, con titolo impresso a rilievo",
+   "autore": "Thought Catalog",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1519764340700-3db40311f21e"
+  },
+  "consegna": {
+   "testo": "Una persona chiude una scatola di cartone su un tavolo da lavoro",
+   "autore": "Bench Accounting",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1449247666642-264389f5f5b1"
+  },
+  "sociali": {
+   "testo": "Volumi in pelle scura impilati su uno scaffale di legno",
+   "autore": "hello aesthe",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/28238206/"
+  },
+  "restauro": {
+   "testo": "Libro con dorso verde e carta marmorizzata su un tavolo di legno",
+   "autore": "autore da completare",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1681118984261-f3fa5ac52054"
+  },
+  "catalogo": {
+   "testo": "Catalogo a colori aperto a ventaglio, con copertina rossa",
+   "autore": "Pontus Wellgraf",
+   "raccolta": "Unsplash",
+   "fonte": "https://unsplash.com/photos/black-red-and-white-striped-textile-Ov7uQoarS7w"
+  },
+  "bottega": {
+   "testo": "Una persona con grembiule arrotola una pelle su un banco di legno",
+   "autore": "cottonbro studio",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/6653236/"
+  },
+  "oro": {
+   "testo": "Lettere impresse in oro su una copertina blu",
+   "autore": "Brett Jordan",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1627626147442-98bd5d06745c"
+  },
+  "spirale": {
+   "testo": "Fascicoli rilegati con spirale metallica, impilati",
+   "autore": "autore da completare",
+   "raccolta": "Unsplash",
+   "fonte": "https://images.unsplash.com/photo-1590326815757-2a287c1f1638"
+  },
+  "menu": {
+   "testo": "Menu stampato su un tavolo apparecchiato",
+   "autore": "autore da completare",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/313700/"
+  },
+  "acquerello": {
+   "testo": "Pennello che stende il colore su un acquerello",
+   "autore": "autore da completare",
+   "raccolta": "Pexels",
+   "fonte": "https://www.pexels.com/photo/7858858/"
+  }
+ },
+ "servizi": {
+  "rilegatura-riviste": "riviste",
+  "rilegatura-libri": "restauro",
+  "registro-pagine-numerate": "registro",
+  "rilegatura-delibere": "delibere",
+  "doni-istituzionali": "dono",
+  "quaderno-laboratorio": "laboratorio",
+  "attestati-pergamene": "attestato",
+  "atti-convegno": "convegno",
+  "consegna-urgente": "consegna",
+  "libri-sociali": "sociali",
+  "cataloghi-libri-aziendali": "catalogo",
+  "quaderni-agende-diari": "dono",
+  "album-fotografie": "dono",
+  "stampa-rilegatura-quantita": "spirale",
+  "menu-listini": "menu",
+  "stampe-carta-a-mano": "acquerello"
+ },
+ "parti": {
+  "titolo": [
+   11,
+   63
+  ],
+  "anno": [
+   11,
+   75
+  ]
+ }
+}

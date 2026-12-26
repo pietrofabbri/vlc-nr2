@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
+{% from "macro-enti.html" import strutturati with context %}
+{% block titolo %}Configuratore di quaderni, agende, diari e album personalizzati · Volta la carta{% endblock %}
+{% block descrizione %}Componi quaderni, agende, diari e album di fotografie con il nome o il logo della tua azienda o del tuo ente: formato, materiale, colore e pagine.{% endblock %}
+{% block head %}{{ strutturati("Configuratore", [["Servizi", "servizi.html"], ["Configuratore", "configuratore.html"]]) }}{% endblock %}
+{% block contenuto %}
+{% macro campioni(quale) %}<div class="campioni" data-campioni="{{ quale }}" role="group" aria-label="Colori"></div>{% endmacro %}
+<div class="pagina pagina--larga">
+  <nav class="briciole" aria-label="Percorso"><a href="servizi.html">Servizi</a> › Configuratore</nav>
+  <h1>Componi il tuo quaderno o album</h1>
+  <p class="sezione__intro">Scegli, guarda come viene, chiedi il preventivo: rispondiamo entro {{ dati.forniture.risposta }}.</p>
+  <div class="configuratore">
+    <div class="anteprima">
+      <div class="anteprima__scena">
+        <canvas id="anteprima" width="1500" height="1200" role="img" aria-label="Anteprima"></canvas>
+        <p class="anteprima__attesa" role="status">Preparo l'anteprima…</p>
+        <div class="anteprima__vista" role="group" aria-label="Vista"><button type="button" data-vista="chiuso" aria-pressed="true">Copertina</button><button type="button" data-vista="aperto" aria-pressed="false">Interno</button></div>
+      </div>
+      <p class="anteprima__riga" aria-live="polite"></p>
+      <p class="nota">Materiali fotografati dai nostri campioni; forma e luce sono simulate. La penna è lunga 14 cm. <button type="button" class="collegamento" data-salva>Salva l'immagine</button></p>
+    </div>
+    <form class="richiesta" id="configuratore" data-richiesta data-v="{{ cifrato }}" data-oggetto="Preventivo: {prodotto} personalizzato · {ente}"
+          data-intro="Buongiorno, vorremmo un preventivo per l'oggetto composto sul sito.">
+      <fieldset class="passo"><legend>1. Che cosa ti serve</legend>
+        <div class="scelte">{% for x in ["Quaderno", "Agenda", "Diario", "Album di fotografie"] %}<label><input type="radio" name="prodotto" value="{{ x }}" data-etichetta="Oggetto"{% if loop.first %} checked{% endif %}><span>{{ x }}</span></label>{% endfor %}</div>
+        <div class="richiesta__campi">
+          <label>Formato<select name="formato" data-etichetta="Formato"></select></label>
+          <div data-se="prodotto=Quaderno|Diario"><label>Pagine<select name="interno" data-etichetta="Pagine interne"><option>Righe</option><option>Quadretti</option><option>Bianche</option></select></label></div>
+          <div data-se="prodotto=Agenda" hidden><label>Pagine<select name="interno-agenda" data-etichetta="Pagine interne"><option>Un giorno per pagina</option><option>Una settimana su due pagine</option><option>Tracciato nostro</option></select></label></div>
+          <div data-se="prodotto=Album di fotografie" hidden><label>Pagine<select name="interno-album" data-etichetta="Pagine interne"><option>Fogli per foto da incollare</option><option>Pagine con le foto già stampate</option></select></label></div>
+        </div>
+      </fieldset>
+      <fieldset class="passo"><legend>2. Copertina</legend>
+        <label>Materiale<select name="materiale" data-etichetta="Materiale">{% for x in dati.configuratore.materiali %}<option{% if x.nome == "Pelle" %} selected{% endif %}>{{ x.nome }}</option>{% endfor %}</select></label>
+        {{ campioni("") }}
+        <label>Dorso<select name="rivestimento" data-etichetta="Dorso"><option value="Tutta dello stesso materiale">Uguale alla copertina</option><option value="Dorso a contrasto">Di un altro materiale</option><option value="Dorso e angoli">Dorso e angoli di un altro materiale</option></select></label>
+        <div data-se="rivestimento=Dorso a contrasto|Dorso e angoli" hidden>
+          <label>Materiale del dorso<select name="materiale2" data-etichetta="Materiale del dorso">{% for x in dati.configuratore.materiali %}<option{% if x.nome == "Pelle" %} selected{% endif %}>{{ x.nome }}</option>{% endfor %}</select></label>
+          {{ campioni("2") }}
+        </div>
+        <div data-se="prodotto=Quaderno|Agenda|Diario"><label class="spunta"><input type="checkbox" name="elastico" data-etichetta="Elastico di chiusura"> Elastico di chiusura</label></div>
+      </fieldset>
+      <fieldset class="passo"><legend>3. Nome e logo</legend>
+        <div class="richiesta__campi">
+          <label>Scritta<input type="text" name="scritta" maxlength="60" value="Il tuo nome" data-etichetta="Scritta in copertina"></label>
+          <label>Impressione<select name="finitura" data-etichetta="Impressione"><option>Oro</option><option>Argento</option><option>Oro rosa</option><option>Bronzo</option><option>A secco</option></select></label>
+          <label>Carattere<select name="carattere" data-etichetta="Carattere"><option>Classico</option><option>Lineare</option><option>Corsivo</option></select></label>
+          <label>Posizione<select name="posizione" data-etichetta="Posizione"><option>Al centro</option><option>In alto</option><option>In basso</option></select></label>
+        </div>
+        <label class="spunta"><input type="checkbox" name="tassello" data-etichetta="Scritta su etichetta a contrasto"> Su un'etichetta a contrasto</label>
+        <label>Logo o stemma<input type="file" name="logo-file" accept="image/*"></label>
+        <input type="hidden" data-logo data-etichetta="Logo">
+        <p class="nota">Il file resta sul tuo dispositivo: serve solo all'anteprima. <button type="button" class="collegamento" data-senza-logo hidden>Togli il logo</button></p>
+      </fieldset>
+      <fieldset class="passo"><legend>4. Per il preventivo</legend>
+        <div class="richiesta__campi">
+          <label>Quantità<input type="text" name="quantita" placeholder="Per esempio: 30" data-etichetta="Quantità" required></label>
+          <label>Data entro cui ti serve<input type="text" name="scadenza" data-etichetta="Entro il"></label>
+          <label>Azienda o ente<input type="text" name="ente" autocomplete="organization" data-etichetta="Azienda o ente" required></label>
+          <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Referente" required></label>
+          <label class="richiesta__largo">Altre indicazioni<textarea name="note" rows="2" data-etichetta="Indicazioni"></textarea></label>
+        </div>
+      </fieldset>
+      <p class="nota">Ordine minimo {{ dati.forniture.ordine_minimo }} €, salvo casi particolari che valutiamo insieme.</p>
+      <button type="submit" class="bottone">Chiedi il preventivo</button>
+      {{ pronta() }}
+    </form>
+  </div>
+</div>
+<script type="application/json" id="dati-configuratore">{{ {"formati": dati.configuratore.formati, "materiali": dati.configuratore.materiali, "pagine_album": dati.configuratore.pagine_album}|tojson }}</script>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script><script src="assets/js/configuratore.js" defer></script>{% endblock %}

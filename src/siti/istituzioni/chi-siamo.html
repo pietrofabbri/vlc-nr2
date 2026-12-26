@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macro-enti.html" import immagine, prova, lavorazione, strutturati with context %}
+{% block titolo %}Chi siamo: la bottega di Ferrara · Volta la carta per enti e aziende{% endblock %}
+{% block descrizione %}Volta la carta è una bottega di Ferrara, in attività dal {{ dati.bottega.dal }}: legatoria artigiana, stampa digitale e casa editrice nella stessa sede, aperta al pubblico.{% endblock %}
+{% block head %}{{ strutturati("Chi siamo", [["Chi siamo", "chi-siamo.html"]]) }}{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--larga">
+  <div class="testa-scheda">
+    <div>
+      <h1>{{ dati.testi.chi_siamo.titolo }}</h1>
+      <p class="sezione__intro">{{ dati.testi.chi_siamo.intro }}</p>
+      <div class="azioni"><a class="bottone" href="contatti.html">Contatti e orari</a><a class="bottone bottone--chiaro" href="preventivo.html">Chiedi un preventivo</a></div>
+    </div>
+    <div>{% if dati.testi.chi_siamo.foto %}<div class="galleria">{% for f in dati.testi.chi_siamo.foto %}{{ immagine(f, "La bottega") }}{% endfor %}</div>{% else %}{{ prova("bottega", false) }}{% endif %}</div>
+  </div>
+  <section class="voce"><h2>Come lavoriamo</h2>
+  <ul class="comprende">{% for x in dati.testi.chi_siamo.punti %}<li><strong>{{ x.titolo }}</strong> {{ x.testo }}</li>{% endfor %}</ul></section>
+{% if staging and not dati.testi.chi_siamo.foto %}
+  <div style="margin-top:3rem">{{ lavorazione() }}</div>
+{% endif %}
+  <section class="voce"><h2>Aperti al pubblico</h2>
+  <div><p>{{ dati.bottega.orari|capitalize }}.</p></div></section>
+</div>
+{% endblock %}

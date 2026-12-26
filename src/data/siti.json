@@ -1,5 +1,5 @@
 {
- "nota": "I siti di Volta la carta. In prova vivono qui, ognuno nella sua cartella («cartella»), tranne le tesi che stanno nella repo rt2 («prova»). Quando un sito avrà il suo dominio si scrive in «url» (con la barra finale) e tutti i collegamenti tra i siti puntano lì. «email» è l'indirizzo che il sito mostra al clic. «anteprima» è il dominio temporaneo su Cloudflare Pages (build con --anteprima); «prova_portale» è l'ambiente di prova completo su GitHub Pages.",
+ "nota": "I siti di Volta la carta. In prova vivono qui, ognuno nella sua cartella («cartella»), tranne le tesi che stanno nella repo rt2 («prova»). Quando un sito avrà il suo dominio si scrive in «url» (con la barra finale) e tutti i collegamenti tra i siti puntano lì. «email» è l'indirizzo che il sito mostra al clic. «anteprima» è il dominio temporaneo su Cloudflare Pages (build con --anteprima); «prova_portale» è l'ambiente di prova completo su GitHub Pages. «selettore»: «piede» toglie il selettore dalla cima delle pagine; «tema»: «light» tiene il sito sempre chiaro; «legali»: pagine legali nel piè di pagina. «siti_piede»: quali siti elencare nel piè di pagina (senza, tutti).",
  "prova_portale": "https://pietrofabbri.github.io/vlc-nr2/",
  "siti": [
   {
@@ -149,11 +149,11 @@
   },
   {
    "slug": "istituzioni",
-   "nome": "Enti e istituzioni",
-   "marchio": "Volta la carta per le istituzioni",
-   "firma": "enti, università, aziende · Ferrara",
-   "per": "Enti pubblici, università, dipartimenti, fondazioni, aziende",
-   "descrizione": "Pubblicazioni, stampa, volumi di pregio e doni ufficiali. Abilitati al MePA.",
+   "nome": "Enti e aziende",
+   "marchio": "Volta la carta per aziende ed enti",
+   "firma": "legatoria, stampa, forniture · Ferrara",
+   "per": "Aziende, enti pubblici, università, biblioteche, archivi, musei",
+   "descrizione": "Rilegature, registri, pubblicazioni e doni istituzionali per aziende ed enti. Acquisti anche sul MePA.",
    "cartella": "istituzioni/",
    "url": "",
    "anteprima": "https://voltalacarta-enti.pages.dev/",
@@ -163,14 +163,33 @@
      "nome": "Servizi",
      "url": "servizi.html",
      "pagine": [
-      "servizi"
+      "servizi",
+      "fornitura",
+      "configuratore"
      ]
     },
     {
-     "nome": "Pubblica amministrazione",
-     "url": "pubblica-amministrazione.html",
+     "nome": "Per le aziende",
+     "url": "aziende.html",
      "pagine": [
-      "pubblica-amministrazione"
+      "aziende"
+     ]
+    },
+    {
+     "nome": "Acquisti per la PA",
+     "url": "acquisti-pa.html",
+     "pagine": [
+      "acquisti-pa",
+      "foglio-mepa",
+      "modelli"
+     ]
+    },
+    {
+     "nome": "Lavori eseguiti",
+     "url": "lavori.html",
+     "pagine": [
+      "lavori",
+      "autorizzazione"
      ]
     },
     {
@@ -178,6 +197,13 @@
      "url": "preventivo.html",
      "pagine": [
       "preventivo"
+     ]
+    },
+    {
+     "nome": "Chi siamo",
+     "url": "chi-siamo.html",
+     "pagine": [
+      "chi-siamo"
      ]
     },
     {
@@ -190,16 +216,16 @@
    ],
    "piede": [
     {
-     "nome": "Servizi",
-     "url": "servizi.html"
+     "nome": "Come acquistarci sul MePA",
+     "url": "foglio-mepa.html"
     },
     {
-     "nome": "Pubblica amministrazione e MePA",
-     "url": "pubblica-amministrazione.html"
+     "nome": "Configuratore",
+     "url": "configuratore.html"
     },
     {
-     "nome": "Chieda un preventivo",
-     "url": "preventivo.html"
+     "nome": "Cerca nel sito",
+     "url": "cerca.html"
     }
    ],
    "voci": [
@@ -208,19 +234,56 @@
      "url": "servizi.html"
     },
     {
-     "nome": "MePA",
-     "url": "pubblica-amministrazione.html"
+     "nome": "Acquisti per la PA",
+     "url": "acquisti-pa.html"
     },
     {
      "nome": "Preventivo",
      "url": "preventivo.html"
     }
+   ],
+   "selettore": "piede",
+   "tema": "light",
+   "legali": [
+    {
+     "nome": "Privacy",
+     "url": "privacy.html"
+    },
+    {
+     "nome": "Cookie",
+     "url": "cookie.html"
+    },
+    {
+     "nome": "Condizioni di vendita",
+     "url": "condizioni.html"
+    },
+    {
+     "nome": "Recesso",
+     "url": "condizioni.html#recesso"
+    },
+    {
+     "nome": "Dati del produttore",
+     "url": "dati-impresa.html#produttore"
+    },
+    {
+     "nome": "Accessibilità",
+     "url": "accessibilita.html"
+    },
+    {
+     "nome": "Dati dell'impresa",
+     "url": "dati-impresa.html"
+    }
+   ],
+   "siti_piede": [
+    "istituzioni",
+    "edizioni",
+    "tesi"
    ]
   },
   {
    "slug": "tesi",
    "nome": "Tesi di laurea",
-   "marchio": "rilegaretesi.it",
+   "marchio": "Volta la carta tesi",
    "per": "Laureandi e laureate",
    "descrizione": "Stampa e rilegatura della tesi: carichi il PDF, scegli la copertina, vedi prezzo e data di spedizione.",
    "cartella": "",

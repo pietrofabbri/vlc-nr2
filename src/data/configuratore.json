@@ -1,0 +1,259 @@
+{
+ "nota": "Configuratore di quaderni e album. Le foto dei materiali vengono dai campioni della bottega; «cm» è la larghezza vera inquadrata nella foto, «superficie» decide quanto brilla nell'anteprima.",
+ "formati": [
+  {
+   "nome": "A6",
+   "misure": "10,5 × 15 cm",
+   "l": 10.5,
+   "h": 14.8,
+   "per": [
+    "quaderni"
+   ]
+  },
+  {
+   "nome": "A5",
+   "misure": "15 × 21 cm",
+   "l": 14.8,
+   "h": 21,
+   "per": [
+    "quaderni"
+   ]
+  },
+  {
+   "nome": "17 × 24 cm",
+   "misure": "",
+   "l": 17,
+   "h": 24,
+   "per": [
+    "quaderni"
+   ]
+  },
+  {
+   "nome": "22 × 22 cm",
+   "misure": "",
+   "l": 22,
+   "h": 22,
+   "per": [
+    "quaderni"
+   ]
+  },
+  {
+   "nome": "A4",
+   "misure": "21 × 30 cm",
+   "l": 21,
+   "h": 29.7,
+   "per": [
+    "quaderni"
+   ]
+  },
+  {
+   "nome": "23 × 32 cm",
+   "misure": "",
+   "l": 23,
+   "h": 32,
+   "per": [
+    "album"
+   ]
+  },
+  {
+   "nome": "25 × 35 cm",
+   "misure": "",
+   "l": 25,
+   "h": 35,
+   "per": [
+    "album"
+   ]
+  },
+  {
+   "nome": "30 × 30 cm",
+   "misure": "",
+   "l": 30,
+   "h": 30,
+   "per": [
+    "album"
+   ]
+  },
+  {
+   "nome": "35 × 35 cm",
+   "misure": "",
+   "l": 35,
+   "h": 35,
+   "per": [
+    "album"
+   ]
+  }
+ ],
+ "materiali": [
+  {
+   "nome": "Tela",
+   "superficie": "Opaco",
+   "cm": 9,
+   "colori": [
+    {
+     "nome": "Blu",
+     "foto": "materiale-tela-blu.jpg"
+    },
+    {
+     "nome": "Verde",
+     "foto": "materiale-tela-verde.jpg"
+    },
+    {
+     "nome": "Tortora",
+     "foto": "materiale-tela-tortora.jpg"
+    },
+    {
+     "nome": "Grigio",
+     "foto": "materiale-tela-grigio.jpg"
+    },
+    {
+     "nome": "Écru",
+     "foto": "materiale-tela-ecru.jpg"
+    },
+    {
+     "nome": "Nero",
+     "foto": "materiale-tela-nera.jpg"
+    }
+   ]
+  },
+  {
+   "nome": "Pelle",
+   "superficie": "Lucido",
+   "cm": 14,
+   "colori": [
+    {
+     "nome": "Blu",
+     "foto": "materiale-pelle-blu.jpg"
+    },
+    {
+     "nome": "Bordeaux",
+     "foto": "materiale-pelle-bordeaux.jpg"
+    },
+    {
+     "nome": "Cuoio",
+     "foto": "materiale-pelle-marrone.jpg"
+    },
+    {
+     "nome": "Verde",
+     "foto": "materiale-pelle-verde.jpg"
+    },
+    {
+     "nome": "Rosso",
+     "foto": "materiale-pelle-rossa.jpg"
+    },
+    {
+     "nome": "Nero",
+     "foto": "materiale-pelle-nera.jpg"
+    }
+   ]
+  },
+  {
+   "nome": "Similpelle",
+   "superficie": "Satinato",
+   "cm": 20,
+   "colori": [
+    {
+     "nome": "Blu",
+     "foto": "materiale-overleather-blu.jpg"
+    },
+    {
+     "nome": "Rosso",
+     "foto": "materiale-overleather-rosso.jpg"
+    },
+    {
+     "nome": "Cuoio",
+     "foto": "materiale-overleather-marrone.jpg"
+    },
+    {
+     "nome": "Verde",
+     "foto": "materiale-overleather-verde.jpg"
+    },
+    {
+     "nome": "Avorio",
+     "foto": "materiale-overleather-avorio.jpg"
+    },
+    {
+     "nome": "Nero",
+     "foto": "materiale-overleather-nero.jpg"
+    }
+   ]
+  },
+  {
+   "nome": "Seta",
+   "superficie": "Satinato",
+   "cm": 8,
+   "colori": [
+    {
+     "nome": "Blu",
+     "foto": "materiale-seta-blu.jpg"
+    },
+    {
+     "nome": "Avorio",
+     "foto": "materiale-seta-avorio.jpg"
+    },
+    {
+     "nome": "Verde",
+     "foto": "materiale-seta-verde.jpg"
+    },
+    {
+     "nome": "Rosso",
+     "foto": "materiale-seta-rossa.jpg"
+    }
+   ]
+  },
+  {
+   "nome": "Carta fatta a mano",
+   "superficie": "Opaco",
+   "cm": 20,
+   "colori": [
+    {
+     "nome": "Naturale",
+     "foto": "materiale-lokta-naturale.jpg"
+    },
+    {
+     "nome": "Canapa",
+     "foto": "materiale-canapa.jpg"
+    },
+    {
+     "nome": "Ocra",
+     "foto": "materiale-lokta-ocra.jpg"
+    },
+    {
+     "nome": "Bordeaux",
+     "foto": "materiale-lokta-bordeaux.jpg"
+    },
+    {
+     "nome": "Verde",
+     "foto": "materiale-lokta-verde.jpg"
+    },
+    {
+     "nome": "Blu",
+     "foto": "materiale-lokta-blu.jpg"
+    },
+    {
+     "nome": "Nero",
+     "foto": "materiale-lokta-nero.jpg"
+    }
+   ]
+  },
+  {
+   "nome": "Carta decorata",
+   "superficie": "Opaco",
+   "cm": 17,
+   "colori": [
+    {
+     "nome": "Pavone",
+     "foto": "materiale-pavone.jpg"
+    },
+    {
+     "nome": "Fiorentina",
+     "foto": "materiale-fiorentina.jpg"
+    }
+   ]
+  }
+ ],
+ "pagine_album": [
+  "album-murrina.jpg",
+  "album-ceramica.jpg",
+  "incisione-blu.jpg"
+ ]
+}

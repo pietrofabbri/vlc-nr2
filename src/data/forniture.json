@@ -1,0 +1,820 @@
+{
+ "fonte": "Prodotti scelti dal titolare per il catalogo MePA (17 dicembre 2026) e scelte per il sito enti e aziende (23 dicembre 2026). I prezzi, i codici e i giorni stanno in prezzi.json. Si modificano dal pannello (src/pannello).",
+ "ordine_minimo": 200,
+ "risposta": "due giorni lavorativi",
+ "tempi": [
+  {
+   "id": "programmata",
+   "nome": "Programmata",
+   "testo": "Data decisa in anticipo: la più conveniente."
+  },
+  {
+   "id": "normale",
+   "nome": "Normale",
+   "testo": "Per una scadenza ordinaria."
+  },
+  {
+   "id": "urgente",
+   "nome": "Urgente",
+   "testo": "Data vicina, anche con una consegna parziale."
+  }
+ ],
+ "prodotti": [
+  {
+   "slug": "rilegatura-riviste",
+   "nome": "Rilegatura delle riviste",
+   "mepa": true,
+   "enti": [
+    "biblioteche",
+    "universita"
+   ],
+   "breve": "Le annate diventano volumi uguali tra loro.",
+   "risposta": "Rileghiamo annate di riviste e periodici in volumi rigidi, con titolo, anno e numero sul dorso, uguali tra loro sullo scaffale.",
+   "voci": [
+    "Copertina rigida in tela, similpelle o pelle",
+    "Titolo, anno e numeri sul dorso",
+    "Stesso colore e stessi caratteri delle annate già in scaffale: basta una foto o un volume di riferimento"
+   ],
+   "domande": [
+    {
+     "etichetta": "Formato",
+     "opzioni": [
+      "A4",
+      "Più piccolo di A4",
+      "Più grande di A4",
+      "Misto"
+     ]
+    },
+    {
+     "etichetta": "Materiale",
+     "opzioni": [
+      "Tela",
+      "Similpelle",
+      "Pelle",
+      "Mi consigliate voi"
+     ]
+    },
+    {
+     "etichetta": "Titolo sul dorso",
+     "opzioni": [
+      "Come le annate precedenti",
+      "Da definire insieme"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Potete seguire lo stile delle annate già rilegate?",
+     "risposta": "Sì. Mandaci una foto del dorso o un volume di riferimento: riprendiamo colore, caratteri e posizione del titolo."
+    },
+    {
+     "domanda": "Che cosa vi serve per il preventivo?",
+     "risposta": "Il numero di volumi, il formato delle riviste e lo spessore medio di un'annata."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "aziende": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "rilegatura-libri",
+   "nome": "Rilegatura di libri e copie",
+   "mepa": true,
+   "enti": [
+    "biblioteche",
+    "archivi",
+    "universita"
+   ],
+   "breve": "Copertina nuova per libri, copie e fascicoli.",
+   "risposta": "Rileghiamo libri, copie e fascicoli con copertina rigida, oppure rifacciamo la copertina ai volumi consumati dall'uso.",
+   "voci": [
+    "Copertina rigida, brossura o spirale",
+    "Titolo sul dorso e sul piatto",
+    "Anche un solo volume all'interno di un ordine più ampio"
+   ],
+   "domande": [
+    {
+     "etichetta": "Lavoro",
+     "opzioni": [
+      "Copertina nuova a un libro usato",
+      "Rilegatura di copie o fascicoli",
+      "Non so, vi mando le foto"
+     ]
+    },
+    {
+     "etichetta": "Materiale",
+     "opzioni": [
+      "Tela",
+      "Similpelle",
+      "Pelle",
+      "Mi consigliate voi"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Rilegate anche volumi rovinati?",
+     "risposta": "Mandaci qualche foto: ti diciamo che cosa si può fare e con quale risultato, prima del preventivo."
+    },
+    {
+     "domanda": "Fate restauro di libri antichi?",
+     "risposta": "Per i volumi antichi o tutelati scrivici prima con le foto: valutiamo caso per caso se il lavoro è adatto al nostro laboratorio."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "aziende": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "registro-pagine-numerate",
+   "nome": "Registro con pagine numerate",
+   "mepa": true,
+   "enti": [
+    "comuni",
+    "archivi"
+   ],
+   "breve": "Con le colonne e l'intestazione del tuo ufficio.",
+   "risposta": "Realizziamo registri rigidi con pagine numerate, stampati con l'intestazione e le colonne che servono al tuo ufficio.",
+   "voci": [
+    "Numerazione delle pagine già stampata",
+    "Intestazione, stemma e tracciato delle colonne su misura",
+    "Rilegatura rigida, adatta all'uso quotidiano"
+   ],
+   "domande": [
+    {
+     "etichetta": "Pagine",
+     "opzioni": [
+      "100",
+      "200",
+      "300",
+      "Altro numero"
+     ]
+    },
+    {
+     "etichetta": "Tracciato",
+     "opzioni": [
+      "Righe",
+      "Colonne, ve le descrivo",
+      "Pagine bianche"
+     ]
+    },
+    {
+     "etichetta": "Materiale",
+     "opzioni": [
+      "Tela",
+      "Similpelle",
+      "Pelle",
+      "Mi consigliate voi"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Potete ripetere un registro che usiamo già?",
+     "risposta": "Sì. Mandaci la foto o la scansione di una pagina: riprendiamo colonne e intestazione."
+    },
+    {
+     "domanda": "Le pagine sono numerate in stampa?",
+     "risposta": "Sì, la numerazione è stampata su ogni pagina, dalla prima all'ultima."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "aziende": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "rilegatura-delibere",
+   "nome": "Rilegatura delle delibere",
+   "mepa": true,
+   "enti": [
+    "comuni"
+   ],
+   "breve": "Un volume per anno, anche partendo dai PDF.",
+   "risposta": "Rileghiamo delibere, determine e ordinanze in volumi rigidi divisi per anno e per organo, con titolo e numeri sul dorso.",
+   "voci": [
+    "Volumi divisi per anno, organo o numero",
+    "Titolo, anno e numeri degli atti sul dorso",
+    "Stampa dai file, se gli atti sono solo digitali"
+   ],
+   "domande": [
+    {
+     "etichetta": "Atti",
+     "opzioni": [
+      "Già stampati",
+      "Da stampare dai file",
+      "In parte e in parte"
+     ]
+    },
+    {
+     "etichetta": "Materiale",
+     "opzioni": [
+      "Tela",
+      "Similpelle",
+      "Pelle",
+      "Mi consigliate voi"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Potete stampare anche gli atti?",
+     "risposta": "Sì. Se gli atti sono in PDF li stampiamo e li rileghiamo nello stesso lavoro."
+    },
+    {
+     "domanda": "Che cosa scrivete sul dorso?",
+     "risposta": "Quello che usa il tuo ente: di solito organo, anno e numeri del primo e dell'ultimo atto."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "aziende": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "doni-istituzionali",
+   "nome": "Dono ufficiale",
+   "titolo": "Doni istituzionali e aziendali",
+   "nome_aziende": "Doni per clienti e collaboratori",
+   "mepa": true,
+   "aziende": true,
+   "enti": [
+    "comuni",
+    "universita",
+    "musei"
+   ],
+   "breve": "Libri firma e volumi a mano, anche in pochi esemplari.",
+   "risposta": "Creiamo doni istituzionali in carta e pelle rilegati a mano, con stemma o dedica: libri firma, cartelle, quaderni e volumi, anche in pochi esemplari.",
+   "voci": [
+    "Libri firma per cerimonie, mostre e visite ufficiali",
+    "Quaderni e cartelle con stemma, logo o dedica",
+    "Pelle, tela, seta o carte fatte a mano, con titoli in oro a caldo",
+    "Per le aziende: doni su misura per clienti e collaboratori, con una quantità minima da concordare"
+   ],
+   "domande": [
+    {
+     "etichetta": "Oggetto",
+     "opzioni": [
+      "Libro firma",
+      "Quaderno o taccuino",
+      "Cartella",
+      "Volume rilegato",
+      "Da decidere insieme"
+     ]
+    },
+    {
+     "etichetta": "Personalizzazione",
+     "opzioni": [
+      "Stemma o logo",
+      "Dedica",
+      "Stemma e dedica"
+     ]
+    },
+    {
+     "etichetta": "Materiale",
+     "opzioni": [
+      "Tela",
+      "Similpelle",
+      "Pelle",
+      "Mi consigliate voi"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Si possono ordinare pochi pezzi?",
+     "risposta": "Sì. L'ordine minimo è di {ordine_minimo}, salvo casi particolari che valutiamo insieme."
+    },
+    {
+     "domanda": "Che cosa vi serve per lo stemma o il logo?",
+     "risposta": "Il file in formato vettoriale, se c'è. Altrimenti l'immagine più grande che hai: controlliamo noi se è adatta."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false
+  },
+  {
+   "slug": "quaderno-laboratorio",
+   "nome": "Quaderno di laboratorio",
+   "mepa": true,
+   "aziende": true,
+   "enti": [
+    "universita"
+   ],
+   "breve": "Pagine numerate, spazio per data e firma.",
+   "risposta": "Realizziamo quaderni di laboratorio rigidi, con pagine numerate e spazi per data e firma, intestati al dipartimento o all'azienda.",
+   "voci": [
+    "Pagine numerate",
+    "Spazi per data, firma e controfirma",
+    "Intestazione del dipartimento, del gruppo o dell'azienda"
+   ],
+   "domande": [
+    {
+     "etichetta": "Formato",
+     "opzioni": [
+      "A4",
+      "A5",
+      "Altro"
+     ]
+    },
+    {
+     "etichetta": "Pagine interne",
+     "opzioni": [
+      "Righe",
+      "Quadretti",
+      "Tracciato nostro"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Possiamo usare il nostro tracciato?",
+     "risposta": "Sì. Mandaci un PDF o anche solo uno schizzo: prepariamo una bozza da approvare."
+    },
+    {
+     "domanda": "Si possono riordinare uguali?",
+     "risposta": "Sì. Indicaci il lavoro precedente nella richiesta: ripartiamo da quello."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "attestati-pergamene",
+   "nome": "Attestato o pergamena",
+   "mepa": true,
+   "aziende": true,
+   "enti": [
+    "universita",
+    "comuni"
+   ],
+   "breve": "Carte pregiate, con i nomi già inseriti.",
+   "risposta": "Stampiamo attestati, diplomi e pergamene su carte pregiate, con i nomi già inseriti da un elenco e, se serve, con una cartella rigida.",
+   "voci": [
+    "Carta d'Amalfi, Fabriano o fatta a mano",
+    "Nomi inseriti da un elenco Excel",
+    "Cartelle rigide in tela o pelle per la consegna"
+   ],
+   "domande": [
+    {
+     "etichetta": "Nomi",
+     "opzioni": [
+      "Da inserire da un elenco",
+      "Da scrivere a mano da voi",
+      "Uguali per tutti"
+     ]
+    },
+    {
+     "etichetta": "Cartella",
+     "opzioni": [
+      "Con cartella rigida",
+      "Senza cartella"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Potete inserire i nomi al posto nostro?",
+     "risposta": "Sì. Mandaci un elenco Excel con i nomi: li stampiamo su ogni attestato e ti inviamo una bozza."
+    },
+    {
+     "domanda": "Preparate voi la grafica?",
+     "risposta": "Sì, oppure usiamo la tua. In entrambi i casi approvi una bozza prima della stampa."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "atti-convegno",
+   "nome": "Atti di convegno",
+   "mepa": true,
+   "aziende": true,
+   "enti": [
+    "universita",
+    "musei"
+   ],
+   "breve": "Dai testi dei relatori al volume con ISBN.",
+   "risposta": "Curiamo, impaginiamo, stampiamo e rileghiamo gli atti di convegno; con la nostra casa editrice il volume può avere il suo ISBN.",
+   "voci": [
+    "Impaginazione dei testi dei relatori",
+    "ISBN e deposito legale con la nostra casa editrice",
+    "Stampa anche in poche copie, con ristampe quando servono"
+   ],
+   "domande": [
+    {
+     "etichetta": "Testi",
+     "opzioni": [
+      "Già impaginati",
+      "Da impaginare"
+     ]
+    },
+    {
+     "etichetta": "ISBN",
+     "opzioni": [
+      "Sì",
+      "No",
+      "Non so"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Il volume può avere un ISBN?",
+     "risposta": "Sì. Volta la carta è anche casa editrice: il volume entra nei cataloghi e segue il deposito legale."
+    },
+    {
+     "domanda": "Quante copie bisogna stampare?",
+     "risposta": "Quelle che servono. Con la stampa digitale si parte da poche copie e si ristampa in seguito."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "consegna-urgente",
+   "nome": "Consegna urgente",
+   "mepa": true,
+   "aziende": true,
+   "enti": [
+    "biblioteche",
+    "archivi",
+    "comuni",
+    "universita",
+    "musei"
+   ],
+   "senza_tempi": true,
+   "breve": "In giornata ti diciamo la prima data possibile.",
+   "risposta": "Se la data è vicina, scrivici quando ti serve il lavoro: negli orari di apertura ti rispondiamo in giornata, con la prima data possibile.",
+   "voci": [
+    "Risposta in giornata, negli orari di apertura",
+    "Consegna parziale: una parte delle copie subito, il resto dopo",
+    "Si aggiunge a uno qualsiasi degli altri lavori",
+    "Un esempio vero: tre copie di una tesi, stampate e rilegate in due ore"
+   ],
+   "domande": [
+    {
+     "etichetta": "Consegna parziale",
+     "opzioni": [
+      "Va bene",
+      "No, serve tutto insieme"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "E se la data non è possibile?",
+     "risposta": "Te lo diciamo subito, con la prima data che possiamo rispettare e la quantità che possiamo consegnare prima."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "titolo": ""
+  },
+  {
+   "slug": "stampa-rilegatura-quantita",
+   "nome": "Stampa e rilegatura in quantità",
+   "mepa": false,
+   "aziende": true,
+   "enti": [],
+   "breve": "Manuali, dispense e relazioni, in brossura o a spirale.",
+   "risposta": "Stampiamo e rileghiamo manuali, dispense, relazioni e listini in più copie, in brossura o con spirale metallica.",
+   "voci": [
+    "Brossura o spirale metallica",
+    "A colori o in bianco e nero",
+    "Tutte le copie insieme oppure a parti"
+   ],
+   "domande": [
+    {
+     "etichetta": "Rilegatura",
+     "opzioni": [
+      "Brossura",
+      "Spirale metallica",
+      "Mi consigliate voi"
+     ]
+    },
+    {
+     "etichetta": "File",
+     "opzioni": [
+      "Pronti per la stampa",
+      "Da impaginare"
+     ]
+    },
+    {
+     "etichetta": "Stampa",
+     "opzioni": [
+      "A colori",
+      "In bianco e nero",
+      "Mista"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Brossura o spirale?",
+     "risposta": "La spirale metallica resta aperta sul tavolo: va bene per i manuali. La brossura ha il dorso, come un libro."
+    },
+    {
+     "domanda": "Posso ricevere le copie a parti?",
+     "risposta": "Sì. Indica quante ne servono subito e quando ti serve il resto."
+    },
+    {
+     "domanda": "Posso cambiare il testo dopo l'ordine?",
+     "risposta": "Sì, finché la stampa non è cominciata."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "menu-listini",
+   "nome": "Menu e listini",
+   "mepa": false,
+   "aziende": true,
+   "enti": [],
+   "breve": "Per ristoranti, alberghi e negozi.",
+   "risposta": "Stampiamo menu e listini per ristoranti, alberghi e negozi, con copertina rigida, a spirale o a punto metallico.",
+   "voci": [
+    "Copertina rigida in tela, similpelle o pelle, con il tuo logo",
+    "Pagine plastificate",
+    "Impaginazione, se il testo è pronto e la grafica no"
+   ],
+   "domande": [
+    {
+     "etichetta": "Che cosa",
+     "opzioni": [
+      "Menu",
+      "Listino",
+      "Altro"
+     ]
+    },
+    {
+     "etichetta": "Grafica",
+     "opzioni": [
+      "Pronta",
+      "Da fare insieme"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Potete occuparvi della grafica?",
+     "risposta": "Sì. Ci mandi testi, prezzi e logo, e approvi la bozza prima della stampa."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "stampe-carta-a-mano",
+   "nome": "Stampe su carta fatta a mano",
+   "mepa": false,
+   "aziende": true,
+   "enti": [],
+   "breve": "Acquerelli e immagini su carte di pregio.",
+   "risposta": "Stampiamo acquerelli, vedute e altre immagini su carta fatta a mano, d'Amalfi o Fabriano, come dono o ricordo.",
+   "voci": [
+    "La tua sede, la tua città o un'immagine a tua scelta",
+    "Carta fatta a mano, d'Amalfi o Fabriano",
+    "Anche in formato cartolina"
+   ],
+   "domande": [
+    {
+     "etichetta": "Immagine",
+     "opzioni": [
+      "Ce l'ho già",
+      "Da scegliere insieme"
+     ]
+    },
+    {
+     "etichetta": "Uso",
+     "opzioni": [
+      "Dono",
+      "Fiera o evento",
+      "Vendita"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Che immagine serve?",
+     "risposta": "Un file grande e nitido. Se hai solo l'originale su carta, lo scansioniamo noi."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "libri-sociali",
+   "nome": "Registri e libri sociali",
+   "aziende": true,
+   "enti": [],
+   "breve": "Soci, assemblee e amministratori, con pagine numerate.",
+   "risposta": "Rileghiamo libri sociali e registri aziendali con pagine numerate e intestazione della società su ogni pagina.",
+   "voci": [
+    "Libro dei soci, delle assemblee, degli amministratori",
+    "Pagine numerate e intestate",
+    "Verbali già stampati riuniti in volume"
+   ],
+   "domande": [
+    {
+     "etichetta": "Libro",
+     "opzioni": [
+      "Soci",
+      "Assemblee",
+      "Amministratori",
+      "Più di uno"
+     ]
+    },
+    {
+     "etichetta": "Pagine",
+     "opzioni": [
+      "100",
+      "200",
+      "Altro numero"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Vi occupate della vidimazione?",
+     "risposta": "No. Prepariamo il libro con le pagine numerate e intestate; la vidimazione, quando è prevista, si chiede al Registro delle imprese o a un notaio."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "mepa": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "cataloghi-libri-aziendali",
+   "nome": "Cataloghi e libri in piccola tiratura",
+   "aziende": true,
+   "enti": [
+    "musei"
+   ],
+   "breve": "Cataloghi e libri d'anniversario, anche in poche copie.",
+   "risposta": "Impaginiamo, stampiamo e rileghiamo cataloghi e libri aziendali in piccola tiratura, dalla brossura alla copertina rigida.",
+   "voci": [
+    "Cataloghi di prodotti e di mostre",
+    "Libri per anniversari e storie d'impresa",
+    "Ristampe rapide quando le copie finiscono"
+   ],
+   "domande": [
+    {
+     "etichetta": "File",
+     "opzioni": [
+      "Pronti per la stampa",
+      "Da impaginare"
+     ]
+    },
+    {
+     "etichetta": "Copertina",
+     "opzioni": [
+      "Morbida",
+      "Rigida",
+      "Da decidere"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Potete occuparvi anche dell'impaginazione?",
+     "risposta": "Sì. Ci mandi testi e immagini, noi prepariamo le bozze da approvare."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "mepa": false,
+   "configura": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "quaderni-agende-diari",
+   "nome": "Quaderni, agende e diari personalizzati",
+   "aziende": true,
+   "enti": [
+    "musei",
+    "universita"
+   ],
+   "configura": true,
+   "breve": "Con logo, colori e pagine scelti da te.",
+   "risposta": "Realizziamo quaderni, taccuini, agende e diari con logo o nome in copertina: formato, materiale, colore e pagine interne si scelgono nel configuratore.",
+   "voci": [
+    "Copertina rigida o morbida",
+    "Logo, nome o titolo in copertina",
+    "Righe, quadretti, bianco o pagine datate"
+   ],
+   "domande": [
+    {
+     "etichetta": "Oggetto",
+     "opzioni": [
+      "Quaderno o taccuino",
+      "Agenda",
+      "Diario"
+     ]
+    },
+    {
+     "etichetta": "Formato",
+     "opzioni": [
+      "A4",
+      "A5",
+      "A6"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Qual è l'ordine minimo?",
+     "risposta": "L'ordine minimo è di {ordine_minimo}, salvo casi particolari che valutiamo insieme."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "mepa": false,
+   "senza_tempi": false,
+   "titolo": ""
+  },
+  {
+   "slug": "album-fotografie",
+   "nome": "Album di fotografie",
+   "aziende": true,
+   "enti": [
+    "archivi",
+    "musei"
+   ],
+   "configura": true,
+   "breve": "Rilegati a mano, per eventi e raccolte.",
+   "risposta": "Rileghiamo a mano album di fotografie in tela, seta, pelle o carte fatte a mano, con titolo in copertina.",
+   "voci": [
+    "Fogli per fotografie da incollare o pagine già stampate",
+    "Tela, seta, pelle o carte fatte a mano",
+    "Titolo o logo in copertina"
+   ],
+   "domande": [
+    {
+     "etichetta": "Pagine",
+     "opzioni": [
+      "Da incollare",
+      "Già stampate",
+      "Da decidere"
+     ]
+    },
+    {
+     "etichetta": "Materiale",
+     "opzioni": [
+      "Tela",
+      "Similpelle",
+      "Pelle",
+      "Mi consigliate voi"
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "domanda": "Potete stampare anche le fotografie?",
+     "risposta": "Sì: ci mandi i file e prepariamo un album con le pagine già stampate."
+    }
+   ],
+   "nascosto": false,
+   "foto": [],
+   "mepa": false,
+   "senza_tempi": false,
+   "titolo": ""
+  }
+ ]
+}

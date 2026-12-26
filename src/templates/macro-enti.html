@@ -1,0 +1,181 @@
+{# Pezzi del sito per enti e aziende. Si importano «with context». #}
+{% macro mepa_light() %}
+<details class="tendina"><summary>MEPA Light: sotto i 5.000 € è ancora più semplice</summary>
+  <div>
+    <p>Dal 29 ottobre 2026, per gli affidamenti diretti sotto i 5.000 € (IVA esclusa):</p>
+    <ol>
+      <li>il tuo ente ci sceglie e inserisce la proposta;</li>
+      <li>noi la riceviamo per PEC;</li>
+      <li>il titolare entra con SPID e conferma.</li>
+    </ol>
+    <p>Sopra i 5.000 € si usano l'ordine diretto o la trattativa diretta. <a href="{{ radice }}foglio-mepa.html">Tutti i passaggi</a></p>
+  </div>
+</details>
+{% endmacro %}
+
+{% macro rotazione() %}
+<details class="tendina"><summary>Rotazione: hai già affidato a noi l'ultimo lavoro?</summary>
+  <div><p>La regola evita due affidamenti consecutivi allo stesso fornitore nello stesso settore, ma sotto i 5.000 € l'ente può derogare; sopra, può farlo con una motivazione (<a href="https://www.codiceappalti.it/DLGS_36_2023/Articolo_49__Principio_di_rotazione_degli_affidamenti_/12656" rel="noopener" target="_blank">art. 49 del codice dei contratti pubblici</a>).</p></div>
+</details>
+{% endmacro %}
+
+{% macro immagine(f, altrimenti="") %}
+<img src="{{ radice }}assets/foto/{{ f.file }}" alt="{{ f.testo or altrimenti }}" loading="lazy">
+{% endmacro %}
+
+{% macro da_prezzo(p) %}
+{% if p.prezzi.da is not none and p.prezzi.da is defined %}da {{ p.prezzi.da|euro }}{% else %}Prezzo su preventivo{% endif %}
+{% endmacro %}
+
+{# Foto di prova (decisione 0010): solo in prova. Quelle con «autore» vengono da raccolte libere: le dichiara la barra in cima alla pagina. Senza «autore» sono lavori della bottega. #}
+{% macro prova(nome, pigra=true) %}
+{% if staging %}{% set f = dati["foto-prova"].foto[nome] %}<figure class="foto"><img src="{{ radice }}assets/prova/{{ nome }}.jpg" alt="{{ f.testo }}" width="1500" height="1000"{% if pigra %} loading="lazy"{% endif %}></figure>{% endif %}
+{% endmacro %}
+
+{# La foto vera, se c'è; altrimenti, in prova, quella provvisoria. #}
+{% macro figura(p) %}
+{% set f = (p.foto or (p.lavori|selectattr("foto")|map(attribute="foto")|first))|first %}
+{% if f %}<figure class="foto">{{ immagine(f, p.nome) }}</figure>{% else %}{{ prova(dati["foto-prova"].servizi.get(p.slug, "banco")) }}{% endif %}
+{% endmacro %}
+
+{# Posto in fila per aziende ed enti: enti.js riordina quando si sceglie. #}
+{% macro fila(p) %} data-aziende="{{ p.fila.aziende }}" data-enti="{{ p.fila.enti }}"{% endmacro %}
+
+{# «Per chi compri?»: la scelta riordina i servizi qui e nelle pagine successive. #}
+{% macro per_chi() %}
+<div class="perchi" data-perchi hidden><span id="perchi">Mostra prima per</span>
+  <div role="group" aria-labelledby="perchi"><button type="button" data-profilo="" aria-pressed="true">Tutti</button><button type="button" data-profilo="aziende" aria-pressed="false">Aziende</button><button type="button" data-profilo="enti" aria-pressed="false">Enti pubblici</button></div>
+</div>
+{% endmacro %}
+
+{# Prodotto di legatoria: porta al configuratore, se si può comporre, oppure al preventivo già avviato. #}
+{% macro prodotto(a, nascosta=false) %}
+<li class="fornitura"{{ fila(a) }}{% if nascosta %} hidden{% endif %}>
+  {% if a.foto %}<figure class="foto">{{ immagine(a.foto[0], a.nome) }}</figure>{% endif %}
+  <h3><a href="{{ radice }}{% if a.configura %}configuratore.html?oggetto={{ a.configura|url }}{% for k, v in (a.scelte or {}).items() %}&amp;{{ k }}={{ v|url }}{% endfor %}&amp;idea={{ a.nome|url }}{% else %}preventivo.html?prodotto={{ a.servizio }}&amp;idea={{ a.nome|url }}{% endif %}">{{ a.nome }}</a></h3>
+  <p>{{ a.testo }}</p>
+</li>
+{% endmacro %}
+
+{% macro scheda(p, azienda=false, nascosta=false) %}
+<li class="fornitura"{{ fila(p) }}{% if nascosta %} hidden{% endif %}>
+  {{ figura(p) }}
+  <h3><a href="{{ radice }}servizi/{{ p.slug }}.html">{{ p.nome_aziende if azienda and p.nome_aziende else p.nome }}</a></h3>
+  {% if p.prezzi.da is defined and p.prezzi.da is not none %}<p>{{ da_prezzo(p) }}</p>{% endif %}
+</li>
+{% endmacro %}
+
+{# Animazione: si vede l'ultimo fotogramma, enti.js la fa partire e mette il pulsante per fermarla. #}
+{% macro gif(nome, alt) %}
+<figure class="gif" data-gif="{{ radice }}assets/img/{{ nome }}.gif"><img src="{{ radice }}assets/img/{{ nome }}.png" alt="{{ alt }}" width="960" height="600" loading="lazy"></figure>
+{% endmacro %}
+
+{# Chi fa che cosa, dalla richiesta alla consegna. #}
+{% macro tragitto() %}
+<div class="corsie">
+  <div class="corsie__chi" aria-hidden="true"><span>Tu</span><span>Noi</span></div>
+  <ol>
+    <li class="lei"><small>Tu</small><strong>Richiesta</strong></li>
+    <li class="noi"><small>Noi</small><strong>Preventivo</strong><span>{{ dati.forniture.risposta }}</span></li>
+    <li class="lei"><small>Tu</small><strong>Sì alla bozza</strong></li>
+    <li class="noi"><small>Noi</small><strong>Lavorazione</strong></li>
+    <li class="lei"><small>Tu</small><strong>Consegna</strong></li>
+  </ol>
+</div>
+{% endmacro %}
+
+{# Che cosa si scrive sul dorso, numerato sulla fotografia. #}
+{% macro tavola() %}
+{% set parti = [["titolo", "Titolo", "Delibere, rivista, registro"], ["anno", "Anno o numeri", "Dal primo all'ultimo"]] %}
+<div class="tavola">
+  {% if staging %}<div class="foto">{{ prova("delibere") }}{% for id, n, e in parti %}{% set c = dati["foto-prova"].parti[id] %}<i aria-hidden="true" style="left:{{ c[0] }}%;top:{{ c[1] }}%">{{ loop.index }}</i>{% endfor %}</div>{% endif %}
+  <ol>{% for id, n, e in parti %}<li><div>{{ n }}<span>{{ e }}</span></div></li>{% endfor %}</ol>
+</div>
+{% endmacro %}
+
+{# Fotografie del laboratorio, senza didascalie: parlano da sole, il testo alternativo le descrive. #}
+{% macro lavorazione() %}
+<div class="fotografie">{% for f in ["cucitura", "oro", "campioni", "consegna"] %}{{ prova(f) }}{% endfor %}</div>
+{% endmacro %}
+
+{# Un lavoro: la foto si apre in grande (enti.js); senza JavaScript il collegamento apre l'immagine. #}
+{% macro lavoro(l) %}
+<li class="fornitura lavoro">
+  {% if l.foto %}<a class="ingrandisci" href="{{ radice }}assets/foto/{{ l.foto[0].file }}" data-altre="{{ l.foto[1:]|map(attribute="file")|join("|") }}" data-servizio="{{ l.prodotto }}">{{ immagine(l.foto[0], l.titolo) }}<span class="ingrandisci__segno">Ingrandisci</span></a>{% endif %}
+  <h3>{{ l.titolo }}</h3>
+  <div class="lavoro__dati">{% if l.testo %}<p>{{ l.testo }}</p>{% endif %}
+  {% set nome = l.nome if l.nome and l.autorizzato else l.per %}
+  {% if nome or l.quantita or l.tempi %}<dl class="dati">
+    {% if nome %}<dt>Per</dt><dd>{{ nome }}</dd>{% endif %}
+    {% if l.quantita %}<dt>Quantità</dt><dd>{{ l.quantita }}</dd>{% endif %}
+    {% if l.tempi %}<dt>Tempi</dt><dd>{{ l.tempi }}</dd>{% endif %}
+  </dl>{% endif %}</div>
+</li>
+{% endmacro %}
+
+{% macro lavori(elenco, classe="") %}
+{% if elenco|selectattr("foto")|list %}<ul class="forniture lavori {{ classe }}" data-lavori="{{ radice }}preventivo.html">{% for l in elenco if l.foto %}{{ lavoro(l) }}{% endfor %}</ul>{% endif %}
+{% set senza = elenco|rejectattr("foto")|list %}
+{% if senza %}<ul class="lavori-testo">{% for l in senza %}<li><strong>{{ l.titolo }}</strong><span>{{ [l.nome if l.nome and l.autorizzato else ("Per " ~ l.per[:1]|lower ~ l.per[1:] if l.per else ""), l.testo, l.quantita, l.tempi]|select|map("trim", ".")|join(". ") }}.</span></li>{% endfor %}</ul>{% endif %}
+{% endmacro %}
+
+{# Velocità e flessibilità: quattro fatti, dal pannello. #}
+{% macro rapidi() %}
+<div class="rapidi">
+  <ul>{% for x in dati.testi.home.rapidi %}<li><strong>{{ x.titolo }}</strong><span>{{ x.testo }}</span></li>{% endfor %}</ul>
+  {% if dati.forniture.prodotti|selectattr("slug", "equalto", "consegna-urgente")|list %}<p><a class="collegamento" href="{{ radice }}servizi/consegna-urgente.html">Hai una data vicina? Scrivicela</a></p>{% endif %}
+</div>
+{% endmacro %}
+
+{# Ogni pagina che elenca domande le pubblica anche per i motori (FAQPage). #}
+{% macro domande(elenco) %}
+<div class="domande">
+{% for x in elenco %}<details class="tendina"><summary>{{ x.domanda }}</summary><div><p>{{ x.risposta }}</p></div></details>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro strutturati(titolo, briciole=[], faq=[], servizio=none) %}
+{% set b = dati.bottega %}
+{% set org = {"@type": ["Organization", "LocalBusiness"], "@id": base ~ "#bottega", "name": b.nome, "vatID": "IT" ~ b.piva, "foundingDate": b.dal|string,
+  "address": {"@type": "PostalAddress", "streetAddress": b.indirizzo, "postalCode": b.cap_citta[:5], "addressLocality": "Ferrara", "addressRegion": "FE", "addressCountry": "IT"},
+  "openingHours": b.orari_schema, "areaServed": "IT"} %}
+{% if base %}{% set _ = org.update({"url": base}) %}{% endif %}
+{% set grafo = [org] %}
+{% if briciole %}
+{% set voci = [] %}
+{% for n, u in briciole %}{% set _ = voci.append({"@type": "ListItem", "position": loop.index, "name": n, "item": base ~ u}) %}{% endfor %}
+{% set _ = grafo.append({"@type": "BreadcrumbList", "itemListElement": voci}) %}
+{% endif %}
+{% if servizio %}
+{% set s = {"@type": "Service", "name": titolo, "serviceType": servizio.nome, "description": servizio.risposta, "provider": {"@id": base ~ "#bottega"}, "areaServed": "IT"} %}
+{% if servizio.prezzi.da is defined and servizio.prezzi.da is not none %}{% set _ = s.update({"offers": {"@type": "Offer", "priceCurrency": "EUR", "priceSpecification": {"@type": "PriceSpecification", "minPrice": servizio.prezzi.da, "priceCurrency": "EUR", "valueAddedTaxIncluded": false}}}) %}{% endif %}
+{% set _ = grafo.append(s) %}
+{% endif %}
+{% if faq %}
+{% set q = [] %}
+{% for x in faq %}{% set _ = q.append({"@type": "Question", "name": x.domanda, "acceptedAnswer": {"@type": "Answer", "text": x.risposta}}) %}{% endfor %}
+{% set _ = grafo.append({"@type": "FAQPage", "mainEntity": q}) %}
+{% endif %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": grafo}|tojson }}</script>
+{% endmacro %}
+
+{# «Inoltra all'ufficio acquisti»: enti.js compone l'email con i collegamenti completi. #}
+{% macro inoltra(p) %}
+<section class="inoltra voce" id="inoltra" data-inoltra data-v="{{ cifrato }}" data-lavoro="{{ p.nome }}" data-codice="{{ p.prezzi.codice }}" data-risposta="{{ p.risposta }}"
+         data-documenti='{{ dati.documenti.documenti|selectattr("file")|list|tojson }}'>
+  <h2>Se decide un altro ufficio</h2>
+  <div>
+  <p>L'email è già scritta e <strong>contiene tutti i documenti utili</strong>.</p>
+  <div class="azioni">
+    <a class="bottone" href="#inoltra" data-inoltra-posta>Inoltra all'ufficio acquisti</a>
+    <button type="button" class="bottone bottone--chiaro" data-inoltra-file hidden>Condividi con i PDF allegati</button>
+    <button type="button" class="bottone bottone--chiaro" data-inoltra-copia>Copia il testo</button>
+  </div>
+  <p class="richiesta__nota" data-inoltra-esito aria-live="polite"></p>
+  <div class="esempi">
+    <div>{{ gif("esempio-inoltro", "Chi sceglie il lavoro preme «Inoltra all'ufficio acquisti»: l'email è già scritta, con i documenti, e basta aggiungere il destinatario.") }}<p class="nota">Tu, in biblioteca</p></div>
+    <div>{{ gif("esempio-ricevuta", "L'ufficio acquisti apre l'email, trova i documenti e compila l'ordine con i dati del fornitore.") }}<p class="nota">I colleghi, all'ufficio acquisti</p></div>
+  </div>
+</div>
+</section>
+{% endmacro %}

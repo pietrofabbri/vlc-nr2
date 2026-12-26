@@ -5,6 +5,17 @@
 <div class="pagina">
   <p class="occhiello">Errore 404</p>
   <h1>Questa pagina non c'è</h1>
+  {% if sito.slug == "istituzioni" %}
+  <p class="sezione__intro">L'indirizzo è cambiato o contiene un errore. Cerca qui sotto quello che ti serve, oppure parti da una delle pagine principali.</p>
+  <form class="cerca-home" action="{{ radice }}cerca.html" role="search">
+    <label for="q" class="visivo-nascosto">Che cosa cerchi?</label>
+    <input type="search" id="q" name="q" placeholder="Per esempio: registro">
+    <button type="submit" class="bottone">Cerca</button>
+  </form>
+  <ul>
+  {% for v in sito.menu %}<li><a class="collegamento" href="{{ radice }}{{ v.url }}">{{ v.nome }}</a></li>{% endfor %}
+  </ul>
+  {% else %}
   <p class="sezione__intro">Forse l'indirizzo è cambiato. Cerchi un libro nel catalogo, oppure scelga il sito che le serve.</p>
   <form class="cerca-home" action="{{ vai(dati.siti.siti|selectattr('slug', 'equalto', 'edizioni')|first, 'libri.html') or radice ~ 'edizioni/libri.html' }}" role="search">
     <label for="q" class="visivo-nascosto">Cerchi un libro</label>
@@ -14,5 +25,6 @@
   <ul>
   {% for s in dati.siti.siti if vai(s) %}<li><a class="collegamento" href="{{ vai(s) }}">{{ s.marchio }}</a> · {{ s.nome|lower }}</li>{% endfor %}
   </ul>
+  {% endif %}
 </div>
 {% endblock %}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-sito="{{ sito.slug }}">
+<html lang="it" data-sito="{{ sito.slug }}"{% if sito.tema %} data-theme="{{ sito.tema }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,13 +8,17 @@
 {% if staging %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="icon" href="{{ radice }}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{ radice }}assets/css/site.css">
+{% if sito.slug == "istituzioni" %}<link rel="stylesheet" href="{{ radice }}assets/css/enti.css">
+{% if base and not staging %}<link rel="canonical" href="{{ base }}{{ "" if percorso == "index.html" else percorso }}">{% endif %}
+<meta name="theme-color" content="#26466D">
+{% endif %}
 {% block head %}{% endblock %}
 </head>
 <body>
 <a class="salta" href="#contenuto">Vai al contenuto</a>
-{% if staging %}<div class="staging"><p>Ambiente di prova dei siti di Volta la carta: niente di quello che vede qui è ancora pubblico. <a href="{{ portale }}index.html">Tutti i siti in prova</a></p></div>{% endif %}
+{% if staging %}<div class="staging"><p>Ambiente di prova dei siti di Volta la carta: niente di quello che c'è qui è ancora pubblico. {% if sito.slug == "istituzioni" %}<a href="{{ radice }}lavori.html#foto">Le foto sono provvisorie</a>. {% endif %}<a href="{{ portale }}index.html">Tutti i siti in prova</a></p></div>{% endif %}
 <header class="testata">
-  {% include "megamenu.html" %}
+  {% if sito.selettore != "piede" %}{% include "megamenu.html" %}{% endif %}
   <div class="testata__in">
     <a class="marchio" href="{{ radice }}index.html">
       <span class="marchio__nome">{{ "Volta la carta" if sito.slug == "edizioni" else sito.marchio }}</span>
@@ -28,6 +32,9 @@
   </div>
 </header>
 
+{% if sito.slug == "istituzioni" and dati.avviso.attivo %}
+<div class="chiusura" role="status" data-dal="{{ dati.avviso.dal }}" data-al="{{ dati.avviso.al }}"{% if dati.avviso.dal or dati.avviso.al %} hidden{% endif %}><p>{{ dati.avviso.testo }}</p></div>
+{% endif %}
 <main id="contenuto">
 {% block contenuto %}{% endblock %}
 </main>
@@ -36,14 +43,14 @@
   <div class="piede__in">
     <div>
       <p class="piede__marchio">{{ sito.marchio }}</p>
-      <p>{{ dati.bottega.ragione_sociale }}<br>{{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}<br>P.IVA {{ dati.bottega.piva }}</p>
+      <p>{{ dati.bottega.nome }}<br>{{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}<br>P.IVA {{ dati.bottega.piva }}</p>
     </div>
     <div>
       <p>Telefono: {{ rivela("tel") }}<br>Email: {{ rivela("mail") }}<br>Orari: {{ dati.bottega.orari }}</p>
     </div>
     <nav aria-label="I siti di Volta la carta">
       <p class="piede__titolo">I siti di Volta la carta</p>
-      {% for s in dati.siti.siti if vai(s) %}<a href="{{ vai(s) }}"{% if s.slug == sito.slug %} aria-current="true"{% endif %}>{{ s.marchio }}</a>{% endfor %}
+      {% for s in dati.siti.siti if vai(s) and (not sito.siti_piede or s.slug in sito.siti_piede) %}<a href="{{ vai(s) }}"{% if s.slug == sito.slug %} aria-current="true"{% endif %}>{{ s.marchio }}</a>{% if sito.selettore == "piede" %}<span class="piede__per">{{ s.per }}</span>{% endif %}{% endfor %}
     </nav>
     {% if sito.piede %}
     <nav aria-label="Informazioni">
@@ -51,11 +58,17 @@
     </nav>
     {% endif %}
   </div>
+  {% if sito.legali %}
+  <nav class="piede__legali" aria-label="Informazioni legali">
+    {% for v in sito.legali %}<a href="{{ radice }}{{ v.url }}">{{ v.nome }}</a>{% endfor %}
+  </nav>
+  {% endif %}
 </footer>
 <a href="#contenuto" class="torna-su" hidden aria-label="Torna su">↑</a>
 <script src="{{ radice }}assets/js/contatti.js" defer></script>
 <script src="{{ radice }}assets/js/siti.js" defer></script>
 <script src="{{ radice }}assets/js/comodita.js" defer></script>
+{% if sito.slug == "istituzioni" %}<script src="{{ radice }}assets/js/enti.js" data-radice="{{ radice }}" defer></script>{% endif %}
 {% block script %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,7 @@
+{
+ "nota": "Avviso in cima al sito enti e aziende quando la bottega è chiusa. Si accende dal pannello. Senza date resta visibile finché è attivo.",
+ "attivo": false,
+ "dal": "",
+ "al": "",
+ "testo": "La bottega è chiusa. Puoi scriverci: rispondiamo alla riapertura."
+}

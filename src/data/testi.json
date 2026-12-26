@@ -1,0 +1,176 @@
+{
+ "nota": "Testi delle pagine del sito enti e aziende, modificabili dal pannello. Tra graffe i dati che si aggiornano da soli: {ordine_minimo}, {risposta}, {dal}, {mepa}, {piva}.",
+ "home": {
+  "titolo": "Stampa, legatoria e pubblicazioni, seguite da una sola bottega",
+  "sotto": "Per aziende ed enti pubblici, a Ferrara dal {dal}.",
+  "aziende": "Stampe rilegate, menu, libri sociali e doni con il tuo logo.",
+  "enti": "Delibere, riviste, registri e attestati, anche sul MePA.",
+  "in_evidenza": [
+   "rilegatura-riviste",
+   "registro-pagine-numerate",
+   "rilegatura-delibere",
+   "doni-istituzionali",
+   "quaderno-laboratorio",
+   "attestati-pergamene",
+   "atti-convegno",
+   "libri-sociali",
+   "cataloghi-libri-aziendali",
+   "quaderni-agende-diari",
+   "stampa-rilegatura-quantita",
+   "menu-listini",
+   "stampe-carta-a-mano"
+  ],
+  "rapidi": [
+   {
+    "titolo": "Risposta in giornata, se hai fretta",
+    "testo": "Con una data vicina, negli orari di apertura. Altrimenti entro {risposta}."
+   },
+   {
+    "titolo": "Tre tempi di consegna",
+    "testo": "Programmata, normale o urgente: scegli tu."
+   },
+   {
+    "titolo": "Un po' subito, il resto dopo",
+    "testo": "Se la data è vicina, consegniamo a parti."
+   },
+   {
+    "titolo": "Poche copie, poi altre",
+    "testo": "Si parte da {ordine_minimo} e si ristampa quando serve."
+   }
+  ]
+ },
+ "aziende": {
+  "intro": "Lavoriamo già per studi notarili e legali, alberghi e ristoranti, negozi, industrie e associazioni.",
+  "prima": [
+   "stampa-rilegatura-quantita",
+   "agende-con-logo",
+   "quaderni-coordinati",
+   "libri-sociali",
+   "menu-listini",
+   "stampe-carta-a-mano",
+   "biglietti-amalfi",
+   "doni-istituzionali",
+   "quaderno-canapa",
+   "cataloghi-libri-aziendali",
+   "album-pelle",
+   "quaderno-con-elastico",
+   "atti-convegno",
+   "quaderno-17x24",
+   "buste-amalfi",
+   "ricettari",
+   "attestati-pergamene"
+  ],
+  "faq": [
+   {
+    "domanda": "Qual è l'ordine minimo?",
+    "risposta": "L'ordine minimo è di {ordine_minimo}, salvo casi particolari che valutiamo insieme."
+   },
+   {
+    "domanda": "Posso cambiare qualcosa dopo l'ordine?",
+    "risposta": "Sì, finché la stampa non è cominciata."
+   },
+   {
+    "domanda": "Serve il MePA?",
+    "risposta": "No, il MePA riguarda gli enti pubblici. Un'azienda chiede il preventivo, approva la bozza e riceve lavoro e fattura elettronica."
+   },
+   {
+    "domanda": "Fate doni aziendali su misura?",
+    "risposta": "Sì, per clienti, collaboratori e ricorrenze. Sono pezzi su misura, con una quantità minima che concordiamo in base al lavoro."
+   },
+   {
+    "domanda": "Spedite in tutta Italia?",
+    "risposta": "Sì. Costi e tempi di spedizione sono nel preventivo. Fuori dall'Unione europea dazi e tasse sono a carico di chi riceve."
+   }
+  ]
+ },
+ "pa": {
+  "faq": [
+   {
+    "domanda": "Siete sul MePA?",
+    "risposta": "Sì, dal {mepa}, nelle categorie Libri e pubblicazioni e Servizi di stampa e grafica. Ci trova con la partita IVA {piva}."
+   },
+   {
+    "domanda": "Emettete fattura elettronica?",
+    "risposta": "Sì, con codice univoco dell'ufficio, CIG ed eventuale CUP."
+   },
+   {
+    "domanda": "Servono subito CIG e codice univoco?",
+    "risposta": "No. Per il preventivo bastano la descrizione del lavoro e la quantità. Gli altri dati servono dopo, per l'ordine e la fattura."
+   },
+   {
+    "domanda": "E se il lavoro è urgente?",
+    "risposta": "Dicci la data: ti proponiamo la prima possibile e, se aiuta, una prima consegna parziale."
+   }
+  ],
+  "fine_anno": {
+   "preventivo": "",
+   "ordine": "",
+   "consegna": ""
+  }
+ },
+ "chi_siamo": {
+  "titolo": "Una bottega aperta, dal {dal}",
+  "intro": "Legatoria, stampa e casa editrice nella stessa sede, in via Voltapaletto 25 a Ferrara.",
+  "foto": [],
+  "punti": [
+   {
+    "titolo": "Un solo interlocutore.",
+    "testo": "Stampa, legatura e testi insieme."
+   },
+   {
+    "titolo": "Anche poche copie.",
+    "testo": "E ristampe quando servono."
+   },
+   {
+    "titolo": "Lavori adatti a durare.",
+    "testo": "Tela, pelle e carte senza acidi."
+   },
+   {
+    "titolo": "Pratiche in ordine.",
+    "testo": "Sul MePA dal {mepa}."
+   }
+  ]
+ },
+ "servizi": {
+  "frase": "Qualità e rapidità? Sì, da Volta la carta.",
+  "intro": "Dal biglietto da visita al volume cucito a mano: impaginiamo, stampiamo e rileghiamo, per aziende ed enti.",
+  "lavorazioni": [
+   "Impaginazione e grafica",
+   "Stampa digitale a colori",
+   "Stampa su carte fatte a mano",
+   "Scansione di documenti",
+   "Rilegatura rigida",
+   "Brossura",
+   "Cucitura a mano",
+   "Punto metallico",
+   "Spirale",
+   "Titoli in oro a caldo",
+   "Incisione",
+   "Plastificazione",
+   "Cordonatura",
+   "Angoli arrotondati",
+   "Foratura",
+   "Rifilo"
+  ],
+  "materiali": [
+   "Tela",
+   "Similpelle",
+   "Pelle",
+   "Seta",
+   "Carta d'Amalfi",
+   "Carta Fabriano",
+   "Carta fiorentina",
+   "Carta lokta",
+   "Carta di cotone fatta a mano, senza acidi",
+   "Carte perlescenti",
+   "Carte riciclate o certificate"
+  ],
+  "misure": "Stampiamo fino a 30 × 100 cm e rileghiamo quasi tutti i formati.",
+  "insoliti": [
+   "Una costituzione in miniatura, 4 × 6 cm, rilegata come bomboniera di laurea",
+   "Una tesi con i piatti in carbonio inciso",
+   "Un tablet alloggiato in un album",
+   "Un messale su commissione"
+  ]
+ }
+}

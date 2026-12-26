@@ -1,0 +1,184 @@
+{
+ "nota": "Prodotti di legatoria per le aziende, dall'archivio prodotti del titolare (decisione 0012). «confermato»: solo quelli confermati vanno nel sito pubblico; gli altri si vedono in prova. «servizio»: dove porta la richiesta di preventivo. L'ordine per le aziende è in testi.json, «aziende.prima». «scelte»: come si apre il configuratore.",
+ "prodotti": [
+  {
+   "slug": "agende-con-logo",
+   "nome": "Agende con il tuo logo",
+   "testo": "Anno, nome o marchio impressi in copertina.",
+   "foto": [
+    {
+     "file": "agenda-oro.jpg",
+     "testo": "Agenda in pelle con anno e decoro in oro"
+    }
+   ],
+   "servizio": "quaderni-agende-diari",
+   "configura": "Agenda",
+   "confermato": false,
+   "nascosto": false,
+   "scelte": {
+    "materiale": "Pelle",
+    "colore": "Cuoio",
+    "posizione": "In alto"
+   }
+  },
+  {
+   "slug": "quaderni-coordinati",
+   "nome": "Quaderni coordinati",
+   "testo": "Una serie con lo stesso stile, per il tuo gruppo di lavoro.",
+   "foto": [
+    {
+     "file": "prodotto-quaderni-coordinati.jpg",
+     "testo": "Cinque quaderni a pois in colori diversi, con elastico"
+    }
+   ],
+   "servizio": "quaderni-agende-diari",
+   "configura": "Quaderno",
+   "confermato": false,
+   "nascosto": false,
+   "scelte": {
+    "materiale": "Tela",
+    "colore": "Blu",
+    "elastico": "1",
+    "formato": "A5"
+   }
+  },
+  {
+   "slug": "quaderno-canapa",
+   "nome": "Quaderno in carta di canapa",
+   "testo": "Dorso e bordi in pelle, copertina in carta di canapa.",
+   "foto": [
+    {
+     "file": "prodotto-quaderno-canapa.jpg",
+     "testo": "Quaderno in carta di canapa con dorso marrone"
+    }
+   ],
+   "servizio": "quaderni-agende-diari",
+   "configura": "Quaderno",
+   "confermato": false,
+   "nascosto": false,
+   "scelte": {
+    "materiale": "Carta fatta a mano",
+    "colore": "Canapa",
+    "rivestimento": "Dorso a contrasto",
+    "colore2": "Cuoio"
+   }
+  },
+  {
+   "slug": "quaderno-con-elastico",
+   "nome": "Quaderno con elastico",
+   "testo": "In carta decorata, con segnalibro.",
+   "foto": [
+    {
+     "file": "prodotto-quaderno-lokta-elastico.jpg",
+     "testo": "Quaderno in carta decorata a fiori rossi, con elastico e segnalibro"
+    }
+   ],
+   "servizio": "quaderni-agende-diari",
+   "configura": "Quaderno",
+   "confermato": false,
+   "nascosto": false,
+   "scelte": {
+    "materiale": "Carta decorata",
+    "colore": "Fiorentina",
+    "rivestimento": "Dorso a contrasto",
+    "colore2": "Bordeaux",
+    "elastico": "1"
+   }
+  },
+  {
+   "slug": "quaderno-17x24",
+   "nome": "Quaderno 17 × 24",
+   "testo": "Formato da scrivania, in carta decorata.",
+   "foto": [
+    {
+     "file": "prodotto-quaderno-17x24.jpg",
+     "testo": "Due quaderni in carta decorata grigia, con segnalibro giallo"
+    }
+   ],
+   "servizio": "quaderni-agende-diari",
+   "configura": "Quaderno",
+   "confermato": false,
+   "nascosto": false,
+   "scelte": {
+    "materiale": "Carta decorata",
+    "colore": "Fiorentina",
+    "formato": "17 × 24 cm"
+   }
+  },
+  {
+   "slug": "biglietti-amalfi",
+   "nome": "Biglietti in carta d'Amalfi",
+   "testo": "Per inviti, auguri e ringraziamenti, con la loro busta.",
+   "foto": [
+    {
+     "file": "prodotto-biglietto-amalfi.jpg",
+     "testo": "Biglietto in carta d'Amalfi con angoli decorati e busta"
+    }
+   ],
+   "servizio": "doni-istituzionali",
+   "configura": "",
+   "confermato": false,
+   "nascosto": false,
+   "scelte": {}
+  },
+  {
+   "slug": "buste-amalfi",
+   "nome": "Buste in carta d'Amalfi",
+   "testo": "Bordo irregolare, da carta fatta a mano.",
+   "foto": [
+    {
+     "file": "prodotto-busta-amalfi.jpg",
+     "testo": "Busta in carta d'Amalfi"
+    }
+   ],
+   "servizio": "doni-istituzionali",
+   "configura": "",
+   "confermato": false,
+   "nascosto": false,
+   "scelte": {}
+  },
+  {
+   "slug": "album-pelle",
+   "nome": "Album in pelle",
+   "testo": "Per anniversari, sedi e progetti da ricordare.",
+   "foto": [
+    {
+     "file": "album-pelle-verde.jpg",
+     "testo": "Album con dorso e angoli in pelle verde e carta pavone"
+    }
+   ],
+   "servizio": "album-fotografie",
+   "configura": "Album di fotografie",
+   "confermato": false,
+   "nascosto": false,
+   "scelte": {
+    "materiale": "Carta decorata",
+    "colore": "Pavone",
+    "rivestimento": "Dorso e angoli",
+    "colore2": "Verde"
+   }
+  },
+  {
+   "slug": "ricettari",
+   "nome": "Ricettari",
+   "testo": "Per ristoranti, agriturismi e produttori.",
+   "foto": [
+    {
+     "file": "prodotto-ricettario.jpg",
+     "testo": "Ricettario con teiere in copertina e segnalibro"
+    }
+   ],
+   "servizio": "quaderni-agende-diari",
+   "configura": "Quaderno",
+   "confermato": false,
+   "nascosto": false,
+   "scelte": {
+    "rivestimento": "Dorso a contrasto",
+    "materiale": "Carta decorata",
+    "colore": "Fiorentina",
+    "colore2": "Verde",
+    "formato": "22 × 22 cm"
+   }
+  }
+ ]
+}
