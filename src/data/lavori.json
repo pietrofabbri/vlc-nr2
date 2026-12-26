@@ -21,19 +21,19 @@
   },
   {
    "id": "pavone-pelle",
-   "titolo": "Album in pelle e carta pavone",
+   "titolo": "Album in pelle e carta marmorizzata",
    "prodotto": "album-fotografie",
    "ente": "",
    "per": "",
    "nome": "",
    "autorizzato": false,
-   "testo": "35 × 35 cm, 60 fogli. Dorso e angoli in pelle, piatti in carta marmorizzata a pavone.",
+   "testo": "35 × 35 cm, 60 fogli. Dorso e angoli in pelle, piatti in carta marmorizzata.",
    "quantita": "",
    "tempi": "",
    "foto": [
     {
      "file": "album-pavone-pelle.jpg",
-     "testo": "Album con dorso e angoli in pelle bordeaux e carta marmorizzata a pavone nei toni dell'oro e del rosso"
+     "testo": "Album con dorso e angoli in pelle bordeaux e carta marmorizzata nei toni dell'oro e del rosso"
     }
    ]
   },
@@ -111,7 +111,7 @@
   },
   {
    "id": "pelle-verde",
-   "titolo": "Album in pelle verde e carta pavone",
+   "titolo": "Album in pelle verde e carta marmorizzata",
    "prodotto": "album-fotografie",
    "ente": "",
    "per": "",
@@ -147,19 +147,19 @@
   },
   {
    "id": "foglia-oro",
-   "titolo": "Album in canapa con inserto d'arte",
+   "titolo": "Album con inserto d'arte",
    "prodotto": "album-fotografie",
    "ente": "",
    "per": "",
    "nome": "",
    "autorizzato": false,
-   "testo": "30 × 30 cm, 50 fogli. Carta di canapa, inserto dipinto e tocchi d'oro.",
+   "testo": "30 × 30 cm, 50 fogli. Fascia in carta chiara, inserto dipinto e tocchi d'oro.",
    "quantita": "",
    "tempi": "",
    "foto": [
     {
      "file": "album-canapa-foglia-oro.jpg",
-     "testo": "Album blu con fascia in carta di canapa e un inserto dipinto con fiori rossi"
+     "testo": "Album blu con fascia chiara e un inserto dipinto con fiori rossi"
     }
    ]
   },
@@ -201,19 +201,19 @@
   },
   {
    "id": "canapa",
-   "titolo": "Volume in carta di canapa",
+   "titolo": "Volume con dorso color bronzo",
    "prodotto": "doni-istituzionali",
    "ente": "",
    "per": "",
    "nome": "",
    "autorizzato": false,
-   "testo": "Piatti in carta di canapa, dorso color bronzo.",
+   "testo": "Piatti in carta chiara a fibre visibili.",
    "quantita": "",
    "tempi": "",
    "foto": [
     {
      "file": "volume-canapa.jpg",
-     "testo": "Volume in carta di canapa chiara con dorso color bronzo"
+     "testo": "Volume in carta chiara a fibre visibili con dorso color bronzo"
     }
    ]
   },
@@ -262,7 +262,7 @@
    "nome": "",
    "autorizzato": false,
    "testo": "Pubblicato con la nostra casa editrice.",
-   "quantita": "",
+   "quantita": "Migliaia di copie per ogni volume",
    "tempi": "",
    "foto": []
   },

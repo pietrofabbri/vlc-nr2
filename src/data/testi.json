@@ -26,8 +26,8 @@
     "testo": "Con una data vicina, negli orari di apertura. Altrimenti entro {risposta}."
    },
    {
-    "titolo": "Tre tempi di consegna",
-    "testo": "Programmata, normale o urgente: scegli tu."
+    "titolo": "3 giorni, 1 se è urgente",
+    "testo": "Giorni lavorativi, per stampe e rilegature semplici in poche copie. Per gli altri lavori la data è nel preventivo."
    },
    {
     "titolo": "Un po' subito, il resto dopo",
@@ -42,23 +42,32 @@
  "aziende": {
   "intro": "Lavoriamo già per studi notarili e legali, alberghi e ristoranti, negozi, industrie e associazioni.",
   "prima": [
+   "biglietti-amalfi",
    "stampa-rilegatura-quantita",
    "agende-con-logo",
    "quaderni-coordinati",
-   "libri-sociali",
-   "menu-listini",
-   "stampe-carta-a-mano",
-   "biglietti-amalfi",
-   "doni-istituzionali",
-   "quaderno-canapa",
-   "cataloghi-libri-aziendali",
-   "album-pelle",
    "quaderno-con-elastico",
-   "atti-convegno",
    "quaderno-17x24",
    "buste-amalfi",
+   "quaderno-fiorentina",
+   "libri-sociali",
+   "menu-listini",
+   "biglietti-fabriano",
+   "segnalibri",
+   "doni-istituzionali",
+   "cataloghi-libri-aziendali",
+   "album-pelle",
+   "album-ceramica",
    "ricettari",
-   "attestati-pergamene"
+   "stampe-carta-a-mano",
+   "atti-convegno",
+   "attestati-pergamene",
+   "blocchetti",
+   "quaderni-cartoncino",
+   "magneti",
+   "cartoline",
+   "quaderno-viaggio",
+   "quaderno-canapa"
   ],
   "faq": [
    {
@@ -75,7 +84,19 @@
    },
    {
     "domanda": "Fate doni aziendali su misura?",
-    "risposta": "Sì, per clienti, collaboratori e ricorrenze. Sono pezzi su misura, con una quantità minima che concordiamo in base al lavoro."
+    "risposta": "Sì, per clienti, collaboratori e ricorrenze. Con il tuo logo si parte da 30 pezzi."
+   },
+   {
+    "domanda": "Entro quando ordino i doni di Natale?",
+    "risposta": "Entro la fine di ottobre."
+   },
+   {
+    "domanda": "Come si paga il primo ordine?",
+    "risposta": "Con un acconto del 30% alla conferma. Il resto secondo i termini scritti nel preventivo."
+   },
+   {
+    "domanda": "Quanto costa un campione?",
+    "risposta": "Il costo te lo diciamo prima di prepararlo. Se poi ordini, lo scaliamo dall'importo."
    },
    {
     "domanda": "Spedite in tutta Italia?",
@@ -95,11 +116,27 @@
    },
    {
     "domanda": "Servono subito CIG e codice univoco?",
-    "risposta": "No. Per il preventivo bastano la descrizione del lavoro e la quantità. Gli altri dati servono dopo, per l'ordine e la fattura."
+    "risposta": "No. Per il preventivo bastano la descrizione del lavoro e la quantità. CIG e codice univoco servono dopo il preventivo, prima di iniziare."
    },
    {
     "domanda": "E se il lavoro è urgente?",
     "risposta": "Dicci la data: ti proponiamo la prima possibile e, se aiuta, una prima consegna parziale."
+   },
+   {
+    "domanda": "Per quanto tempo vale il preventivo?",
+    "risposta": "60 giorni."
+   },
+   {
+    "domanda": "Come vi facciamo avere i documenti da rilegare?",
+    "risposta": "Li porti in bottega o li spedisci: non facciamo il ritiro in sede. Per gli originali diamo sempre una ricevuta, alla consegna e alla restituzione."
+   },
+   {
+    "domanda": "L'anno prossimo i volumi saranno uguali?",
+    "risposta": "Teniamo un campione del lavoro, per riprendere materiali e colori."
+   },
+   {
+    "domanda": "Quanto costa un campione?",
+    "risposta": "Il costo te lo diciamo prima di prepararlo. Se poi ordini, lo scaliamo dall'importo."
    }
   ],
   "fine_anno": {
@@ -165,12 +202,12 @@
    "Carte perlescenti",
    "Carte riciclate o certificate"
   ],
-  "misure": "Stampiamo fino a 30 × 100 cm e rileghiamo quasi tutti i formati.",
+  "misure": "Stampiamo fino a 30 × 100 cm e rileghiamo quasi tutti i formati: per un comune, anche un volume di 50 × 70 cm.",
   "insoliti": [
    "Una costituzione in miniatura, 4 × 6 cm, rilegata come bomboniera di laurea",
    "Una tesi con i piatti in carbonio inciso",
    "Un tablet alloggiato in un album",
-   "Un messale su commissione"
+   "Un messale per Papa Francesco, nel 2014"
   ]
  }
 }

@@ -32,7 +32,7 @@
   function euro(n) { return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + " €"; }
   function quanti(n, uno, tanti) { return n + " " + (n === 1 ? uno : tanti); }
 
-  var FORMA_BOZZA = "ora-4"; // cambia quando cambia la forma dei dati: le bozze vecchie non si riaprono
+  var FORMA_BOZZA = "ora-5"; // cambia quando cambia la forma dei dati: le bozze vecchie non si riaprono
   function bozza(scrivi) { // una sola voce in IndexedDB: con un argomento la scrive, senza la legge
     return new Promise(function (ok, no) {
       var a = indexedDB.open("pannello-enti", 1);
@@ -193,7 +193,7 @@
     S.dati.documenti.documenti.forEach(function (d) { if (!d.nome.trim()) aggiungi("Un documento non ha il nome.", "documenti"); });
     GIORNI.forEach(function (g) { S.dati.bottega.orari[g[0]].forEach(function (f) { var x = f.split("-"); if (!x[0] || !x[1] || x[0] >= x[1]) aggiungi(g[1] + ": l'orario non è completo, o la chiusura viene prima dell'apertura.", "orari"); }); });
     if (!(S.dati.forniture.ordine_minimo >= 0)) aggiungi("Manca l'importo dell'ordine minimo.", "testi-condizioni");
-    S.dati.prodotti.prodotti.forEach(function (a) { if (!a.nome.trim()) aggiungi("Un prodotto non ha il nome.", "prodotto-" + a.slug); else if (!a.nascosto && !a.foto.length) aggiungi("«" + a.nome + "» è visibile ma non ha una foto.", "prodotto-" + a.slug); });
+    S.dati.prodotti.prodotti.forEach(function (a) { if (!a.nome.trim()) aggiungi("Un prodotto non ha il nome.", "prodotto-" + a.slug); });
     var cf = S.dati.configuratore;
     if (!cf.materiali.length) aggiungi("Il configuratore ha bisogno di almeno un materiale.", "materiali");
     ["quaderni", "album"].forEach(function (k) { if (!cf.formati.some(function (f) { return f.per.includes(k); })) aggiungi("Il configuratore ha bisogno di almeno un formato per " + (k === "album" ? "gli album" : "i quaderni") + ".", "materiali-formati"); });
@@ -309,6 +309,7 @@
     f(ps.filter(function (p) { return !p.senza_tempi && TEMPI.some(function (t) { return !prezzoDi(p.slug)[t[0]].giorni; }); }), "Servizio senza giorni di consegna", "Servizi senza giorni di consegna", "listino");
     f(ps.filter(function (p) { return p.mepa && !prezzoDi(p.slug).codice; }), "Servizio senza codice MePA", "Servizi senza codice MePA", "listino");
     f(ps.filter(function (p) { return !p.foto.length; }), "Servizio senza foto", "Servizi senza foto", "servizi");
+    f(S.dati.prodotti.prodotti.filter(function (p) { return !p.nascosto && !p.foto.length; }), "Prodotto senza foto", "Prodotti senza foto", "prodotti");
     if (!S.dati.lavori.lavori.length) m.push(["Nessun lavoro eseguito da mostrare", 0, "lavori"]);
     n = S.dati.documenti.documenti; var limite = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
     f(n.filter(function (d) { return !d.generato && d.pubblico && !d.file; }), "Documento da caricare", "Documenti da caricare", "documenti");

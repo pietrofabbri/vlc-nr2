@@ -13,7 +13,7 @@
    ],
    "servizio": "quaderni-agende-diari",
    "configura": "Agenda",
-   "confermato": false,
+   "confermato": true,
    "nascosto": false,
    "scelte": {
     "materiale": "Pelle",
@@ -33,7 +33,7 @@
    ],
    "servizio": "quaderni-agende-diari",
    "configura": "Quaderno",
-   "confermato": false,
+   "confermato": true,
    "nascosto": false,
    "scelte": {
     "materiale": "Tela",
@@ -55,7 +55,7 @@
    "servizio": "quaderni-agende-diari",
    "configura": "Quaderno",
    "confermato": false,
-   "nascosto": false,
+   "nascosto": true,
    "scelte": {
     "materiale": "Carta fatta a mano",
     "colore": "Canapa",
@@ -75,7 +75,7 @@
    ],
    "servizio": "quaderni-agende-diari",
    "configura": "Quaderno",
-   "confermato": false,
+   "confermato": true,
    "nascosto": false,
    "scelte": {
     "materiale": "Carta decorata",
@@ -97,7 +97,7 @@
    ],
    "servizio": "quaderni-agende-diari",
    "configura": "Quaderno",
-   "confermato": false,
+   "confermato": true,
    "nascosto": false,
    "scelte": {
     "materiale": "Carta decorata",
@@ -108,7 +108,7 @@
   {
    "slug": "biglietti-amalfi",
    "nome": "Biglietti in carta d'Amalfi",
-   "testo": "Per inviti, auguri e ringraziamenti, con la loro busta.",
+   "testo": "Per inviti, auguri e ringraziamenti, con un decoro e la loro busta.",
    "foto": [
     {
      "file": "prodotto-biglietto-amalfi.jpg",
@@ -117,7 +117,7 @@
    ],
    "servizio": "doni-istituzionali",
    "configura": "",
-   "confermato": false,
+   "confermato": true,
    "nascosto": false,
    "scelte": {}
   },
@@ -133,7 +133,7 @@
    ],
    "servizio": "doni-istituzionali",
    "configura": "",
-   "confermato": false,
+   "confermato": true,
    "nascosto": false,
    "scelte": {}
   },
@@ -144,16 +144,16 @@
    "foto": [
     {
      "file": "album-pelle-verde.jpg",
-     "testo": "Album con dorso e angoli in pelle verde e carta pavone"
+     "testo": "Album con dorso e angoli in pelle verde e carta marmorizzata"
     }
    ],
    "servizio": "album-fotografie",
    "configura": "Album di fotografie",
-   "confermato": false,
+   "confermato": true,
    "nascosto": false,
    "scelte": {
     "materiale": "Carta decorata",
-    "colore": "Pavone",
+    "colore": "Fiorentina",
     "rivestimento": "Dorso e angoli",
     "colore2": "Verde"
    }
@@ -170,7 +170,7 @@
    ],
    "servizio": "quaderni-agende-diari",
    "configura": "Quaderno",
-   "confermato": false,
+   "confermato": true,
    "nascosto": false,
    "scelte": {
     "rivestimento": "Dorso a contrasto",
@@ -179,6 +179,123 @@
     "colore2": "Verde",
     "formato": "22 × 22 cm"
    }
+  },
+  {
+   "slug": "quaderno-fiorentina",
+   "nome": "Quaderno in carta fiorentina",
+   "testo": "Dorso a contrasto e carta decorata.",
+   "foto": [
+    {
+     "file": "prodotto-quaderno-fiorentina.jpg",
+     "testo": "Quaderno in carta fiorentina con dorso bordeaux"
+    }
+   ],
+   "servizio": "quaderni-agende-diari",
+   "configura": "Quaderno",
+   "confermato": true,
+   "nascosto": false,
+   "scelte": {
+    "materiale": "Carta decorata",
+    "colore": "Fiorentina",
+    "rivestimento": "Dorso a contrasto",
+    "colore2": "Bordeaux"
+   }
+  },
+  {
+   "slug": "album-ceramica",
+   "nome": "Album in pelle con ceramica o murrina",
+   "testo": "Per anniversari, soci e ospiti.",
+   "foto": [
+    {
+     "file": "album-murrina.jpg",
+     "testo": "Album nero con riquadro viola e fiore inciso attorno a una murrina in vetro"
+    }
+   ],
+   "servizio": "album-fotografie",
+   "configura": "Album di fotografie",
+   "confermato": true,
+   "nascosto": false,
+   "scelte": {
+    "materiale": "Pelle",
+    "colore": "Bordeaux"
+   }
+  },
+  {
+   "slug": "biglietti-fabriano",
+   "nome": "Biglietti in carta Fabriano",
+   "testo": "Con busta.",
+   "foto": [],
+   "servizio": "doni-istituzionali",
+   "configura": "",
+   "confermato": true,
+   "nascosto": false,
+   "scelte": {}
+  },
+  {
+   "slug": "segnalibri",
+   "nome": "Segnalibri",
+   "testo": "Anche magnetici, per fiere ed eventi.",
+   "foto": [],
+   "servizio": "doni-istituzionali",
+   "configura": "",
+   "confermato": true,
+   "nascosto": false,
+   "scelte": {}
+  },
+  {
+   "slug": "blocchetti",
+   "nome": "Blocchetti per appunti",
+   "testo": "",
+   "foto": [],
+   "servizio": "quaderni-agende-diari",
+   "configura": "",
+   "confermato": true,
+   "nascosto": false,
+   "scelte": {}
+  },
+  {
+   "slug": "quaderni-cartoncino",
+   "nome": "Quaderni in cartoncino 14,5 × 21",
+   "testo": "60 facciate, per corsi e riunioni.",
+   "foto": [],
+   "servizio": "quaderni-agende-diari",
+   "configura": "",
+   "confermato": true,
+   "nascosto": false,
+   "scelte": {}
+  },
+  {
+   "slug": "magneti",
+   "nome": "Magneti in metallo",
+   "testo": "",
+   "foto": [],
+   "servizio": "doni-istituzionali",
+   "configura": "",
+   "confermato": true,
+   "nascosto": false,
+   "scelte": {}
+  },
+  {
+   "slug": "cartoline",
+   "nome": "Cartoline e riproduzioni",
+   "testo": "",
+   "foto": [],
+   "servizio": "stampe-carta-a-mano",
+   "configura": "",
+   "confermato": true,
+   "nascosto": false,
+   "scelte": {}
+  },
+  {
+   "slug": "quaderno-viaggio",
+   "nome": "Quaderno di viaggio",
+   "testo": "Per alberghi e agenzie.",
+   "foto": [],
+   "servizio": "quaderni-agende-diari",
+   "configura": "",
+   "confermato": true,
+   "nascosto": false,
+   "scelte": {}
   }
  ]
 }

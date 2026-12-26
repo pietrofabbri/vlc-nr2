@@ -1,9 +1,9 @@
 {
  "nota": "Documenti per gli uffici acquisti. «generato»: il PDF lo crea strumenti/documenti.py. Gli altri si caricano dal pannello in src/assets/documenti/; senza file, o dopo la scadenza, il documento si chiede per email. «pubblico»: false tiene il file nell'archivio e sul sito mostra «Chiedilo per email» (decisione 0008). «fiscali»: dati fissi ancora da completare.",
  "fiscali": {
-  "codice_destinatario": "",
-  "rea": "",
-  "ateco": "",
+  "codice_destinatario": "T04ZHR3",
+  "rea": "FE 169646",
+  "ateco": "82.10, 17.23, 18.14, 47.61, 47.62.2, 58.11, 82.19.09",
   "pec": "voltalacartaferrara@pec.it",
   "legale": "Claudio Fabbri"
  },

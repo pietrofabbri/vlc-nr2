@@ -237,7 +237,7 @@ html[data-sito="istituzioni"] .piede__marchio, .piede__titolo { color: #fff; fon
   .forniture--fitte.lavori .lavoro__dati { display: none; }
   .vie, .percorsi, .percorsi--tre, .tempi, .garanzie, .esempi { grid-template-columns: minmax(0, 1fr); } .tempi, .garanzie { gap: 1.5rem; }
   .via, .via + .via { padding: .85rem 0; border: 0; border-top: 1px solid var(--line); } .via:first-child { border-top: 0; }
-  .registro { columns: 1; }
+  .registro { columns: 1; } .registro a { flex-wrap: wrap; gap: 0 1rem; } .registro span { white-space: normal; }
   .ramo { grid-template-columns: minmax(0, 1fr); } .foglia { border-left: 1px solid var(--line); border-top: 0; }
   .cartellino > div, .cartellino > div + div { flex-basis: 100%; padding: .7rem 0; border-left: 0; } .cartellino > div + div { border-top: 1px solid var(--line); }
   .documenti li { grid-template-columns: minmax(0, 1fr); } .documenti li > :last-child { justify-self: start; }

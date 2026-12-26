@@ -210,10 +210,6 @@
      "foto": "materiale-lokta-naturale.jpg"
     },
     {
-     "nome": "Canapa",
-     "foto": "materiale-canapa.jpg"
-    },
-    {
      "nome": "Ocra",
      "foto": "materiale-lokta-ocra.jpg"
     },
@@ -240,10 +236,6 @@
    "superficie": "Opaco",
    "cm": 17,
    "colori": [
-    {
-     "nome": "Pavone",
-     "foto": "materiale-pavone.jpg"
-    },
     {
      "nome": "Fiorentina",
      "foto": "materiale-fiorentina.jpg"

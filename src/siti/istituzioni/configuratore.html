@@ -44,7 +44,7 @@
       <fieldset class="passo"><legend>3. Nome e logo</legend>
         <div class="richiesta__campi">
           <label>Scritta<input type="text" name="scritta" maxlength="60" value="Il tuo nome" data-etichetta="Scritta in copertina"></label>
-          <label>Impressione<select name="finitura" data-etichetta="Impressione"><option>Oro</option><option>Argento</option><option>Oro rosa</option><option>Bronzo</option><option>A secco</option></select></label>
+          <label>Impressione<select name="finitura" data-etichetta="Impressione"><option>Oro</option><option>Argento</option><option>Oro rosa</option><option>Bronzo</option></select></label>
           <label>Carattere<select name="carattere" data-etichetta="Carattere"><option>Classico</option><option>Lineare</option><option>Corsivo</option></select></label>
           <label>Posizione<select name="posizione" data-etichetta="Posizione"><option>Al centro</option><option>In alto</option><option>In basso</option></select></label>
         </div>
@@ -62,7 +62,7 @@
           <label class="richiesta__largo">Altre indicazioni<textarea name="note" rows="2" data-etichetta="Indicazioni"></textarea></label>
         </div>
       </fieldset>
-      <p class="nota">Ordine minimo {{ dati.forniture.ordine_minimo }} €, salvo casi particolari che valutiamo insieme.</p>
+      <p class="nota">Ordine minimo {{ dati.forniture.ordine_minimo }} €, salvo casi particolari che valutiamo insieme. Per le aziende, con il logo, da 30 pezzi.</p>
       <button type="submit" class="bottone">Chiedi il preventivo</button>
       {{ pronta() }}
     </form>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% from "macro-enti.html" import mepa_light, scheda, prodotto, per_chi, rapidi, strutturati with context %}
-{% block titolo %}Servizi di legatoria e stampa per enti e aziende · Volta la carta{% endblock %}
-{% block descrizione %}Rilegatura di riviste, libri e delibere, registri numerati, doni istituzionali, attestati, atti di convegno, quaderni e album personalizzati, per aziende ed enti pubblici.{% endblock %}
+{% from "macro-enti.html" import anche, mepa_light, scheda, prodotto, per_chi, rapidi, strutturati with context %}
+{% block titolo %}Rilegature, stampa e servizi editoriali per enti e aziende · Volta la carta{% endblock %}
+{% block descrizione %}Rilegature di riviste, libri e delibere, registri numerati, servizi editoriali, articoli promozionali e doni personalizzati, per aziende ed enti pubblici.{% endblock %}
 {% block head %}{{ strutturati("Servizi", [["Servizi", "servizi.html"]]) }}{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
@@ -9,7 +9,8 @@
   <p class="sezione__intro">{{ dati.testi.servizi.intro }} Se il tuo lavoro non c'è, <a class="collegamento" href="preventivo.html?tipo=informazioni&amp;prodotto=altro">descrivicelo</a>.</p>
   <p class="motto">{{ dati.testi.servizi.frase }} <a class="collegamento" href="#lavorazioni">Che cosa sappiamo fare</a></p>
   {{ per_chi() }}
-  <ul class="forniture forniture--due" data-ordina>{% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}{{ scheda(p) }}{% endfor %}{% for a in dati.prodotti.prodotti %}{{ prodotto(a) }}{% endfor %}</ul>
+  <ul class="forniture forniture--due" data-ordina>{% for p in dati.forniture.prodotti if p.slug != "consegna-urgente" %}{{ scheda(p) }}{% endfor %}{% for a in dati.prodotti.prodotti if a.foto %}{{ prodotto(a) }}{% endfor %}</ul>
+  {{ anche() }}
   <div style="margin-top:2.5rem">{{ mepa_light() }}</div>
   <section class="voce"><h2>Rapidi e flessibili</h2>
   {{ rapidi() }}</section>

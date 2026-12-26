@@ -57,6 +57,13 @@
 </li>
 {% endmacro %}
 
+{# Prodotti che non hanno ancora una foto: un elenco, sotto le schede. Con la prima foto passano da soli fra le schede. #}
+{% macro anche() %}
+{% set senza = dati.prodotti.prodotti|rejectattr("foto")|sort(attribute="fila.aziende") %}
+{% if senza %}<h2 class="titolo-sezione">Anche</h2>
+<ul class="registro">{% for a in senza %}<li><a href="{{ radice }}preventivo.html?prodotto={{ a.servizio }}&amp;idea={{ a.nome|url }}">{{ a.nome }}{% if a.testo %} <span>{{ a.testo }}</span>{% endif %}</a></li>{% endfor %}</ul>{% endif %}
+{% endmacro %}
+
 {% macro scheda(p, azienda=false, nascosta=false) %}
 <li class="fornitura"{{ fila(p) }}{% if nascosta %} hidden{% endif %}>
   {{ figura(p) }}

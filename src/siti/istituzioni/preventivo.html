@@ -48,6 +48,7 @@
       </div>
       <div data-se="tipo=Richiesta di campione" hidden>
         <label>Indirizzo a cui spedire il campione<textarea name="indirizzo" rows="3" autocomplete="street-address" data-etichetta="Indirizzo per il campione" data-obbligatorio="si"></textarea></label>
+        <p class="nota">Il costo te lo diciamo prima. Se poi ordini, lo scaliamo dall'importo.</p>
       </div>
       <label style="margin-top:1rem">Altre indicazioni o domande<textarea name="descrizione" rows="4" placeholder="Misure, materiali, colori, dubbi: scrivi liberamente." data-etichetta="Indicazioni"></textarea></label>
     </fieldset>
@@ -82,7 +83,7 @@
     <ul class="guida">
       <li><div><strong>La invii tu</strong>Il modulo scrive l'email, parte dalla tua casella</div></li>
       <li><div><strong>Rispondiamo</strong>Entro {{ dati.forniture.risposta }}</div></li>
-      <li><div><strong>Approvi la bozza</strong>Prima non si produce nulla</div></li>
+      <li><div><strong>Approvi la bozza</strong>Con due correzioni comprese. Prima non si produce nulla</div></li>
     </ul>
     <div style="margin-top:1.5rem">{{ mepa_light() }}</div>
   </aside>

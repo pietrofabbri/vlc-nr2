@@ -125,7 +125,7 @@ window.GUIDA = {
     ["«Da confermare» che cosa vuol dire?", "Che nel sito pubblico non c'è ancora. Aprilo e accendi «Va nel sito pubblico» quando sei d'accordo."],
     ["Dove metto il prezzo?", "Qui non c'è: chi è interessato riceve un preventivo."],
     ["Ne ho uno solo, è un pezzo unico", "Meglio tra i «Lavori eseguiti»: qui vanno le cose che puoi rifare."]]],
-  "prodotti.prodotti.*.foto": ["Foto del prodotto", "Ne basta una bella: il sito mostra la prima. Senza foto un prodotto visibile non si può pubblicare.", [
+  "prodotti.prodotti.*.foto": ["Foto del prodotto", "Ne basta una bella: il sito mostra la prima. Senza foto il prodotto compare solo per nome, nell'elenco «Anche». Con la prima foto passa fra gli altri.", [
     ["C'è il logo di un cliente", "Serve il suo permesso scritto. Altrimenti fotografa un pezzo senza logo."]]],
   "prodotti.prodotti.*.nome": ["Nome del prodotto", "Come lo chiamerebbe un cliente: «Agende con il tuo logo» è meglio di «Agenda modello 3»."],
   "prodotti.prodotti.*.testo": ["Una frase", "Che cos'è o che cosa si può personalizzare, in meno di dieci parole."],
