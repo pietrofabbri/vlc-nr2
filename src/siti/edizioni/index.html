@@ -1,30 +1,49 @@
 {% extends "base.html" %}
-{% from "macro.html" import scheda_breve with context %}
-{% block titolo %}Volta la carta edizioni · casa editrice universitaria a Ferrara{% endblock %}
-{% block descrizione %}Casa editrice di Ferrara: {{ dati.libri|length }} libri in {{ dati.collane|length }} collane di pedagogia, scienze dell'educazione e manualistica universitaria. Libri seguiti dalla nostra bottega, dal testo alla copia rilegata.{% endblock %}
+{% from "macro.html" import scheda_breve, foto with context %}
+{% block titolo %}Volta la carta edizioni · casa editrice a Ferrara{% endblock %}
+{% block descrizione %}Casa editrice di Ferrara. Nel catalogo ci sono {{ dati.libri|length }} libri: educazione, saggi, storia locale, narrativa e poesia. Si ordinano online o si ritirano in bottega.{% endblock %}
 {% block head %}
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Organization", "name": "Volta la carta edizioni", "legalName": dati.bottega.ragione_sociale, "foundingDate": "2013", "address": {"@type": "PostalAddress", "streetAddress": dati.bottega.indirizzo, "postalCode": "44121", "addressLocality": "Ferrara", "addressCountry": "IT"}}|tojson }}</script>
 {% endblock %}
 {% block contenuto %}
-<section class="apertura">
-  <h1>Libri per studiare, nati a Ferrara</h1>
-  <p class="apertura__sotto">Pedagogia, scienze dell'educazione e manuali universitari. Noi della bottega li seguiamo dal testo alla copia rilegata.</p>
-  <form class="cerca-home" action="libri.html" role="search">
-    <label for="q" class="visivo-nascosto">Cerca un libro</label>
-    <input type="search" id="q" name="q" placeholder="Titolo, autore o ISBN del libro">
-    <button type="submit" class="bottone">Cerca il libro</button>
-  </form>
+<section class="apertura apertura--foto">
+  <div>
+    <h1>Libri pubblicati a Ferrara</h1>
+    <p class="apertura__sotto">Siamo una casa editrice e una legatoria. Pubblichiamo libri sull'educazione, saggi, storia locale, narrativa e poesia.</p>
+    <form class="cerca-home" action="libri.html" role="search">
+      <label for="q" class="visivo-nascosto">Cerca un libro</label>
+      <input type="search" id="q" name="q" placeholder="Titolo, autore o ISBN del libro">
+      <button type="submit" class="bottone">Cerca il libro</button>
+    </form>
+  </div>
+  {{ foto("lettura", subito=True) }}
   <div class="porte">
-    <a class="porta" href="libri.html"><strong>Cerco un libro</strong><span>{{ dati.libri|length }} titoli da ordinare online o ritirare in bottega</span></a>
-    <a class="porta porta--chiara" href="pubblica.html"><strong>Voglio pubblicare</strong><span>Tesi di dottorato, manuali, atti, libri di ricerca</span></a>
+    <a class="porta" href="libri.html"><strong>Cerco un libro</strong><span>Guarda i {{ dati.libri|length }} libri del catalogo</span></a>
+    <a class="porta porta--chiara" href="pubblica.html"><strong>Voglio pubblicare</strong><span>Come si fa, quanto costa, quanto ci vuole</span></a>
   </div>
 </section>
 
 <section class="sezione">
-  <h2>Novità</h2>
+  <h2>Usciti da poco</h2>
   <ul class="libri">
   {% for b in dati.libri[:6] %}{{ scheda_breve(b, radice) }}{% endfor %}
   </ul>
   <p class="dopo"><a class="collegamento" href="libri.html">Tutti i {{ dati.libri|length }} libri</a> · <a class="collegamento" href="collane.html">Le {{ dati.collane|length }} collane</a></p>
+</section>
+
+<section class="sezione affianco">
+  {{ foto("bozze") }}
+  <div>
+    <h2>Hai scritto un libro?</h2>
+    <p>Mandaci il titolo e qualche riga per spiegare di che cosa parla. L'editore legge la proposta e ti risponde entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni, con il prezzo.</p>
+    <p><a class="bottone" href="pubblica.html">Come pubblicare</a></p>
+  </div>
+</section>
+
+<section class="sezione">
+  <h2>La nostra bottega</h2>
+  <p class="sezione__intro">Dal {{ dati.bottega.dal }} rileghiamo libri, album e quaderni in via Voltapaletto. Questi sono alcuni dei nostri lavori.</p>
+  <div class="tris">{{ foto("album-pavone") }}{{ foto("rubrica") }}{{ foto("incisione") }}</div>
+  <p class="dopo"><a class="collegamento" href="chi-siamo.html">Chi siamo</a></p>
 </section>
 {% endblock %}

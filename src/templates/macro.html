@@ -36,3 +36,8 @@
   <details class="richiesta__dettaglio"><summary>Vedi il testo</summary><pre data-anteprima></pre></details>
 </div>
 {% endmacro %}
+
+{# Foto del sito della casa editrice (src/data/foto-edizioni.json). Con una didascalia il testo alternativo resta. #}
+{% macro foto(nome, didascalia="", subito=False) %}
+<figure class="foto"><img src="{{ radice }}assets/edizioni/{{ nome }}-700.webp" srcset="{{ radice }}assets/edizioni/{{ nome }}-700.webp 700w, {{ radice }}assets/edizioni/{{ nome }}-1400.webp 1400w" sizes="(max-width: 760px) 100vw, 600px" width="1400" height="933" alt="{{ dati.foto_edizioni[nome].testo }}"{% if subito %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% if didascalia %}<figcaption>{{ didascalia }}</figcaption>{% endif %}</figure>
+{% endmacro %}

@@ -446,3 +446,19 @@ html[data-sito="edizioni"] { --display: var(--body); --paper: #FFFFFF; --surface
   .pagina .righe li { grid-template-columns: minmax(0, 1fr) 5rem; }
   .righe .rivela { justify-self: start; }
 }
+
+/* Foto della casa editrice */
+.foto { margin: 0; }
+.foto img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; background: var(--surface); }
+.foto figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; }
+.pagina > .foto { margin: 1.75rem 0; }
+.apertura--foto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.apertura--foto .porte { grid-column: 1 / -1; margin-top: .5rem; }
+.affianco { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.affianco h2 { margin-top: 0; }
+.tris { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+@media (max-width: 760px) {
+  .apertura--foto, .affianco { grid-template-columns: minmax(0, 1fr); }
+  .tris { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tris .foto:first-child { grid-column: 1 / -1; }
+}

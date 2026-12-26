@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macro.html" import scheda_breve with context %}
 {% block titolo %}Libri · Volta la carta edizioni{% endblock %}
-{% block descrizione %}Il catalogo di Volta la carta edizioni: {{ dati.libri|length }} libri di pedagogia, scienze dell'educazione, manuali universitari e storia locale, da ordinare online o ritirare in bottega.{% endblock %}
+{% block descrizione %}Il catalogo di Volta la carta edizioni: {{ dati.libri|length }} libri sull'educazione, saggi, storia locale, narrativa e poesia. Si ordinano online o si ritirano in bottega.{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
   <h1>I libri</h1>
@@ -22,7 +22,7 @@
     <label>Anno
       <select id="anno"><option value="">Tutti</option>{% for a in dati.anni|reverse %}<option>{{ a }}</option>{% endfor %}</select>
     </label>
-    {% if dati.libri_extra.adottati %}<label class="filtri__spunta"><input type="checkbox" id="adottato"> Adottato nei corsi</label>{% endif %}
+    {% if dati.libri_extra.adottati %}<label class="filtri__spunta"><input type="checkbox" id="adottato"> Usato nei corsi</label>{% endif %}
   </form>
   <div class="schede-collane" role="group" aria-label="Collane">
     <button type="button" class="chip" data-collana="" aria-pressed="true">Tutte</button>

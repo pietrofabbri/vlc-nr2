@@ -194,7 +194,7 @@ def rifinisci_edizioni(out: Path, base: str, staging: bool) -> None:
                      titolo, descrizione))
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{u}</loc></url>\n" for u, _, _ in voci) + "</urlset>\n", encoding="utf-8")
-    (out / "llms.txt").write_text("# Volta la carta edizioni\n\n> Casa editrice di Ferrara: manuali, tesi di dottorato, atti e libri di ricerca.\n\n## Pagine\n\n"
+    (out / "llms.txt").write_text("# Volta la carta edizioni\n\n> Casa editrice di Ferrara: libri sull'educazione, saggi, storia locale, narrativa e poesia.\n\n## Pagine\n\n"
         + "".join(f"- [{t}]({u}): {d}\n" for u, t, d in voci), encoding="utf-8")
 
 
@@ -266,7 +266,7 @@ def main() -> None:
         if not sito.get("cartella") or not cartella.exists():
             continue
         out = DIST / sito["cartella"]
-        shutil.copytree(SRC / "assets", out / "assets")
+        shutil.copytree(SRC / "assets", out / "assets", ignore=None if sito["slug"] == "edizioni" else shutil.ignore_patterns("edizioni"))
         n = 0
         for pagina in sorted(cartella.glob("*.html")):
             html = env.get_template(f"{sito['slug']}/{pagina.name}").render(pagina=pagina.stem, **contesto(sito, ""))
@@ -298,7 +298,7 @@ def main() -> None:
     # Portale di prova (dist/index.html) e pagina 404 con percorsi assoluti
     portale = {"slug": "portale", "marchio": "Volta la carta", "firma": "i siti · ambiente di prova",
                "cartella": "", "email": bottega["email"], "menu": [], "piede": []}
-    shutil.copytree(SRC / "assets", DIST / "assets")
+    shutil.copytree(SRC / "assets", DIST / "assets", ignore=shutil.ignore_patterns("edizioni"))
     (DIST / "index.html").write_text(env.get_template("portale.html").render(pagina="portale", **contesto(portale, "")), encoding="utf-8")
     base = os.environ.get("SITO_BASE", "/")
     (DIST / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(portale, base)), encoding="utf-8")

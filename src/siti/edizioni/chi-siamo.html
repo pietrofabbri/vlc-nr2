@@ -1,13 +1,16 @@
 {% extends "base.html" %}
-{% block titolo %}Chi siamo · Volta la carta edizioni, Ferrara{% endblock %}
-{% block descrizione %}Volta la carta edizioni: casa editrice nata nel 2013 dalla legatoria di via Voltapaletto a Ferrara. {{ dati.libri|length }} titoli in {{ dati.collane|length }} collane.{% endblock %}
+{% from "macro.html" import foto with context %}
+{% block titolo %}Chi siamo · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Volta la carta è una legatoria di Ferrara, aperta nel {{ dati.bottega.dal }}. Dal 2013 è anche una casa editrice.{% endblock %}
 {% block contenuto %}
-<div class="pagina">
+<div class="pagina pagina--media">
   <h1>Chi siamo</h1>
-  <p class="sezione__intro">Siamo una casa editrice nata nel 2013 dentro una legatoria di Ferrara, attiva dal {{ dati.bottega.dal }} in via Voltapaletto, a pochi passi dall'università.</p>
-  <p>Nel catalogo trovi {{ dati.libri|length }} titoli in {{ dati.collane|length }} collane, soprattutto di pedagogia, scienze dell'educazione e manualistica universitaria, con autori in Italia, Spagna e America Latina.</p>
-  <p>Nel 2022 <em>Teoria e metodologia della ricerca educativa</em> di Giorgio Poletti ha vinto il premio della Società italiana di pedagogia.</p>
-  <p>Ogni libro è seguito da noi della bottega: chi pubblica con noi segue il libro dalla bozza alla copia finita.</p>
+  <p class="sezione__intro">Siamo una legatoria di Ferrara, aperta nel {{ dati.bottega.dal }} in via Voltapaletto. Nel 2013 abbiamo cominciato anche a pubblicare libri.</p>
+  {{ foto("album-pavone", didascalia="Un album rilegato da noi, in pelle e carta pavone") }}
+  <p>Oggi in catalogo ci sono {{ dati.libri|length }} libri. Molti parlano di scuola e di educazione, altri di storia locale, società e salute. Ci sono anche racconti e poesie. Gli autori vivono in Italia, in Spagna e in America Latina.</p>
+  <p>Nel 2022 un nostro libro, <em>Teoria e metodologia della ricerca educativa</em> di Giorgio Poletti, ha vinto il premio della Società italiana di pedagogia.</p>
+  <p>Chi pubblica con noi parla direttamente con l'editore e, se vuole, passa in bottega.</p>
+  <div class="tris">{{ foto("rubrica") }}{{ foto("incisione") }}{{ foto("carta-fiorentina") }}</div>
   <h2>Gli altri siti di Volta la carta</h2>
   <p>{% for s in dati.siti.siti if s.slug != sito.slug and vai(s) %}<a class="collegamento" href="{{ vai(s) }}">{{ s.nome }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
 </div>
