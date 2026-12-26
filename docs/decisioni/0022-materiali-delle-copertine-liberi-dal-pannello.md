@@ -32,4 +32,4 @@ Dal pannello si potevano solo accendere e spegnere i colori: i materiali erano f
 ## Conseguenze
 
 - ✅ Il titolare gestisce da solo materiali, colori, prezzi e foto.
-- ⚠️ Il sito delle tesi deve saltare i materiali nascosti e leggere `foto` e `tipo`: va fatto prima di collegare il pannello.
+- ✅ Il sito delle tesi salta i materiali nascosti e legge `foto` e `tipo` (decisione 0014 di `rt-nr2`).
