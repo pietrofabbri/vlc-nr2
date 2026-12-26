@@ -48,7 +48,7 @@ def dorso(b: dict) -> dict:
     titolo = re.split(r"[.:] ", b["titolo"])[0]
     n = int(hashlib.sha256(b["isbn"].encode()).hexdigest()[:6], 16)
     autore = ", ".join(a.split(",")[0].strip("{}") for a in b["cita"]["scholar"][:2])
-    altezza = 340 + n % 5 * 18
+    altezza = 280 + n % 5 * 14
     righe = -(-len(titolo) * 8.4 // (altezza - 60 - len(autore) * 6.5))  # quante righe occupa il titolo
     return {"titolo": titolo, "autore": autore, "altezza": altezza, "larghezza": int(16 + 21 * righe) + n // 7 % 3 * 6}
 

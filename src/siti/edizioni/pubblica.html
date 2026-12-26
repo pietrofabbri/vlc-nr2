@@ -7,53 +7,52 @@
 {% block contenuto %}
 <div class="pagina pagina--media">
   <h1>Pubblica con noi</h1>
-  <p class="sezione__intro">Hai un testo pronto, o quasi? Qui trovi come lavoriamo, quanto costa e quanto ci vuole. Poi, se vuoi, ci mandi la tua proposta.</p>
-  <dl class="cifre">
-    <div><dt>Prezzo</dt><dd>da {{ base|euro }}</dd></div>
-    <div><dt>Risposta</dt><dd>entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni</dd></div>
-    <div><dt>Stampa</dt><dd>una settimana lavorativa da quando approvi le bozze</dd></div>
+  <p class="sezione__intro">Per proporre un libro basta il modulo in fondo alla pagina. Il testo può essere finito o ancora da sistemare.</p>
+  <dl class="dati">
+    <dt>Prezzo</dt><dd>da {{ base|euro }}</dd>
+    <dt>Risposta</dt><dd>entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni</dd>
+    <dt>Stampa</dt><dd>una settimana lavorativa da quando approvi le bozze</dd>
   </dl>
   <p class="azioni"><a class="bottone" href="#proposta">Proponi il tuo libro</a><a class="collegamento" href="fondi.html">Come usare i fondi di ricerca</a></p>
   {{ foto("bozze") }}
 
-  <h2>Che libro hai in mente?</h2>
+  <h2>Che cosa pubblichiamo</h2>
   {% set tipi = [
-    ("Saggio o storia locale", "Un argomento che conosci bene, la storia di un paese, di una famiglia, di un'associazione.", ["Revisione del testo e copertina", "ISBN e copie alle biblioteche previste dalla legge", "Stampa e rilegatura"]),
-    ("Manuale o dispense", "Le tue lezioni raccolte in un libro.", ["Riordiniamo slide e appunti in una prima stesura, che poi correggi tu", "Impaginazione, copertina e ISBN", "Gli studenti lo ordinano dal sito o lo ritirano in bottega"]),
-    ("Atti di convegno", "Gli interventi di un convegno in un solo volume.", ["Raccogliamo i testi", "Impaginazione e ISBN", "Copie pronte per il giorno del convegno"]),
-    ("Tesi di dottorato", "La tua tesi diventa un libro in vendita.", ["Revisione del testo", "Copertina e ISBN", "Poche copie o molte, come preferisci"]),
-    ("Libro di ricerca", "Un libro pagato con i fondi di un progetto.", ["Revisione del testo e copertina", "ISBN e copie alle biblioteche previste dalla legge", "Stampa e rilegatura", "Se serve, lettura gratuita online e DOI, il codice per citare il libro"]),
+    ("Saggio o storia locale", "La storia di un paese, di una famiglia, di un'associazione, o un argomento che conosci bene. Rivediamo il testo, prepariamo la copertina, diamo al libro l'ISBN e mandiamo le copie alle biblioteche previste dalla legge."),
+    ("Manuale o dispense", "Partiamo dalle slide e dagli appunti delle lezioni: li riordiniamo in una prima stesura e tu la correggi. Gli studenti ordinano il libro dal sito o lo ritirano in bottega."),
+    ("Atti di convegno", "Raccogliamo i testi di chi è intervenuto, li impaginiamo e prepariamo le copie per il giorno del convegno."),
+    ("Tesi di dottorato", "Rivediamo il testo e facciamo la copertina. La tesi esce con l'ISBN e si può comprare. Decidi tu quante copie stampare."),
+    ("Libro di ricerca", "È il libro pagato con i fondi di un progetto. Se il bando lo chiede, si può leggere gratis online e ha il DOI, il codice che serve a citarlo."),
   ] %}
-  {% for nome, cosa, comprende in tipi %}
-  <details class="domanda"{% if loop.first %} open{% endif %}><summary>{{ nome }}</summary>
-    <p>{{ cosa }}</p>
-    <ul>{% for x in comprende %}<li>{{ x }}</li>{% endfor %}</ul>
-    <p><a class="offerta-link collegamento" href="#proposta" data-tipo="{{ nome }}">Proponi questo libro</a></p>
-  </details>
+  <div class="tipi">
+  {% for nome, testo in tipi %}
+    <h3>{{ nome }}</h3>
+    <p>{{ testo }} <a class="offerta-link" href="#proposta" data-tipo="{{ nome }}">Proponi {{ "gli atti" if loop.index == 3 else "la tua tesi" if loop.index == 4 else "il tuo libro" }}</a></p>
   {% endfor %}
+  </div>
 
   <h2>Quanto costa</h2>
-  <p>Si parte da <strong>{{ base|euro }}</strong>. Il prezzo dipende da quante pagine e quante copie servono, dal colore e da quanto lavoro c'è da fare sul testo. L'editore guarda la proposta e ti dice la cifra. Ti dice anche quanto paghi tu: si decide libro per libro, prima di cominciare.</p>
+  <p>Si parte da <strong>{{ base|euro }}</strong>. Il prezzo dipende da quante pagine e quante copie servono, dal colore e da quanto lavoro c'è da fare sul testo. La cifra te la dà l'editore dopo aver visto la proposta, insieme alla parte che paghi tu. Si decide libro per libro, prima di cominciare.</p>
   <p>Un libro di ricerca con tutto compreso costa <strong>{{ dati.ordini.pubblicare.libro_ricerca_completo|euro }}</strong>. Nel prezzo ci sono:</p>
   <ul>
     <li>100 copie stampate</li>
     <li>la lettura gratuita online, il cosiddetto accesso aperto</li>
     <li>il DOI, un codice che serve a ritrovare e citare il libro</li>
   </ul>
-  <p>L'e-book non c'è.</p>
+  <p>L'e-book è escluso.</p>
   <p>Ti serve un preventivo per l'ufficio acquisti? {% if vai(enti) %}<a class="collegamento" href="{{ vai(enti, 'preventivo.html') }}">Chiedilo sul sito per enti e aziende</a>{% endif %}</p>
 
   <h2 id="come">Come si lavora</h2>
-  <ol class="flusso">
-    <li><strong>Ci scrivi</strong><span>Titolo e poche righe</span></li>
-    <li><strong>Ti rispondiamo</strong><span>Entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni, con il prezzo</span></li>
-    <li><strong>Leggi le bozze</strong><span>Testo e copertina</span></li>
-    <li><strong>Dai il via</strong><span>È il «visto, si stampi»</span></li>
-    <li><strong>Il libro è pronto</strong><span>In una settimana lavorativa</span></li>
+  <ol>
+    <li>Ci scrivi il titolo e poche righe sul libro.</li>
+    <li>L'editore ti risponde entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni con il prezzo.</li>
+    <li>Leggi le bozze del testo e della copertina e segni le correzioni.</li>
+    <li>Quando va tutto bene dai il «visto, si stampi».</li>
+    <li>Dopo una settimana lavorativa il libro è pronto.</li>
   </ol>
 
   <form class="richiesta" id="proposta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Proposta di pubblicazione" data-intro="Buongiorno, vorrei proporre un libro e ricevere un prezzo.">
-    <h2 class="richiesta__h">Parlaci del tuo libro</h2>
+    <h2 class="richiesta__h">Proposta di pubblicazione</h2>
     <p class="richiesta__aiuto">L'editore legge la proposta e ti risponde per email entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni, con il prezzo.</p>
     <div class="richiesta__campi">
       <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Nome" required></label>

@@ -9,13 +9,6 @@
   <h1>Pubblicare con i fondi di ricerca</h1>
   <p class="sezione__intro">Se il tuo progetto prevede spese di pubblicazione, il libro può pagarlo il dipartimento. Ti spieghiamo come si fa.</p>
   {{ foto("scrittura") }}
-  <ol class="flusso">
-    <li><strong>Regole</strong><span>Leggi il bando</span></li>
-    <li><strong>Prezzo</strong><span>Chiedi il preventivo</span></li>
-    <li><strong>Ordine</strong><span>Lo fa l'ufficio acquisti</span></li>
-    <li><strong>Libro</strong><span>Bozze e stampa</span></li>
-    <li><strong>Fattura</strong><span>Entro la chiusura del progetto</span></li>
-  </ol>
   <details class="domanda"><summary>1. Che cosa controllare nel bando</summary><ul><li>Le spese di pubblicazione sono ammesse?</li><li>Entro quale data la spesa va fatturata e pagata?</li><li>È richiesto l'accesso aperto, cioè la lettura gratuita online?</li><li>Quali diciture e loghi vanno stampati nel libro?</li></ul><p>Se hai un dubbio, chiedi all'ufficio ricerca.</p></details>
   <details class="domanda"><summary>2. Come chiedere il preventivo</summary><p>Prepara titolo, numero di pagine, copie e data entro cui serve il libro. {% if vai(enti) %}<a class="collegamento" href="{{ vai(enti, 'preventivo.html') }}">Chiedi il preventivo sul sito per enti e aziende</a>{% endif %}</p></details>
   <details class="domanda"><summary>3. Chi fa l'ordine</summary><p>Di solito l'ufficio acquisti del dipartimento, con le sue procedure. {% if vai(enti) %}Sul sito per enti trovi <a class="collegamento" href="{{ vai(enti) }}">le informazioni per la pubblica amministrazione</a>.{% endif %}</p></details>
@@ -23,7 +16,7 @@
   <details class="domanda"><summary>5. Fattura e chiusura</summary><p>La fattura deve arrivare prima che il progetto si chiuda. Dicci la data già nella proposta.</p></details>
 
   <section class="richiesta" id="scadenza">
-    <h2 class="richiesta__h">Quando devi dare il «visto, si stampi»?</h2>
+    <h2 class="richiesta__h">Entro quando dare il «visto, si stampi»</h2>
     <p class="richiesta__aiuto">Indica quando ti serve il libro: calcoliamo l'ultimo giorno utile, contando cinque giorni lavorativi. Festività e chiusure non sono comprese: tieni un margine.</p>
     <div class="richiesta__campi"><label>Il libro mi serve entro<input type="date" id="serve"></label></div>
     <p id="visto" aria-live="polite"></p>
