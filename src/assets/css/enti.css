@@ -259,3 +259,7 @@ html[data-sito="istituzioni"] .piede__marchio, .piede__titolo { color: #fff; fon
 
 /* Ogni link si sottolinea al passaggio del mouse e da tastiera; nei riquadri si sottolinea solo il titolo */
 html[data-sito="istituzioni"] a:is(:hover, :focus-visible):not(.via, .percorso, .foglia) { text-decoration: underline; text-underline-offset: .2em; }
+
+/* Sezioni e campi aggiunti dal pannello */
+.libera__foto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 1.25rem 0; } .libera__foto img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.fornitura > .dati { margin-top: .5rem; font-size: .95rem; }

@@ -3,6 +3,84 @@
 //   [titolo, spiegazione, [[caso particolare, risposta], …]]
 // AIUTO: la pagina «Aiuto». Ogni domanda: [domanda, risposta, pagina da aprire, testo del collegamento]
 window.GUIDA = {
+  // ---- Ordine ----
+  posizione: ["Spostare una voce", "Il numero nella casella è il posto che occupa. Scrivi quello che vuoi e premi Invio: 1 è il primo, le altre voci scalano da sole.", [
+    ["Voglio metterla per prima", "Scrivi 1."],
+    ["Voglio metterla per ultima", "Scrivi un numero alto, per esempio 99: va in fondo."],
+    ["Posso trascinarla?", "Sì, dal computer: prendi i sei puntini a sinistra del numero e lasciala sopra la voce di cui vuole il posto. Dal telefono usa il numero o le frecce."],
+    ["Che cosa fanno i pulsanti come «Dalla A alla Z»?", "Riordinano tutto l'elenco in un colpo. Poi puoi rifinire a mano. Se non ti piace, premi «Annulla» in basso."],
+    ["L'ordine resta così per sempre?", "Sì, finché non lo cambi. Una voce nuova va in cima o in fondo: spostala tu dove preferisci."],
+    ["Il sito cambia subito?", "No, come per tutto il resto: solo quando pubblichi."]]],
+  ordine: ["Ordine nelle pagine", "Il sito mostra le stesse cose in pagine diverse, e ogni pagina può avere il suo ordine. Qui trovi tutti gli elenchi che si possono ordinare e dove si vedono.", [
+    ["Da dove comincio?", "Da «Che cosa vedono prima le aziende» e dalla pagina iniziale: sono i posti più visti."],
+    ["Se sposto un servizio qui, si sposta dappertutto?", "No. Ogni elenco è separato: cambia solo la pagina indicata accanto."],
+    ["Un servizio nascosto conta?", "Resta nell'elenco con la scritta «nascosto», ma sul sito il suo posto lo prende il successivo."]]],
+  "fila-enti": ["L'ordine per gli enti pubblici", "Quando un visitatore sceglie «Enti pubblici», il sito gli mostra prima questi servizi, in quest'ordine.", [
+    ["Perché alcuni servizi non si possono aggiungere?", "Qui ci sono solo quelli segnati «È nel catalogo MePA». Per aggiungerne un altro, apri il servizio, scheda «Dove compare»."],
+    ["Se tolgo un servizio da qui sparisce dal sito?", "No: per gli enti viene dopo quelli in elenco."]]],
+  "fila-home": ["Servizi nella pagina iniziale", "È ciò che vede chi arriva e non ha ancora detto se è un'azienda o un ente. Si vedono i primi otto.", [
+    ["La rilegatura delle delibere non compare fra gli otto", "È giusto: nella pagina iniziale c'è già, con la foto grande «Per gli enti pubblici»."],
+    ["Voglio togliere un servizio da qui", "Premi la ✕: esce dalla pagina iniziale, ma resta nella pagina Servizi."]]],
+  "fila-lavori": ["Lavori nella pagina iniziale", "Scegli quali fotografie si vedono sotto «Lavori usciti dalla bottega» e in che ordine.", [
+    ["Quanti ne metto?", "Quattro riempiono bene una riga. Con otto ne fai due."],
+    ["Un lavoro non c'è fra quelli da aggiungere", "Gli manca la foto. Aggiungila nella pagina del lavoro."],
+    ["Li tolgo tutti: che cosa si vede?", "I primi quattro dell'elenco «Lavori eseguiti»."]]],
+  "libri-extra.primi": ["In cima al catalogo", "I libri che vuoi far vedere per primi a chi apre il catalogo, nell'ordine che scegli tu. Per esempio un titolo da spingere o un'uscita importante.", [
+    ["E i libri dei corsi?", "Vengono subito dopo questi. Se un libro è in tutti e due gli elenchi, conta questo."],
+    ["Devo ordinare tutti i libri?", "No. Ne bastano pochi: gli altri si mettono da soli, dal più recente."],
+    ["Chi visita può cambiare l'ordine?", "Sì: può scegliere per titolo, per anno o per prezzo. Il tuo ordine è quello di partenza."]]],
+  "libri-extra.vetrina": ["Nella pagina iniziale", "Le copertine che si vedono nella pagina iniziale della casa editrice. Se non scegli niente, il sito mostra i sei libri più recenti.", [
+    ["Quanti ne metto?", "Sei, come adesso."],
+    ["Voglio tornare alle novità automatiche", "Togli tutti i libri dall'elenco: il sito ricomincia a mostrare gli ultimi usciti."],
+    ["Un libro è esaurito", "Puoi lasciarlo, ma chi clicca non potrà ordinarlo: meglio sostituirlo."]]],
+  "collane.*.ordine": ["Libri di una collana", "Nella pagina della collana questi vengono per primi. Utile quando i volumi sono numerati, o quando uno è il più importante.", [
+    ["Non tocco niente", "Va bene: i libri restano dal più recente al più vecchio."],
+    ["Un libro della collana non c'è", "Si possono scegliere solo quelli visibili sul sito e con l'ISBN."]]],
+  "ordine-finiture": ["Ordine delle finiture", "Decide in che ordine si presentano Opaco, Lucido, Effetto pelle e le altre. I colori dentro ogni finitura si ordinano a parte, nell'elenco qui sotto.", [
+    ["I prezzi cambiano?", "No. Ogni finitura porta con sé il suo prezzo."]]],
+
+  // ---- Campi aggiunti ----
+  campi: ["Campi in più", "Per dire qualcosa che nel pannello non è previsto. Ogni campo ha un nome e un valore: per esempio «Formato» e «21 × 29,7 cm». Sul sito si leggono insieme agli altri dati della voce.", [
+    ["Quanti ne posso aggiungere?", "Fino a quaranta, ma tre o quattro si leggono meglio."],
+    ["Voglio lo stesso campo su più voci", "Usa sempre lo stesso nome. Quelli già usati compaiono come pulsanti qui sotto: basta un clic."],
+    ["Lo voglio togliere", "Premi la ✕ accanto. Se ti serve solo nasconderlo per un po', cancella il valore: senza valore non si vede."],
+    ["Che cosa non va scritto qui", "Numeri di telefono, email, dati riservati e nomi di clienti senza il loro permesso scritto. Quello che scrivi diventa pubblico."]]],
+  "campi.nome": ["Nome del campo", "Una o due parole, con la maiuscola all'inizio. Per esempio: Carta, Tiratura, Garanzia, Pagine.", [
+    ["Ho sbagliato a scriverlo", "Correggilo qui. Se lo stesso campo c'è anche in altre voci, va corretto in ognuna."],
+    ["Lascio vuoto il nome", "Il pannello te lo segnala prima di pubblicare: un valore senza nome non si capirebbe."]]],
+  "campi.valore": ["Che cosa si legge", "Il dato, breve. Se serve una frase intera, meglio usare la descrizione.", [
+    ["Non so ancora che cosa scrivere", "Lascia vuoto: finché manca, sul sito il campo non compare."]]],
+  "campo-a-tutti": ["Aggiungi anche a tutti gli altri", "Mette questo campo, ancora vuoto, in tutte le voci dello stesso elenco. Poi lo compili dove serve.", [
+    ["Si riempie con lo stesso valore?", "No, resta vuoto: ogni voce ha il suo."],
+    ["Quelle che lascio vuote?", "Sul sito non cambiano."],
+    ["Ho cambiato idea", "Premi «Annulla» in basso, oppure annulla le modifiche in «Rivedi»."]]],
+
+  // ---- Sezioni aggiunte ----
+  sezioni: ["Sezioni aggiunte", "Un pezzo di pagina scritto da te: titolo, testo, foto e, se vuoi, un collegamento. Le parti che il sito ha già restano dove sono.", [
+    ["Posso rovinare la pagina?", "No. Il sito dà lui alla sezione i caratteri e gli spazi giusti. Se non ti piace, la nascondi o la elimini."],
+    ["È per le ferie?", "Per quelle c'è già l'avviso di chiusura, nella pagina Inizio: va online subito e sparisce da solo."],
+    ["Voglio cambiare un testo che c'è già", "Quelli stanno in «Testi delle pagine». Qui si aggiungono solo parti nuove."],
+    ["Ne ho più di una nella stessa pagina", "Se sono nello stesso punto, seguono l'ordine di questo elenco."]]],
+  sezione: ["Una sezione", "Nasce nascosta: la scrivi con calma e la rendi visibile alla fine.", [
+    ["«Duplica» a che cosa serve?", "A riusare la stessa sezione in un'altra pagina: fai la copia, cambi la pagina e la rendi visibile."],
+    ["Mi serve ogni anno", "Non eliminarla: nascondila e riaccendila l'anno dopo."]]],
+  "sezione.pagina": ["In quale pagina", "La pagina del sito in cui si legge questa sezione. Può stare in una pagina sola.", [
+    ["La voglio in due pagine", "Premi «Duplica» in alto e nella copia scegli l'altra pagina."],
+    ["Non trovo una pagina", "Nelle pagine legali e nei moduli non si aggiunge niente, per non creare confusione."]]],
+  "sezione.prima": ["In quale punto", "La sezione si mette davanti alla parte che scegli, oppure in fondo alla pagina.", [
+    ["Quella parte un giorno sparisce", "La sezione non si perde: va in fondo alla pagina."],
+    ["La voglio proprio in cima", "Scegli la prima parte dell'elenco. Il titolo della pagina resta sempre sopra."]]],
+  "sezione.visibile": ["Visibile sul sito", "Spenta: la vedi solo tu, qui. Accesa: va online quando pubblichi.", [
+    ["Vale solo per qualche giorno", "Le sezioni non hanno una data di fine: quando non serve più, spegnila e pubblica."]]],
+  "sezione.titolo": ["Titolo", "Poche parole che dicono subito di che cosa si parla. È obbligatorio per rendere visibile la sezione."],
+  "sezione.testo": ["Testo", "Scrivi come parleresti a un cliente al banco. Per cominciare un nuovo paragrafo lascia una riga vuota.", [
+    ["Posso usare il grassetto?", "No, il testo è semplice. Per mettere in evidenza un dato usa i campi in più: nome e valore."],
+    ["Devo scriverlo per forza?", "No: bastano il titolo e una foto, oppure il titolo e un campo in più."]]],
+  "sezione.vai": ["Collegamento", "Una scritta su cui cliccare, in fondo alla sezione, che porta a un'altra pagina del sito. Servono tutte e due: la scritta e la pagina.", [
+    ["Non mi serve", "Lascia vuota la scritta e scegli «Nessuna»."],
+    ["Voglio mandare a un altro sito", "Da qui si può collegare solo una pagina dello stesso sito."]]],
+  "sezione.foto": ["Foto della sezione", "Facoltative. Con una si vede grande, con più di una si affiancano.", [
+    ["Si riconosce una persona", "Prima chiedile il permesso scritto."]]],
   // ---- Pannello e pubblicazione ----
   prova: ["Pannello in prova", "Serve per prendere confidenza. Puoi cambiare, cancellare e premere «Pubblica»: il sito resta com'è.", [
     ["Le mie prove restano salvate?", "Sì, ma solo in questo browser. Per ripartire da zero apri «Versioni» e scegli «Cancella le mie modifiche»."],
@@ -42,7 +120,7 @@ window.GUIDA = {
     ["Devo scrivere il motivo?", "No, non serve. Evita dettagli personali."]]],
 
   // ---- Servizi ----
-  servizi: ["Servizi", "Ogni riga è una pagina del sito. Clicca sul nome per cambiarla; con le frecce decidi l'ordine in cui si vede.", [
+  servizi: ["Servizi", "Ogni riga è una pagina del sito. Clicca sul nome per cambiarla; con il numero del posto, o con le frecce, decidi l'ordine in cui si vede.", [
     ["Per ora non lo faccio più", "Non eliminarlo: aprilo, vai in «Dove compare» e spegni «Visibile sul sito». Resta qui, pronto per quando serve."],
     ["Ne voglio uno simile a un altro", "Apri quello che c'è già e premi «Duplica»: cambi solo le differenze."],
     ["Differenza con «Quaderni, doni e aziende»?", "Un servizio ha la sua pagina, con prezzi, tempi e domande. Un prodotto è solo una foto con il nome, che porta al configuratore o al preventivo."]]],
@@ -67,7 +145,7 @@ window.GUIDA = {
     ["Un tempo non lo offro", "Lascia vuote le sue caselle: si legge «su preventivo». Per questo lavoro non ne offri nessuno? Spegni l'interruttore qui sotto."]]],
   "forniture.prodotti.*.senza_tempi": ["Mostrare i tre tempi", "Spegnilo per i lavori in cui i tre tempi non hanno senso. Spariscono dalla pagina, e con loro il pulsante «Chiedi un campione».", [
     ["Perdo i numeri già scritti?", "No, tornano se lo riaccendi."]]],
-  "forniture.prodotti.*.foto": ["Foto del servizio", "La prima è quella che si vede negli elenchi. Meglio foto orizzontali, con luce naturale e uno sfondo semplice. Con le frecce cambi l'ordine.", [
+  "forniture.prodotti.*.foto": ["Foto del servizio", "La prima è quella che si vede negli elenchi. Meglio foto orizzontali, con luce naturale e uno sfondo semplice. Con il numero del posto, o con le frecce, cambi l'ordine.", [
     ["Non ho una foto di questo lavoro", "Lascia vuoto: se c'è un lavoro eseguito collegato, il sito usa la foto di quello."],
     ["Nella foto si legge un nome o un documento", "Non caricarla, oppure copri la parte che si legge. Vale anche per i volti di chi non ti ha dato il permesso."],
     ["La foto è pesante", "Non importa: il pannello la rimpicciolisce e toglie i dati nascosti, come il luogo dello scatto. L'originale resta a te."],
@@ -92,10 +170,10 @@ window.GUIDA = {
     ["L'ho tolto dal MePA", "Spegnilo anche qui: un ufficio potrebbe cercarlo e non trovarlo."],
     ["È ancora in approvazione", "Aspetta ad accenderlo."]]],
   "forniture.prodotti.*.aziende": ["Nella pagina per le aziende", "Accendilo per i lavori che interessano alle aziende. Uno stesso servizio può stare sia lì sia nelle pagine per gli enti.", [
-    ["Voglio che sia tra i primi", "L'ordine si decide in «Quaderni, doni e aziende», scheda «Che cosa vedono prima le aziende»."]]],
+    ["Voglio che sia tra i primi", "L'ordine si decide in «Ordine nelle pagine», scheda «Aziende»."]]],
   "forniture.prodotti.*.configura": ["Collegato al configuratore", "Aggiunge alla pagina il collegamento per comporre quaderni e album. Accendilo solo per quel tipo di lavori."],
-  in_evidenza: ["Pagina iniziale", "Mette il servizio tra quelli della pagina iniziale. Se ne vedono otto, nell'ordine dell'elenco dei servizi.", [
-    ["Ne ho scelti più di otto", "Si vedono i primi otto. Per far salire un servizio usa le frecce in «Servizi e prezzi»."],
+  in_evidenza: ["Pagina iniziale", "Mette il servizio tra quelli della pagina iniziale. Se ne vedono otto, nell'ordine che scegli tu.", [
+    ["Ne ho scelti più di otto", "Si vedono i primi otto. Per far salire un servizio apri «Ordine nelle pagine» e poi «Servizi nella pagina iniziale»."],
     ["Le delibere non compaiono lì", "Hanno già il riquadro grande per gli enti pubblici."],
     ["Un'azienda vede altro", "Se il visitatore sceglie «Aziende», compaiono i primi otto che hai messo in fila per le aziende."]]],
   "forniture.prodotti.*.enti": ["Pagine per tipo di ente", "Il sito ha una pagina per biblioteche, archivi, comuni, università e musei. Scegli in quali mostrare questo servizio: anche più di una, o nessuna."],
@@ -262,7 +340,7 @@ window.GUIDA = {
   // ---- Casa editrice ----
   libri: ["Il catalogo", "Tutti i libri della casa editrice. Clicca su un titolo per cambiare prezzo, collana o copertina.", [
     ["Un libro non si trova sul sito", "Guarda se è «nascosto» o «senza ISBN»: in questi due casi il sito non lo mostra."],
-    ["In che ordine li vede chi visita il sito?", "Prima i libri dei corsi, nell'ordine che scegli tu, poi dal più recente."],
+    ["In che ordine li vede chi visita il sito?", "Prima quelli che metti «In cima al catalogo», poi i libri dei corsi, poi tutti gli altri dal più recente."],
     ["È uscita una nuova edizione", "Crea un libro nuovo con il suo ISBN. La vecchia edizione segnala come esaurita o nascondila."]]],
   "libri.libri.*.titolo": ["Titolo", "Com'è scritto in copertina, con il sottotitolo. Entra anche nella citazione pronta da copiare."],
   "libri.libri.*.autori": ["Autori", "Nome e cognome, separati da virgole. Il sito li usa per la ricerca e per le citazioni.", [
@@ -283,7 +361,7 @@ window.GUIDA = {
     ["Ho solo il PDF della copertina", "Aprilo a tutto schermo, salvane un'immagine e carica quella."],
     ["Non ce l'ho", "Il sito ne disegna una semplice con titolo e autori."],
     ["Voglio tornare a quella di prima", "Prima di pubblicare annulla da «Rivedi». Dopo, carica di nuovo l'immagine vecchia: «Versioni» non riporta indietro le copertine."]]],
-  adottati: ["Libri dei corsi", "I libri adottati dai docenti sono anche i più richiesti. Il primo di questo elenco è il primo del catalogo.", [
+  adottati: ["Libri dei corsi", "I libri adottati dai docenti sono anche i più richiesti. Nel catalogo vengono subito dopo quelli «In cima al catalogo».", [
     ["Comincia un nuovo anno accademico", "Premi «Anno nuovo: svuota l'elenco» e aggiungi quelli dell'anno. I libri restano nel catalogo."],
     ["Non ho ancora l'elenco", "Puoi lasciare quello dell'anno prima, o svuotarlo: il catalogo parte dai più recenti."],
     ["Un libro non compare nella scelta", "È già nell'elenco, è nascosto o non ha l'ISBN."]]],
@@ -305,6 +383,7 @@ window.GUIDA = {
   "tesi.stampa": ["Prezzo della stampa", "Dipende da quante facciate ha la tesi. Vale per una copia, a colori o in bianco e nero.", [
     ["La tesi è più lunga dell'ultima fascia", "Il sito chiede di scrivervi per un preventivo."],
     ["Voglio cambiare le fasce", "Qui si cambiano solo i prezzi: le fasce sono fisse, così nessuna tesi resta senza prezzo."]]],
+  "tesi.senza_pdf.prezzo": ["Stampa, se il PDF arriva dopo", "Chi ordina senza avere ancora il file paga questa cifra a copia per la stampa, perché le pagine non si possono contare. La copertina si aggiunge a parte."],
   "tesi.decoro.prezzo": ["Cornice decorativa", "Quanto si aggiunge a copia per il decoro in oro, oro rosa, argento o bronzo."],
   "tesi.abbinamento.prezzo_hex": ["Colore esatto del vestito", "Quanto si aggiunge a copia per stampare la copertina o la scritta nel colore esatto. Trovare i colori simili resta gratis."],
   "tesi.spedizione.prezzo": ["Spedizione delle tesi", "Si paga una volta per ordine, anche con più copie. Il ritiro in bottega resta gratuito.", [
@@ -357,6 +436,13 @@ window.AIUTO = [
     ["È cominciato l'anno accademico", "Svuota l'elenco dei libri dei corsi e aggiungi quelli nuovi: apriranno il catalogo.", "adottati", "Apri i libri dei corsi"],
     ["Una carta per le copertine è finita", "Spegni il colore: dal sito delle tesi sparisce finché non lo riaccendi.", "copertine", "Apri le copertine"],
   ]],
+  ["Ordine, campi e sezioni", [
+    ["Come sposto una voce?", "Scrivi il numero del posto nella casella accanto, oppure usa le frecce. Dal computer puoi anche trascinarla dai sei puntini.", "ordine", "Apri l'ordine nelle pagine"],
+    ["Voglio che un lavoro si veda nella pagina iniziale", "Aggiungilo in «Lavori nella pagina iniziale» e scegli il suo posto.", "fila-lavori", "Scegli i lavori"],
+    ["Mi manca una casella per un dato", "In fondo a servizi, prodotti, lavori, libri e collane c'è «Campi in più»: dai un nome al campo e scrivi il valore. Per le copertine delle tesi è dentro ogni colore."],
+    ["Voglio aggiungere un pezzo a una pagina", "Crea una sezione: scegli la pagina, il punto, il testo e le foto.", "sezioni", "Apri le sezioni"],
+    ["Ho messo in disordine un elenco", "Premi «Annulla» nel messaggio in basso. Se è già sparito, apri «Rivedi» e annulla «Nuovo ordine»."],
+  ]],
   ["Casi particolari", [
     ["Chiudo per ferie o per un imprevisto", "Accendi l'avviso di chiusura: basta un clic e va online subito.", "inizio", "Apri l'avviso"],
     ["Aumentano i costi dei materiali", "Nel listino apri «Cambia più prezzi o giorni insieme» e scrivi la percentuale. Poi aggiorna anche il catalogo MePA.", "listino", "Apri il listino"],
@@ -369,6 +455,6 @@ window.AIUTO = [
     ["Telefono, email, indirizzo e partita IVA", "Non cambiano quasi mai e un errore creerebbe problemi con le fatture. Per questo non sono nel pannello."],
     ["Il catalogo sul MePA", "Il pannello non è collegato al MePA. Prezzi, codici e articoli vanno aggiornati anche là."],
     ["Ordini, richieste e preventivi", "Non arrivano nel pannello: le ricevi per email."],
-    ["Pagine legali, colori e struttura del sito", "Restano fissi, così non si possono rompere."],
+    ["Pagine legali, colori e parti già presenti nelle pagine", "Restano fissi, così non si possono rompere. Puoi però aggiungere sezioni tue."],
   ]],
 ];

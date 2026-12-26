@@ -48,12 +48,19 @@
 </div>
 {% endmacro %}
 
+{# Campi aggiunti dal pannello: si vede solo chi ha un valore. #}
+{% macro campi(x) %}
+{% set l = x.campi|default([])|selectattr("nome")|selectattr("valore")|list %}
+{% if l %}<dl class="dati">{% for c in l %}<dt>{{ c.nome }}</dt><dd>{{ c.valore }}</dd>{% endfor %}</dl>{% endif %}
+{% endmacro %}
+
 {# Prodotto di legatoria: porta al configuratore, se si può comporre, oppure al preventivo già avviato. #}
 {% macro prodotto(a, nascosta=false) %}
 <li class="fornitura"{{ fila(a) }}{% if nascosta %} hidden{% endif %}>
   {% if a.foto %}<figure class="foto">{{ immagine(a.foto[0], a.nome) }}</figure>{% endif %}
   <h3><a href="{{ radice }}{% if a.configura %}configuratore.html?oggetto={{ a.configura|url }}{% for k, v in (a.scelte or {}).items() %}&amp;{{ k }}={{ v|url }}{% endfor %}&amp;idea={{ a.nome|url }}{% else %}preventivo.html?prodotto={{ a.servizio }}&amp;idea={{ a.nome|url }}{% endif %}">{{ a.nome }}</a></h3>
   <p>{{ a.testo }}</p>
+  {{ campi(a) }}
 </li>
 {% endmacro %}
 
@@ -112,10 +119,12 @@
   <h3>{{ l.titolo }}</h3>
   <div class="lavoro__dati">{% if l.testo %}<p>{{ l.testo }}</p>{% endif %}
   {% set nome = l.nome if l.nome and l.autorizzato else l.per %}
-  {% if nome or l.quantita or l.tempi %}<dl class="dati">
+  {% set altri = l.campi|default([])|selectattr("nome")|selectattr("valore")|list %}
+  {% if nome or l.quantita or l.tempi or altri %}<dl class="dati">
     {% if nome %}<dt>Per</dt><dd>{{ nome }}</dd>{% endif %}
     {% if l.quantita %}<dt>Quantità</dt><dd>{{ l.quantita }}</dd>{% endif %}
     {% if l.tempi %}<dt>Tempi</dt><dd>{{ l.tempi }}</dd>{% endif %}
+    {% for c in altri %}<dt>{{ c.nome }}</dt><dd>{{ c.valore }}</dd>{% endfor %}
   </dl>{% endif %}</div>
 </li>
 {% endmacro %}

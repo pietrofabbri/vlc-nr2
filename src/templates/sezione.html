@@ -1,0 +1,8 @@
+{# Sezione scritta nel pannello (decisione 0021): build.py la inserisce nella pagina scelta. #}
+<section class="voce libera"><h2>{{ s.titolo }}</h2>
+<div>
+  {% for t in s.testo.split("\n\n") if t.strip() %}<p>{{ t.strip() }}</p>{% endfor %}
+  {% if s.campi|default([])|selectattr("valore")|list %}<dl class="dati">{% for c in s.campi if c.valore and c.nome %}<dt>{{ c.nome }}</dt><dd>{{ c.valore }}</dd>{% endfor %}</dl>{% endif %}
+  {% if s.foto %}<div class="libera__foto">{% for f in s.foto %}<img src="{{ radice }}assets/foto/{{ f.file }}" alt="{{ f.testo }}" loading="lazy">{% endfor %}</div>{% endif %}
+  {% if s.scritta and s.vai %}<p><a class="collegamento" href="{{ radice }}{{ s.vai }}">{{ s.scritta }}</a></p>{% endif %}
+</div></section>

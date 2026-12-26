@@ -175,3 +175,12 @@ fieldset { border: 0; padding: 0; margin: 0 0 1rem; } legend { padding: 0; margi
 
 /* Ogni link si sottolinea al passaggio del mouse e da tastiera */
 body a:is(:hover, :focus-visible):not(.manca a) { text-decoration: underline; text-underline-offset: .2em; }
+
+/* Ordine: posto scritto a mano e presa per trascinare */
+.mosse { align-items: center; flex-wrap: wrap; } .mosse input.posto { width: 2.9rem; padding: .3rem; text-align: center; font-weight: 600; }
+.presa { display: none; cursor: grab; color: var(--tenue); padding: .6rem .5rem; user-select: none; font-size: 1.15rem; line-height: 1; } .qui { box-shadow: inset 0 0 0 2px var(--blu); background: var(--blu-chiaro); }
+@media (hover: hover) and (pointer: fine) { .presa { display: block; } .foto .presa { display: none; } }
+.riordina { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-bottom: .9rem; } .riordina > .spiega { flex-basis: 100%; } .basso { min-height: 2.25rem; padding: .2rem .8rem; font-size: .93rem; }
+.elenco--righe > li { grid-template-columns: minmax(0, 1fr) auto; } .aggiungi { margin: .75rem 0; } .aggiungi select { flex: 1 1 16rem; width: auto; } .aggiungi .b { flex: none; }
+.in-piu { grid-column: 1 / -1; } .in-piu summary { cursor: pointer; color: var(--blu); min-height: 1.75rem; } .blocco > .capo { grid-column: 1 / -1; } .testata .mosse { align-self: center; }
+.manca a small { text-align: right; } .nota-attesa { border-left: 3px solid var(--riga); padding-left: .75rem; }

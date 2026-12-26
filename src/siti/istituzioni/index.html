@@ -34,11 +34,11 @@
 
   <h2 class="titolo-sezione">Che cosa facciamo</h2>
   {{ per_chi() }}
-  <ul class="forniture forniture--fitte" data-ordina="8">{% for p in dati.forniture.prodotti if p.slug in dati.testi.home.in_evidenza and p.slug != "rilegatura-delibere" %}{{ scheda(p, nascosta=loop.index > 8) }}{% endfor %}{% for a in dati.prodotti.prodotti if a.foto %}{{ prodotto(a, true) }}{% endfor %}</ul>
+  <ul class="forniture forniture--fitte" data-ordina="8">{% for p in dati.testi.home.servizi if p.slug != "rilegatura-delibere" %}{{ scheda(p, nascosta=loop.index > 8) }}{% endfor %}{% for a in dati.prodotti.prodotti if a.foto %}{{ prodotto(a, true) }}{% endfor %}</ul>
   <p class="segue"><a class="collegamento" href="servizi.html">Tutti i servizi e le lavorazioni</a></p>
 
   {% if dati.lavori.lavori %}<h2 class="titolo-sezione">Lavori usciti dalla bottega</h2>
-  {{ lavori(dati.lavori.lavori[3:7] or dati.lavori.lavori[:4], "forniture--fitte") }}
+  {{ lavori(dati.testi.home.lavori_scelti, "forniture--fitte") }}
   <p class="segue"><a class="collegamento" href="lavori.html">Tutti i lavori</a></p>{% endif %}
 
   <h2 class="titolo-sezione">Dalla richiesta alla consegna</h2>

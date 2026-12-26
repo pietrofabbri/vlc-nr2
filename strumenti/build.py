@@ -138,7 +138,9 @@ def fascia_prezzo(prodotto: dict, tempo: str) -> str:
 GIORNI = {"lun": "lunedì", "mar": "martedì", "mer": "mercoledì", "gio": "giovedì", "ven": "venerdì", "sab": "sabato", "dom": "domenica"}
 GIORNI_SCHEMA = dict(zip(GIORNI, ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")))
 # Modificabili dal pannello: sono i soli file che _worker.js accetta
-DATI_PANNELLO = ("forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti", "collane")
+DATI_PANNELLO = ("forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti", "collane", "sezioni")
+# Pagine in cui non si aggiungono sezioni: legali, strumenti e moduli
+SENZA_SEZIONI = ("404.html", "cerca.html", "privacy.html", "cookie.html", "condizioni.html", "accessibilita.html", "configuratore.html", "carrello.html", "checkout.html", "senza-rete.html", "dati-impresa.html", "recesso.html")
 FACOLTATIVI_PANNELLO = ("ordini", "libri-extra")  # se mancano, il pannello lo dice
 
 
@@ -178,24 +180,52 @@ def prepara_forniture(dati: dict, staging: bool) -> None:
     b["orari_schema"] = [f"{GIORNI_SCHEMA[g]} {f}" for g, fasce in b["orari"].items() for f in fasce]
     b["orari"] = orari_in_parole(b["orari"])
     valori = {"ordine_minimo": euro(forn["ordine_minimo"]), "risposta": forn["risposta"], "dal": b["dal"], "mepa": b["mepa"], "piva": b["piva"]}
-    for nome in ("forniture", "testi", "enti", "avviso", "lavori", "prodotti"):
+    for nome in ("forniture", "testi", "enti", "avviso", "lavori", "prodotti", "sezioni"):
         dati[nome] = completa_testi(dati[nome], valori)
     dati["forniture"]["prodotti"] = [p for p in dati["forniture"]["prodotti"] if not p["nascosto"]]
     dati["prodotti"]["prodotti"] = [p for p in dati["prodotti"]["prodotti"] if not p["nascosto"] and (staging or p["confermato"])]
-    prima = dati["testi"]["aziende"]["prima"]
+    prima, prima_enti = dati["testi"]["aziende"]["prima"], dati["testi"]["pa"].get("prima", [])
     for i, p in enumerate(dati["forniture"]["prodotti"]):  # posto in fila per chi compra: vuoto = dopo gli altri
-        p["fila"] = {"aziende": prima.index(p["slug"]) if p["slug"] in prima else 50 + i if p["aziende"] else "", "enti": i if p["mepa"] else ""}
+        p["fila"] = {"aziende": prima.index(p["slug"]) if p["slug"] in prima else 50 + i if p["aziende"] else "", "enti": prima_enti.index(p["slug"]) if p["slug"] in prima_enti else 50 + i if p["mepa"] else ""}
     for p in dati["prodotti"]["prodotti"]:
         p["fila"] = {"aziende": prima.index(p["slug"]) if p["slug"] in prima else 90, "enti": ""}
+    home, servizi, lavori = dati["testi"]["home"], {p["slug"]: p for p in dati["forniture"]["prodotti"]}, {x["id"]: x for x in dati["lavori"]["lavori"]}
+    home["servizi"] = [servizi[s] for s in home["in_evidenza"] if s in servizi]
+    home["lavori_scelti"] = [lavori[i] for i in home.get("lavori", []) if i in lavori] or dati["lavori"]["lavori"][:4]
     oggi = dt.date.today().isoformat()
     for d in dati["documenti"]["documenti"]:
         if not d["pubblico"] or (d["scadenza"] and d["scadenza"] < oggi):
             d["file"] = ""
 
 
+PARTE = re.compile(r"(<section[^>]*>\s*(?:<div[^>]*>\s*)?)?<h2([^>]*)>(.*?)</h2>", re.S)  # titolo di una parte, con il contenitore che lo apre
+
+
+def parti(html: str) -> list[tuple[str, int]]:
+    """Titoli davanti a cui si può inserire una sezione, con il punto esatto nella pagina."""
+    inizio = html.index('<main id="contenuto">')
+    trovate = {}
+    for m in PARTE.finditer(html, inizio, html.index("</main>")):
+        if m[1] or "titolo-sezione" in m[2]:
+            trovate.setdefault(re.sub(r"\s+", " ", Markup(re.sub(r"<[^>]+>", "", m[3])).unescape()).strip(), m.start())
+    return list(trovate.items())
+
+
+def inserisci_sezioni(html: str, sezioni: list[dict], disegna) -> str:
+    """Mette in una pagina già pronta le sezioni scritte nel pannello: davanti alla parte scelta, altrimenti in fondo."""
+    dove = dict(parti(html))
+    corpo = html[:html.index("</main>")].rstrip()
+    fondo = corpo.rindex("</")  # dentro l'ultimo contenitore della pagina
+    pezzi = [(dove.get(s["prima"], fondo), disegna(s)) for s in sezioni if s["visibile"] and s["titolo"].strip()]
+    for punto in sorted({p for p, _ in pezzi}, reverse=True):
+        html = html[:punto] + "".join(x for p, x in pezzi if p == punto) + html[punto:]
+    return html
+
+
 def file_caricati(dati: dict) -> set[str]:
     """Foto e documenti citati nei dati: gli altri caricamenti restano nella repo ma non vanno sul sito."""
-    con_foto = [*dati["forniture"]["prodotti"], *dati["lavori"]["lavori"], *dati["prodotti"]["prodotti"], dati["testi"]["chi_siamo"]]
+    con_foto = [*dati["forniture"]["prodotti"], *dati["lavori"]["lavori"], *dati["prodotti"]["prodotti"], dati["testi"]["chi_siamo"],
+                *(s for s in dati["sezioni"]["sezioni"] if s["sito"] == "istituzioni")]
     conf = dati["configuratore"]
     campioni = [c["foto"] for m in conf["materiali"] for c in m["colori"]] + conf["pagine_album"]
     return {f"foto/{x['file']}" for v in con_foto for x in v["foto"]} | {f"foto/{c}" for c in campioni} | {
@@ -211,7 +241,7 @@ def libri_pannello() -> dict:
                        "nascosto": any(e in r["note"] for e in ESCLUSI), "foto": []} for i, r in enumerate(righe)]}
 
 
-def pubblica_pannello(out: Path, originali: dict, siti: list[dict]) -> None:
+def pubblica_pannello(out: Path, originali: dict, siti: list[dict], pagine: dict) -> None:
     """Il pannello legge i dati dalla repo; finché non è collegato funziona in prova con dati.js, che è pubblico: solo ciò che il sito mostra già."""
     pannello = SRC / "pannello"
     shutil.copytree(pannello, out / "pannello", ignore=shutil.ignore_patterns("_worker.js"))
@@ -227,7 +257,7 @@ def pubblica_pannello(out: Path, originali: dict, siti: list[dict]) -> None:
     originali["documenti"]["fiscali"] = {**originali["documenti"]["fiscali"], "pec": ""}  # mai in chiaro
     indirizzi = {s["slug"]: s.get("url") or s.get("anteprima", "") for s in siti} | {"istituzioni": "../index.html"}  # collegamenti nel menu
     collegato = len(os.environ.get("PANNELLO_PASSWORD", "")) >= 16 and os.environ.get("PANNELLO_GITHUB_TOKEN")  # allora i dati arrivano solo dopo l'accesso
-    (out / "pannello" / "dati.js").write_text(f"window.DATI = {'null' if collegato else json.dumps(originali, ensure_ascii=False)};\nwindow.SITI = {json.dumps(indirizzi)};\n", encoding="utf-8")
+    (out / "pannello" / "dati.js").write_text(f"window.DATI = {'null' if collegato else json.dumps(originali, ensure_ascii=False)};\nwindow.SITI = {json.dumps(indirizzi)};\nwindow.PAGINE_SITI = {json.dumps(pagine, ensure_ascii=False)};\n", encoding="utf-8")
     shutil.copy(pannello / "_worker.js", out / "_worker.js")
     (out / "_routes.json").write_text('{"version": 1, "include": ["/*"], "exclude": ["/assets/*", "/documenti/*"]}\n', encoding="utf-8")
     (out / "_headers").write_text(
@@ -320,7 +350,7 @@ def main() -> None:
     env.filters["euro"] = euro
     env.filters["giorno"] = giorno
     env.filters["url"] = lambda s: quote(s, safe="")
-    conti = []
+    conti, pagine_siti, da_pubblicare = [], {}, None
 
     def contesto(sito: dict, radice: str) -> dict:
         """Variabili di ogni pagina: il sito, i recapiti e vai() per i collegamenti tra i siti."""
@@ -365,7 +395,8 @@ def main() -> None:
         if sito["slug"] != "istituzioni":
             shutil.rmtree(out / "assets" / "libro")  # le scene del configuratore servono solo qui
         for f in [*(out / "assets" / "foto").iterdir(), *(out / "assets" / "documenti").iterdir()]:
-            if sito["slug"] != "istituzioni" or f"{f.parent.name}/{f.name}" not in caricati:
+            nome = f"{f.parent.name}/{f.name}"
+            if nome not in (caricati if sito["slug"] == "istituzioni" else {f"foto/{x['file']}" for s in dati["sezioni"]["sezioni"] if s["sito"] == sito["slug"] for x in s["foto"]}):
                 f.unlink()
         n = 0
         for pagina in sorted(cartella.glob("*.html")):
@@ -391,14 +422,30 @@ def main() -> None:
                 for v in voci:
                     (out / sotto / f"{v['slug']}.html").write_text(env.get_template(modello).render(
                         pagina=modello[:-5], percorso=f"{sotto}/{v['slug']}.html", **{chiave: v}, **contesto(sito, "../")), encoding="utf-8")
+        # Le sezioni libere entrano nelle pagine già pronte, prima di indici, PDF e mappa del sito
+        pagine_siti[sito["slug"]] = {}
+        for f in sorted(out.rglob("*.html")):
+            percorso, html = f.relative_to(out).as_posix(), f.read_text(encoding="utf-8")
+            if percorso.count("/") and sito["slug"] != "istituzioni" or percorso in SENZA_SEZIONI:
+                continue
+            titolo = Markup(re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)[1])).unescape()
+            pagine_siti[sito["slug"]][percorso] = {"nome": "Pagina iniziale" if percorso == "index.html" else titolo, "parti": [t for t, _ in parti(html)]}
+            sue = [s for s in dati["sezioni"]["sezioni"] if s["sito"] == sito["slug"] and s["pagina"] == percorso]
+            if sue and sito["slug"] != "edizioni":  # la casa editrice le inserisce con strumenti/sezioni.py
+                modello, radice = env.get_template("sezione.html"), "../" * percorso.count("/")
+                f.write_text(inserisci_sezioni(html, sue, lambda s: modello.render(s=s, **contesto(sito, radice))), encoding="utf-8")
+        if sito["slug"] == "istituzioni":
             indirizzo = sito.get("url") or sito["anteprima"]
             rifinisci_enti(out, dati, indirizzo if staging else sito.get("url", ""), staging)
             if a.anteprima or a.produzione:  # altrove non c'è il servizio che chiede la password (decisione 0019)
-                pubblica_pannello(out, originali, siti["siti"])
+                da_pubblicare = out
         if a.anteprima:  # pagina 404 propria, con percorsi assoluti
             (out / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(sito, "/")), encoding="utf-8")
             (out / "robots.txt").write_text(robots(True), encoding="utf-8")
         conti.append(f"{sito['slug']} {n} pagine")
+
+    if da_pubblicare:  # per ultimo: gli servono le pagine di tutti i siti
+        pubblica_pannello(da_pubblicare, originali, siti["siti"], pagine_siti)
 
     # Portale di prova (dist/index.html) e pagina 404 con percorsi assoluti
     portale = {"slug": "portale", "marchio": "Volta la carta", "firma": "i siti · ambiente di prova",

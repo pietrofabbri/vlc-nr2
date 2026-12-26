@@ -25,6 +25,7 @@
     <div><dt>Prezzo</dt><dd>{{ da_prezzo(p)|replace("Prezzo su preventivo", "Su preventivo") }}{% if p.prezzi.da is defined and p.prezzi.da is not none %} <small>{{ dati.prezzi.unita }}, IVA esclusa</small>{% endif %}</dd></div>
     {% if p.mepa %}<div><dt>Sul MePA</dt><dd>{{ p.nome }}{% if p.prezzi.codice %} <small>codice {{ p.prezzi.codice }}</small>{% endif %}</dd></div>{% endif %}
     <div><dt>Ordine minimo</dt><dd>{{ dati.forniture.ordine_minimo }} €</dd></div>
+    {% for c in p.campi|default([]) if c.nome and c.valore %}<div><dt>{{ c.nome }}</dt><dd>{{ c.valore }}</dd></div>{% endfor %}
   </dl>
 
   {% if not p.senza_tempi %}

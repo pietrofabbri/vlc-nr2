@@ -9,10 +9,10 @@
 const REPO = { siti: "pietrofabbri/vlc-nr2", tesi: "pietrofabbri/rt-nr2" };
 const RAMO = "main";
 const DATI = {
-  siti: ["forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti", "libri", "collane", "ordini", "libri-extra"],
+  siti: ["forniture", "prezzi", "lavori", "documenti", "testi", "enti", "bottega", "avviso", "configuratore", "prodotti", "libri", "collane", "ordini", "libri-extra", "sezioni"],
   tesi: ["tesi"],
 };
-const FACOLTATIVI = ["ordini", "libri-extra", "tesi"]; // se il file o l'accesso manca, il pannello lo dice e il resto funziona
+const FACOLTATIVI = ["ordini", "libri-extra", "sezioni", "tesi"]; // se il file o l'accesso manca, il pannello lo dice e il resto funziona
 const ARCHIVI = Object.keys(DATI);
 const FIRMA = "Pannello:"; // inizio dei messaggi di commit scritti dal pannello
 const ORE = 12;
@@ -217,31 +217,38 @@ const elenco = (x) => Array.isArray(x);
 const numero = (n, minimo = 0) => typeof n === "number" && Number.isFinite(n) && n >= minimo;
 const isbn = (l) => elenco(l) && l.every((x) => /^97[89]\d{10}$/.test(x)) && new Set(l).size === l.length;
 const giorno = (x) => /^\d{4}-\d\d-\d\d$/.test(x);
+const stringa = (x) => typeof x === "string";
+const campi = (l) => l === undefined || elenco(l) && l.length <= 40 && l.every((c) => stringa(c.nome) && stringa(c.valore)); // campi aggiunti
+const conCampi = (l) => l.every((x) => campi(x.campi));
+const scelta = (l) => l === undefined || elenco(l) && l.every((x) => /^[a-z0-9-]{1,80}$/.test(x)) && new Set(l).size === l.length; // elenco ordinato di voci
+const sezioni = (l) => elenco(l) && l.length <= 200 && new Set(l.map((x) => x.id)).size === l.length && l.every((x) => ["id", "sito", "pagina", "prima", "titolo", "testo", "scritta", "vai"].every((k) => stringa(x[k]))
+  && [x.pagina, x.vai].every((p) => /^([a-z0-9-]+\/)*[a-z0-9-]*(\.html)?$/.test(p)) && elenco(x.foto) && campi(x.campi) && typeof x.visibile === "boolean" && (!x.visibile || x.titolo.trim()));
 const FORMA = {
+  sezioni: (d) => sezioni(d.sezioni),
   libri: (d) => elenco(d.libri) && d.libri.length > 0 && d.libri.every((x) => x.titolo.trim() && /^(97[89]\d{10})?$/.test(x.isbn) && (x.prezzo === null || numero(x.prezzo)) && ["autori", "anno", "collana"].every((k) => typeof x[k] === "string"))
     && isbn(d.libri.map((x) => x.isbn).filter(Boolean)),
-  collane: (d) => elenco(d) && d.length > 0 && d.every((c) => /^[a-z0-9-]{1,80}$/.test(c.slug) && c.nome),
+  collane: (d) => elenco(d) && d.length > 0 && d.every((c) => /^[a-z0-9-]{1,80}$/.test(c.slug) && c.nome && (c.ordine === undefined || isbn(c.ordine))) && conCampi(d),
   ordini: (d) => elenco(d.consegna) && d.consegna.every((c) => c.id && c.nome && (c.prezzo === null || numero(c.prezzo)) && (c.prezzo_max == null || numero(c.prezzo_max, c.prezzo ?? Infinity)))
     && numero(d.pubblicare.prezzo_base, 1) && numero(d.pubblicare.libro_ricerca_completo, 1) && numero(d.pubblicare.risposta_giorni, 1),
-  "libri-extra": (d) => isbn(d.adottati) && isbn(d.esauriti),
+  "libri-extra": (d) => isbn(d.adottati) && isbn(d.esauriti) && [d.primi, d.vetrina].every((l) => l === undefined || isbn(l)) && (d.campi === undefined || isbn(Object.keys(d.campi)) && Object.values(d.campi).every(campi)),
   tesi: (d) => d.finiture.length > 0 && d.finiture.every((f) => f.nome && numero(f.prezzo, 1))
     && d.stampa.length > 0 && d.stampa.every((s, i) => numero(s.prezzo) && s.a >= s.da && (!i || s.da === d.stampa[i - 1].a + 1))
-    && numero(d.decoro.prezzo) && numero(d.spedizione.prezzo) && numero(d.abbinamento.prezzo_hex)
+    && (d.senza_pdf === undefined || numero(d.senza_pdf.prezzo)) && numero(d.decoro.prezzo) && numero(d.spedizione.prezzo) && numero(d.abbinamento.prezzo_hex)
     && d.consegna.find((c) => c.id === "corriere").prezzo === d.spedizione.prezzo
     && d.finiture.every((f) => d.copertine.some((c) => c.finitura === f.nome && c.disponibile === true)) && d.copertine.every((c) => c.codice && c.nome && typeof c.disponibile === "boolean")
     && Number.isInteger(d.ordini.ora_limite) && d.ordini.ora_limite >= 1 && d.ordini.ora_limite <= 23 && Number.isInteger(d.ordini.giorni_massimi_lavorazione) && numero(d.ordini.giorni_massimi_lavorazione, 1)
-    && elenco(d.chiusure) && d.chiusure.every((c) => giorno(c.dal) && giorno(c.al) && c.dal <= c.al),
+    && conCampi(d.finiture) && conCampi(d.copertine) && (d.sezioni === undefined || sezioni(d.sezioni)) && elenco(d.chiusure) && d.chiusure.every((c) => giorno(c.dal) && giorno(c.al) && c.dal <= c.al),
   forniture: (d) => elenco(d.prodotti) && elenco(d.tempi) && typeof d.ordine_minimo === "number" && d.prodotti.every((p) =>
-    /^[a-z0-9-]{1,80}$/.test(p.slug) && p.nome && elenco(p.foto) && elenco(p.voci) && elenco(p.enti) && elenco(p.faq) && elenco(p.domande))
+    /^[a-z0-9-]{1,80}$/.test(p.slug) && p.nome && elenco(p.foto) && elenco(p.voci) && elenco(p.enti) && elenco(p.faq) && elenco(p.domande) && campi(p.campi))
     && new Set(d.prodotti.map((p) => p.slug)).size === d.prodotti.length,
   prezzi: (d) => elenco(d.prodotti) && d.prodotti.every((p) => /^[a-z0-9-]{1,80}$/.test(p.slug)),
-  lavori: (d) => elenco(d.lavori) && d.lavori.every((l) => l.titolo && elenco(l.foto) && typeof l.autorizzato === "boolean" && (l.autorizzato || !l.nome)),
+  lavori: (d) => elenco(d.lavori) && d.lavori.every((l) => l.titolo && elenco(l.foto) && typeof l.autorizzato === "boolean" && (l.autorizzato || !l.nome) && campi(l.campi)),
   documenti: (d) => elenco(d.documenti) && d.documenti.every((x) => x.nome && typeof x.pubblico === "boolean" && /^((assets\/)?documenti\/[a-z0-9-]+\.pdf)?$/.test(x.file)),
-  testi: (d) => ["home", "aziende", "servizi", "pa", "chi_siamo"].every((k) => d[k] && typeof d[k] === "object") && elenco(d.aziende.prima)
+  testi: (d) => ["home", "aziende", "servizi", "pa", "chi_siamo"].every((k) => d[k] && typeof d[k] === "object") && elenco(d.aziende.prima) && [d.pa.prima, d.home.in_evidenza, d.home.lavori].every(scelta)
     && ["lavorazioni", "materiali", "insoliti"].every((k) => elenco(d.servizi[k])),
   configuratore: (d) => elenco(d.materiali) && d.materiali.length > 0 && elenco(d.formati) && elenco(d.pagine_album) && d.formati.every((f) => f.nome && f.l > 0 && f.h > 0 && elenco(f.per))
     && d.materiali.every((m) => m.nome && elenco(m.colori) && m.colori.length && m.colori.every((c) => c.nome && /^[a-z0-9-]+\.(jpg|png|webp)$/.test(c.foto))),
-  prodotti: (d) => elenco(d.prodotti) && d.prodotti.every((p) => /^[a-z0-9-]{1,80}$/.test(p.slug) && p.nome && elenco(p.foto) && typeof p.confermato === "boolean")
+  prodotti: (d) => elenco(d.prodotti) && d.prodotti.every((p) => /^[a-z0-9-]{1,80}$/.test(p.slug) && p.nome && elenco(p.foto) && typeof p.confermato === "boolean" && campi(p.campi))
     && new Set(d.prodotti.map((p) => p.slug)).size === d.prodotti.length,
   enti: (d) => elenco(d.enti) && d.enti.every((e) => /^[a-z0-9-]{1,80}$/.test(e.slug)),
   bottega: (d) => ["lun", "mar", "mer", "gio", "ven", "sab", "dom"].every((g) => elenco(d.orari?.[g]) && d.orari[g].every((f) => /^\d\d:\d\d-\d\d:\d\d$/.test(f))),

@@ -13,12 +13,12 @@
    "quaderno-laboratorio",
    "attestati-pergamene",
    "atti-convegno",
-   "libri-sociali",
-   "cataloghi-libri-aziendali",
-   "quaderni-agende-diari",
    "stampa-rilegatura-quantita",
    "menu-listini",
-   "stampe-carta-a-mano"
+   "stampe-carta-a-mano",
+   "libri-sociali",
+   "cataloghi-libri-aziendali",
+   "quaderni-agende-diari"
   ],
   "rapidi": [
    {
@@ -37,6 +37,12 @@
     "titolo": "Poche copie, poi altre",
     "testo": "Si parte da {ordine_minimo} e si ristampa quando serve."
    }
+  ],
+  "lavori": [
+   "murrina",
+   "finestra",
+   "incisione",
+   "pelle-verde"
   ]
  },
  "aziende": {
@@ -143,7 +149,18 @@
    "preventivo": "",
    "ordine": "",
    "consegna": ""
-  }
+  },
+  "prima": [
+   "rilegatura-riviste",
+   "rilegatura-libri",
+   "registro-pagine-numerate",
+   "rilegatura-delibere",
+   "doni-istituzionali",
+   "quaderno-laboratorio",
+   "attestati-pergamene",
+   "atti-convegno",
+   "consegna-urgente"
+  ]
  },
  "chi_siamo": {
   "titolo": "Una bottega aperta, dal {dal}",
