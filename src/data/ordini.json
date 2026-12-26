@@ -1,5 +1,5 @@
 {
- "nota": "Consegna e prezzi di partenza della casa editrice. «prezzo»: null = importo non ancora deciso, il sito lo dice; con «prezzo_max» il costo è un intervallo e l'importo esatto si conferma nella risposta. Il pagamento online si attiva con «pagamento_attivo» quando il servizio (lo stesso del sito delle tesi) è collegato.",
+ "nota": "Consegna e prezzi di partenza della casa editrice. «prezzo»: null = importo non ancora deciso, il sito lo dice; «prezzo» vale per un libro, «prezzo_max» da due libri in su, contando tutte le copie; senza «prezzo_max» il costo è unico. Il pagamento online si attiva con «pagamento_attivo» quando il servizio (lo stesso del sito delle tesi) è collegato.",
  "pagamento_attivo": false,
  "pagamento": [
   {"id": "carta", "nome": "Carta di credito o debito"},

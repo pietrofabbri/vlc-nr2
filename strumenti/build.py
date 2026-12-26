@@ -46,11 +46,11 @@ def euro(valore: float) -> str:
 
 
 def costo(voce: dict) -> str:
-    """Costo di una consegna: importo, intervallo, gratuito o da confermare."""
+    """Costo di una consegna: «prezzo» per un libro, «prezzo_max» da due libri in su (se manca, costo unico)."""
     if voce["prezzo"] is None:
         return "costo da confermare"
     if voce.get("prezzo_max"):
-        return f"da {euro(voce['prezzo'])} a {euro(voce['prezzo_max'])}"
+        return f"{euro(voce['prezzo'])} per un libro, {euro(voce['prezzo_max'])} da due in su"
     return euro(voce["prezzo"]) if voce["prezzo"] else "gratuito"
 
 

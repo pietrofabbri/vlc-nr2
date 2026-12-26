@@ -26,10 +26,10 @@
     <thead><tr><th scope="col">Come</th><th scope="col">Costo</th></tr></thead>
     <tbody>{% for c in dati.ordini.consegna %}<tr><th scope="row">{{ c.nome }}</th><td>{{ c|costo }}</td></tr>{% endfor %}</tbody>
   </table>
-  <p>Prima di pagare ti confermiamo l'importo esatto. Fuori dall'Unione europea non vendiamo. La bottega è in {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}, aperta {{ dati.bottega.orari }}.</p>
+  <p>Contano tutte le copie dell'ordine. Il totale si vede alla cassa. Fuori dall'Unione europea non vendiamo. La bottega è in {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}, aperta {{ dati.bottega.orari }}.</p>
 
   <h2>Pagamento</h2>
-  <p>{% if dati.ordini.pagamento_attivo %}Alla cassa, con carta, Apple Pay, Google Pay o PayPal, su una pagina di pagamento protetta.{% else %}Per ora la cassa prepara un'email con il tuo ordine. Ti rispondiamo con il totale e ti diciamo come pagare.{% endif %}</p>
+  <p>{% if dati.ordini.pagamento_attivo %}Alla cassa, con carta, Apple Pay, Google Pay o PayPal, su una pagina di pagamento protetta.{% else %}Per ora la cassa prepara un'email con il tuo ordine. Ti rispondiamo e ti diciamo come pagare.{% endif %}</p>
 
   <h2>Restituzione</h2>
   <p>Puoi restituire un libro entro 14 giorni dalla consegna. Condizioni e modulo sono nella pagina <a href="recesso.html">Recedere dal contratto qui</a>.</p>

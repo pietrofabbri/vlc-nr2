@@ -55,7 +55,7 @@
           <label><input type="radio" name="pagamento" value="{{ m.nome }}" data-etichetta="Pagamento"{% if loop.first %} checked{% endif %}> {{ m.nome }}</label>
           {% endfor %}
         </div>
-        <p class="richiesta__aiuto">{% if attivo %}Paghi su una pagina protetta. Noi non vediamo i dati della carta.{% else %}Il pagamento online non è ancora attivo. Per ora l'ordine parte per email: ti rispondiamo con il totale e ti diciamo come pagare.{% endif %}</p>
+        <p class="richiesta__aiuto">{% if attivo %}Paghi su una pagina protetta. Noi non vediamo i dati della carta.{% else %}Il pagamento online non è ancora attivo. Per ora l'ordine parte per email: ti rispondiamo e ti diciamo come pagare.{% endif %}</p>
       </fieldset>
     </div>
     <div class="cassa__riepilogo richiesta">
