@@ -155,6 +155,8 @@ def carica_libri(collane: list[dict], extra: dict) -> list[dict]:
             libri[-1]["cita"] = citazioni(libri[-1])
             libri[-1]["titolo_breve"] = re.split(r"[.:] ", libri[-1]["titolo"])[0]  # per la copertina provvisoria
     libri.sort(key=lambda b: (b["anno"] or "0000", b["titolo"]), reverse=True)
+    for i, b in enumerate(libri):
+        b["carta"] = ("pavone", "fiorentina")[i % 2]  # carta della copertina provvisoria, alternata
     return libri
 
 

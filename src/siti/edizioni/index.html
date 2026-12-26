@@ -6,10 +6,11 @@
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Organization", "name": "Volta la carta edizioni", "foundingDate": "2013", "address": {"@type": "PostalAddress", "streetAddress": dati.bottega.indirizzo, "postalCode": "44121", "addressLocality": "Ferrara", "addressCountry": "IT"}}|tojson }}</script>
 {% endblock %}
 {% block contenuto %}
+<div class="banda">
 <section class="apertura">
   <div class="apertura__testo">
     <h1>I libri di <span class="intero">Volta la carta</span></h1>
-    <p class="apertura__sotto">Siamo una casa editrice e una legatoria di Ferrara. Pubblichiamo saggi, libri sull'educazione, storia locale, narrativa e poesia.</p>
+    <p class="apertura__sotto">Siamo una casa editrice e una legatoria di Ferrara. Qui trovi saggi, libri sull'educazione, storia locale, racconti e poesie.</p>
     <form class="cerca-home" action="libri.html" role="search">
       <label for="q" class="visivo-nascosto">Cerca un libro</label>
       <input type="search" id="q" name="q" placeholder="Titolo, autore o ISBN">
@@ -17,8 +18,9 @@
     </form>
     <p class="porte"><a href="libri.html">Tutti i {{ dati.libri|length }} libri</a><a href="pubblica.html">Pubblicare un libro</a></p>
   </div>
-  {{ foto("lettura", subito=True) }}
+  {{ foto("libri-aperti", subito=True) }}
 </section>
+</div>
 
 <section class="sezione">
   <div class="sezione__testa"><h2>Novità</h2><a href="libri.html">Tutto il catalogo</a></div>
@@ -34,7 +36,18 @@
 
 <section class="sezione">
   <div class="sezione__testa"><h2>La legatoria</h2><a href="chi-siamo.html">Chi siamo</a></div>
-  <p>Dal {{ dati.bottega.dal }} rileghiamo libri, album e quaderni. Questi sono alcuni lavori della bottega.</p>
+  <p>Dal {{ dati.bottega.dal }} rileghiamo libri, album e quaderni, con pelle, tela e carte decorate.</p>
   <div class="tris">{{ foto("album-pavone", didascalia="Album in pelle e carta pavone") }}{{ foto("rubrica", didascalia="Rubrica con segnalibro in raso") }}{{ foto("incisione", didascalia="Copertina incisa e colorata") }}</div>
+</section>
+
+<section class="sezione">
+  <div class="con-foto">
+    {{ foto("lettura") }}
+    <div>
+      <h2>Passa a trovarci</h2>
+      <p>Hai un testo nel cassetto, o vuoi ritirare un libro? Siamo in {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}.<br>Orari: {{ dati.bottega.orari }}.</p>
+      <p class="azioni"><a class="bottone" href="contatti.html">Contatti</a><a class="collegamento" href="pubblica.html">Pubblicare un libro</a></p>
+    </div>
+  </div>
 </section>
 {% endblock %}

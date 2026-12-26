@@ -3,7 +3,7 @@
 {% if b.foto %}
 <div class="copertina"><img src="{{ radice }}assets/{{ b.foto }}" alt="" loading="lazy" width="300" height="450"></div>
 {% else %}
-<div class="copertina copertina--provvisoria" aria-hidden="true"><span>{{ b.autori }}</span><strong>{{ b.titolo_breve }}</strong><small>Volta la carta</small></div>
+<div class="copertina copertina--provvisoria copertina--{{ b.carta }}" aria-hidden="true"><div><span>{{ b.autori }}</span><strong>{{ b.titolo_breve }}</strong><small>Volta la carta</small></div></div>
 {% endif %}
 {% endmacro %}
 
