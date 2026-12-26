@@ -1,13 +1,19 @@
-{% macro copertina(b, href="", radice_copertine="") %}
-{% set t = b.collana.tinta if b.collana else 30 %}
+{# Libri della casa editrice. Finché manca la copertina vera (assets/copertine) si vede il dorso, con il colore della collana. #}
+{% macro tela(b) %}--tela: {{ b.tela[0] }}; --testo: {{ b.tela[1] }}{% endmacro %}
+
+{% macro copertina(b, href="", radice_copertine="", grande=False) %}
 {% if b.foto %}
-<a class="libro__copertina libro__copertina--foto" href="{{ href }}" aria-hidden="true" tabindex="-1"><img src="{{ radice_copertine }}assets/{{ b.foto }}" alt="" loading="lazy" width="300" height="450"></a>
+<{{ "div" if grande else "a" }} class="libro__copertina libro__copertina--foto"{% if not grande %} href="{{ href }}" aria-hidden="true" tabindex="-1"{% endif %}><img src="{{ radice_copertine }}assets/{{ b.foto }}" alt="{{ 'Copertina di ' ~ b.titolo if grande }}" loading="lazy" width="300" height="450"></{{ "div" if grande else "a" }}>
+{% elif grande %}
+<div class="libro__copertina libro__copertina--piatto" style="{{ tela(b) }}" aria-hidden="true"><span>{{ b.autori }}</span><strong>{{ b.titolo }}</strong><small>Volta la carta</small></div>
 {% else %}
-<a class="libro__copertina" style="--h: {{ t }}" href="{{ href }}" aria-hidden="true" tabindex="-1">
-  <span>{{ b.titolo }}</span>
-  <small>{{ b.collana.nome if b.collana else "Volta la carta" }}</small>
-</a>
+<a class="libro__copertina libro__copertina--dorso" style="{{ tela(b) }}" href="{{ href }}" aria-hidden="true" tabindex="-1"></a>
 {% endif %}
+{% endmacro %}
+
+{# Lo scaffale ripete libri che si trovano nel catalogo: chi usa la tastiera o un lettore di schermo lo salta. #}
+{% macro dorso(b, radice) %}
+<li><a class="dorso" style="{{ tela(b) }}; --a: {{ b.dorso.altezza }}px; --l: {{ b.dorso.larghezza }}px" href="{{ radice }}libri/{{ b.isbn }}.html" title="{{ b.titolo }}" tabindex="-1"><strong>{{ b.dorso.titolo }}</strong>{% if b.dorso.autore %}<span>{{ b.dorso.autore }}</span>{% endif %}</a></li>
 {% endmacro %}
 
 {% macro scheda_breve(b, radice) %}
@@ -15,7 +21,9 @@
   {{ copertina(b, radice ~ "libri/" ~ b.isbn ~ ".html", radice) }}
   <p class="libro__titolo"><a href="{{ radice }}libri/{{ b.isbn }}.html">{{ b.titolo }}</a></p>
   {% if b.autori %}<p class="libro__autori">{{ b.autori }}</p>{% endif %}
-  <p class="libro__meta">{% if b.anno %}{{ b.anno }} · {% endif %}{% if b.prezzo %}<span class="libro__prezzo">{{ b.prezzo|euro }}</span>{% endif %}{% if b.esaurito %} · Esaurito{% endif %}</p>
+  <p class="libro__collana">{{ b.collana.nome if b.collana }}</p>
+  <p class="libro__anno">{{ b.anno }}</p>
+  <p class="libro__prezzo">{% if b.esaurito %}Esaurito{% elif b.prezzo %}{{ b.prezzo|euro }}{% endif %}</p>
 </li>
 {% endmacro %}
 

@@ -38,6 +38,21 @@ DIST = RADICE / "dist"
 ESCLUSI = ("non acquistabile",)  # note del catalogo che tolgono il libro dal sito
 
 
+# Colori delle tele da legatoria, uno per collana nell'ordine di collane.json: (tela, testo)
+TELE = [("#7FA68F", "#14201B"), ("#B23F26", "#FFFFFF"), ("#264B8C", "#FFFFFF"), ("#E3AE3A", "#14201B"), ("#76213D", "#FFFFFF"),
+        ("#9FC0D3", "#14201B"), ("#1B6673", "#FFFFFF"), ("#D9896B", "#14201B"), ("#EDE4CF", "#14201B"), ("#4F4A45", "#FFFFFF")]
+
+
+def dorso(b: dict) -> dict:
+    """Dorso disegnato per lo scaffale della pagina iniziale: misure stabili, ricavate dall'ISBN."""
+    titolo = re.split(r"[.:] ", b["titolo"])[0]
+    n = int(hashlib.sha256(b["isbn"].encode()).hexdigest()[:6], 16)
+    autore = ", ".join(a.split(",")[0].strip("{}") for a in b["cita"]["scholar"][:2])
+    altezza = 340 + n % 5 * 18
+    righe = -(-len(titolo) * 8.4 // (altezza - 60 - len(autore) * 6.5))  # quante righe occupa il titolo
+    return {"titolo": titolo, "autore": autore, "altezza": altezza, "larghezza": int(16 + 21 * righe) + n // 7 % 3 * 6}
+
+
 def euro(valore: float) -> str:
     """12 -> '12 €', 12.5 -> '12,50 €'."""
     if float(valore).is_integer():
@@ -153,6 +168,8 @@ def carica_libri(collane: list[dict], extra: dict) -> list[dict]:
                 "aperto": extra["accesso_aperto"].get(isbn),
             })
             libri[-1]["cita"] = citazioni(libri[-1])
+            libri[-1]["tela"] = collana["tela"] if collana else TELE[-1]
+            libri[-1]["dorso"] = dorso(libri[-1])
     libri.sort(key=lambda b: (b["anno"] or "0000", b["titolo"]), reverse=True)
     return libri
 
@@ -206,8 +223,8 @@ def main() -> None:
 
     leggi = lambda n: json.loads((SRC / "data" / n).read_text(encoding="utf-8"))  # noqa: E731
     bottega, collane, siti = leggi("bottega.json"), leggi("collane.json"), leggi("siti.json")
-    for i, c in enumerate(collane):  # una tinta per collana, per le copertine disegnate
-        c["tinta"] = [165, 15, 215, 35, 340, 275, 190, 95, 0, 45][i % 10]
+    for i, c in enumerate(collane):
+        c["tela"] = TELE[i % len(TELE)]
     libri = carica_libri(collane, leggi("libri-extra.json"))
     for c in collane:
         c["libri"] = [b for b in libri if b["collana"] is c]

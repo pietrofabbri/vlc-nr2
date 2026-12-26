@@ -6,6 +6,14 @@
 <div class="pagina pagina--larga">
   <h1>I libri</h1>
 
+  <div class="catalogo">
+  <aside class="catalogo__collane"><h2>Collane</h2>
+  <div class="schede-collane" role="group" aria-label="Collane">
+    <button type="button" class="chip" data-collana="" aria-pressed="true">Tutte</button>
+    {% for c in dati.collane %}<button type="button" class="chip" data-collana="{{ c.slug }}" aria-pressed="false">{{ c.nome }} <span>{{ c.libri|length }}</span></button>{% endfor %}
+  </div>
+  </aside>
+  <div>
   <div class="barra-catalogo">
   <form class="filtri" role="search" onsubmit="return false">
     <label class="filtri__cerca">Cerca un libro
@@ -24,20 +32,18 @@
     </label>
     {% if dati.libri_extra.adottati %}<label class="filtri__spunta"><input type="checkbox" id="adottato"> Usato nei corsi</label>{% endif %}
   </form>
-  <div class="schede-collane" role="group" aria-label="Collane">
-    <button type="button" class="chip" data-collana="" aria-pressed="true">Tutte</button>
-    {% for c in dati.collane %}<button type="button" class="chip" data-collana="{{ c.slug }}" aria-pressed="false" style="--h: {{ c.tinta }}">{{ c.nome }} <span>{{ c.libri|length }}</span></button>{% endfor %}
-  </div>
   </div>
   {% for c in dati.collane %}
   <p class="avviso descrizione-collana" data-per="{{ c.slug }}" hidden><strong>{{ c.nome }}</strong>{% if c.direzione %}, direzione {{ c.direzione }}{% endif %}. {{ c.descrizione }} <a class="collegamento" href="collane/{{ c.slug }}.html">Pagina della collana</a></p>
   {% endfor %}
   <p class="filtri__conto" id="conto" aria-live="polite">{{ dati.libri|length }} libri</p>
-  <ul class="libri libri--elenco" id="elenco">
+  <ul class="libri" id="elenco">
   {% for b in dati.libri %}{{ scheda_breve(b, radice) }}{% endfor %}
   </ul>
   <div id="vuoto" class="avviso" hidden>
     <p>Nessun libro trovato. Prova con un'altra parola o <button type="button" class="collegamento" id="azzera">togli i filtri</button>. Se cerchi un titolo che non vedi, scrivici: {{ rivela("mail") }}.</p>
+  </div>
+  </div>
   </div>
 </div>
 {% endblock %}

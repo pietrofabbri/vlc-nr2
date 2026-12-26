@@ -7,7 +7,7 @@
   <h1>Le collane</h1>
   <ul class="collane">
   {% for c in dati.collane %}
-    <li style="--h: {{ c.tinta }}"><a class="collegamento" href="collane/{{ c.slug }}.html">{{ c.nome }}</a><p>{% if c.direzione %}Direzione: {{ c.direzione }}<br>{% endif %}{{ c.libri|length }} libri</p></li>
+    <li style="--tela: {{ c.tela[0] }}"><a class="collegamento" href="collane/{{ c.slug }}.html">{{ c.nome }}</a><p>{% if c.direzione %}Direzione: {{ c.direzione }}<br>{% endif %}{{ c.libri|length }} libri</p></li>
   {% endfor %}
   </ul>
 </div>

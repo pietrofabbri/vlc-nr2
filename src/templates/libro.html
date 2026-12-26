@@ -17,7 +17,7 @@
 <div class="pagina pagina--larga">
   <nav class="briciole" aria-label="Percorso"><a href="../libri.html">Libri</a>{% if b.collana %} › <a href="../collane/{{ b.collana.slug }}.html">{{ b.collana.nome }}</a>{% endif %}</nav>
   <div class="scheda">
-    {{ copertina(b, "", "../") }}
+    {{ copertina(b, "", "../", grande=True) }}
     <div>
       <h1 class="scheda__titolo">{{ b.titolo }}</h1>
       {% if b.autori %}<p class="sezione__intro">{{ b.autori }}</p>{% endif %}
@@ -50,7 +50,7 @@
   {% if altri %}
   <section class="altri">
     <h2>Nella stessa collana</h2>
-    <ul class="libri">
+    <ul class="libri libri--collana">
     {% for x in altri %}{{ scheda_breve(x, radice) }}{% endfor %}
     </ul>
     <p style="margin-top:1rem"><a class="collegamento" href="../collane/{{ b.collana.slug }}.html">Tutta la collana {{ b.collana.nome }}</a></p>

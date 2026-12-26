@@ -36,6 +36,7 @@ Il titolare ha compilato la pagina decisionale del sito della casa editrice (92 
 
 - **Testi e foto** (26 dicembre): parole semplici, frasi brevi, niente slogan; il sito non insiste sui libri universitari e parla anche di saggi, storia locale, narrativa e poesia. La pagina «casa editrice universitaria a Ferrara» diventa «Casa editrice a Ferrara». Foto in `src/data/foto-edizioni.json`: lavori della legatoria dall'archivio, scene di lettura e lavoro da Pexels, mai presentate come nostre.
 - **Nome** (26 dicembre): nei siti si scrive solo «Volta la carta». La denominazione completa dell'impresa resta nelle pagine legali, dove va indicato chi vende e chi tratta i dati.
+- **Grafica** (26 dicembre): via riquadri, angoli tondi, ombre e copertine finte. Campo verde scuro pieno in testata, apertura e piede; un solo carattere, Archivo; in apertura uno scaffale con i dorsi dei libri del catalogo; elenco come nei cataloghi stampati; ogni collana ha il colore di una tela da legatoria (`TELE` in `build.py`). Stili in `src/assets/css/edizioni.css`. Quando arrivano le copertine vere prendono il posto dei dorsi.
 
 ## Alternative considerate
 

@@ -8,7 +8,8 @@
 {% if staging %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="icon" href="{{ radice }}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{ radice }}assets/css/site.css">
-{% block head %}{% endblock %}
+{% if sito.slug == "edizioni" %}<link rel="stylesheet" href="{{ radice }}assets/css/edizioni.css">
+{% endif %}{% block head %}{% endblock %}
 </head>
 <body>
 <a class="salta" href="#contenuto">Vai al contenuto</a>
@@ -21,7 +22,7 @@
       <span class="marchio__firma">{{ sito.firma }}</span>
     </a>
     {% if sito.slug == "edizioni" %}
-    {% if pagina not in ("libri", "index") %}{# lì la ricerca è già nella pagina #}
+    {% if pagina not in ("libri", "index", "carrello", "checkout") %}{# lì la ricerca è già nella pagina #}
     <form class="cerca-testata" action="{{ radice }}libri.html" role="search" data-indice="{{ radice }}assets/libri.json" data-libri="{{ radice }}libri/">
       <label for="cerca-testata" class="visivo-nascosto">Cerca un libro</label>
       <input type="search" id="cerca-testata" name="q" placeholder="Cerca un libro: titolo o autore" autocomplete="off" aria-controls="cerca-esiti">
