@@ -1,5 +1,5 @@
 // Carrello della casa editrice: i libri restano nel browser di chi visita (localStorage), niente server.
-// Il modulo di carrello.html prepara l'email dell'ordine (richiesta.js) finché il pagamento online non è collegato.
+// Il modulo di checkout.html prepara l'email dell'ordine (richiesta.js) finché il pagamento online non è collegato.
 (function () {
   var CHIAVE = "vlc-carrello";
   function leggi() { try { return JSON.parse(localStorage.getItem(CHIAVE)) || []; } catch (e) { return []; } }
@@ -20,33 +20,41 @@
     });
   });
 
-  var form = document.querySelector("form[data-carrello]");
-  if (form) {
-    var elenco = form.querySelector("[data-righe]");
+  // Stesso codice per carrello.html (copie modificabili) e checkout.html (dati, consegna, pagamento)
+  var zona = document.querySelector("[data-carrello]");
+  if (zona) {
+    var cassa = zona.tagName === "FORM", elenco = zona.querySelector("[data-righe]");
+    var totaliCassa = function (righe, somma) {
+      var scelta = zona.querySelector("[name=consegna]:checked"), costo = scelta.dataset.costo, max = Number(scelta.dataset.costoMax || 0), id = scelta.dataset.id;
+      zona.querySelectorAll("[data-blocco]").forEach(function (b) { b.hidden = b.dataset.blocco.split(" ").indexOf(id) < 0; });
+      zona.querySelector("[data-fattura]").hidden = !zona.querySelector("[name=fattura]").checked;
+      // I campi con data-serve sono obbligatori solo quando si vedono
+      zona.querySelectorAll("[data-serve]").forEach(function (c) { c.required = !c.closest("[hidden]"); });
+      zona.querySelector("[name=telefono]").required = id !== "ritiro"; // serve al corriere
+      zona.querySelector("[data-tel-nota]").textContent = id === "ritiro" ? "(facoltativo)" : "(per il corriere)";
+      zona.querySelector("[data-consegna]").textContent = costo === "" ? "da confermare" : max ? "da " + euro(Number(costo)) + " a " + euro(max) : Number(costo) ? euro(Number(costo)) : "gratuita";
+      var totale = max ? "da " + euro(somma + Number(costo)) + " a " + euro(somma + max) : euro(somma + Number(costo || 0)) + (costo === "" ? " più spedizione" : "");
+      zona.querySelector("[data-totale]").textContent = totale;
+      zona.dataset.righe = righe.map(function (r) { return r.copie + " × " + r.titolo + " (ISBN " + r.isbn + "), " + euro(r.prezzo * r.copie); }).join("\n") + "\nTotale: " + totale;
+      zona.querySelector(".richiesta__pronta").hidden = true; // l'email già preparata non vale più
+    };
     var aggiorna = function () {
-      var righe = leggi();
-      form.hidden = !righe.length;
+      var righe = leggi(), somma = righe.reduce(function (s, r) { return s + r.copie * r.prezzo; }, 0);
+      zona.hidden = !righe.length;
       document.querySelector("[data-vuoto]").hidden = righe.length > 0;
-      var somma = righe.reduce(function (s, r) { return s + r.copie * r.prezzo; }, 0);
-      var scelta = form.querySelector("[name=consegna]:checked"), costo = scelta.dataset.costo, max = Number(scelta.dataset.costoMax || 0);
-      var spedire = scelta !== form.querySelector("[name=consegna]");
-      var blocco = form.querySelector("[data-spedizione]");
-      blocco.hidden = !spedire;
-      blocco.querySelector("textarea").required = spedire;
-      form.querySelector("[data-somma]").textContent = euro(somma);
-      form.querySelector("[data-consegna]").textContent = costo === "" ? "da confermare" : max ? "da " + euro(Number(costo)) + " a " + euro(max) : Number(costo) ? euro(Number(costo)) : "gratuita";
-      form.querySelector("[data-totale]").textContent = max ? "da " + euro(somma + Number(costo)) + " a " + euro(somma + max) : euro(somma + Number(costo || 0)) + (costo === "" ? " più spedizione" : "");
-      form.dataset.righe = righe.map(function (r) { return r.copie + " × " + r.titolo + " (ISBN " + r.isbn + "), " + euro(r.prezzo * r.copie); }).join("\n") +
-        "\nTotale: " + form.querySelector("[data-totale]").textContent;
-      form.querySelector(".richiesta__pronta").hidden = true; // l'email già preparata non vale più
+      zona.querySelector("[data-somma]").textContent = euro(somma);
+      if (cassa && righe.length) totaliCassa(righe, somma);
     };
     var disegna = function () {
       elenco.textContent = "";
       leggi().forEach(function (r) {
-        var li = document.createElement("li"), a = document.createElement("a"), n = document.createElement("input"), p = document.createElement("span"), x = document.createElement("button");
-        a.href = "libri/" + r.isbn + ".html"; a.textContent = r.titolo;
-        n.type = "number"; n.min = 1; n.max = 200; n.value = r.copie; n.required = true; n.setAttribute("aria-label", "Copie di " + r.titolo);
+        var li = document.createElement("li"), a = document.createElement(cassa ? "span" : "a"), p = document.createElement("span");
+        a.textContent = cassa ? r.copie + " × " + r.titolo : r.titolo;
         p.textContent = euro(r.prezzo * r.copie);
+        if (cassa) { li.append(a, p); elenco.appendChild(li); return; }
+        a.href = "libri/" + r.isbn + ".html";
+        var n = document.createElement("input"), x = document.createElement("button");
+        n.type = "number"; n.min = 1; n.max = 200; n.value = r.copie; n.required = true; n.setAttribute("aria-label", "Copie di " + r.titolo);
         x.type = "button"; x.className = "rivela"; x.textContent = "Togli"; x.setAttribute("aria-label", "Togli " + r.titolo);
         n.addEventListener("input", function () {
           var v = parseInt(n.value, 10);
@@ -60,7 +68,10 @@
       });
       aggiorna();
     };
-    form.addEventListener("change", aggiorna);
+    zona.addEventListener("change", aggiorna);
+    // Tornando indietro o cambiando il carrello in un'altra scheda, l'elenco si rilegge
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { disegna(); conta(); } });
+    window.addEventListener("storage", function (e) { if (e.key === CHIAVE) { disegna(); conta(); } });
     disegna();
   }
   conta();

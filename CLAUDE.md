@@ -12,9 +12,10 @@ Ambiente di prova dei siti di Volta la carta (decisione 0004): portale + casa ed
 
 - La casa editrice dà del **tu** (`"tono": "tu"` in `siti.json`), come le tesi; bottega ed enti danno del **lei** (decisione 0013).
 - Non citare i siti attuali: si collegano solo i siti di prova (`vai()` in `build.py`).
-- **Carrello solo per i libri** (decisione 0014): finché il pagamento online non è collegato prepara un'email. Negozio e preventivi restano senza carrello (decisione 0002).
+- **Carrello solo per i libri** (decisione 0014): porta alla cassa (`checkout.html`), che prepara un'email finché il pagamento online non è collegato. Negozio e preventivi restano senza carrello (decisione 0002).
 - Casa editrice: niente vendite fuori dall'Unione europea; il link «Recedere dal contratto qui» resta visibile in ogni pagina. Dati in `libri-extra.json` (adottati, più richiesti, esauriti, anteprime, accesso aperto) e `ordini.json` (consegna, prezzi di partenza).
 - Casa editrice, testi: parole semplici, niente slogan, non insistere sui libri universitari. Foto in `foto-edizioni.json`: quelle con «autore» sono da raccolte libere e non si presentano come lavori o locali nostri.
+- Nei siti si scrive solo «Volta la carta» (`bottega.nome`); `ragione_sociale` solo nelle pagine legali.
 - Telefono ed email mai in chiaro: si usa `rivela(...)` nei template.
 - Fuori dall'Unione europea dazi e tasse sono a carico di chi riceve: va detto dove si parla di spedizioni.
 - Ogni attività sta nel suo sito: niente pagine della bottega nel sito della casa editrice e viceversa.

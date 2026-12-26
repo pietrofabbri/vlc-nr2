@@ -7,15 +7,15 @@
   <h1>Come ordinare</h1>
   <ol class="passi">
     <li><strong>Trova il libro</strong> e premi «Ordina».</li>
-    <li><strong>Apri il carrello</strong>: scegli le copie e se ritirare in bottega o ricevere a casa.</li>
-    <li><strong>Controlla il totale</strong>, spedizione compresa, prima di pagare.</li>
+    <li><strong>Apri il carrello</strong>: controlla i titoli e quante copie vuoi.</li>
+    <li><strong>Vai alla cassa</strong>: scrivi i tuoi dati, scegli se ritirare o ricevere a casa e come pagare.</li>
     <li><strong>Ritira o ricevi</strong> i tuoi libri.</li>
   </ol>
 
   {{ foto("pacco") }}
 
   <h2>Domande frequenti</h2>
-  <details class="domanda"><summary>Come pago?</summary><p>{% if dati.ordini.pagamento_attivo %}Online, al termine dell'ordine, su una pagina di pagamento protetta.{% else %}Per ora il carrello prepara un'email con il tuo ordine. Ti rispondiamo con il totale e ti diciamo come pagare.{% endif %}</p></details>
+  <details class="domanda"><summary>Come pago?</summary><p>{% if dati.ordini.pagamento_attivo %}Alla cassa, con carta, Apple Pay, Google Pay o PayPal, su una pagina di pagamento protetta.{% else %}Per ora la cassa prepara un'email con il tuo ordine. Ti rispondiamo con il totale e ti diciamo come pagare.{% endif %}</p></details>
   <details class="domanda"><summary>Quanto costa la spedizione?</summary><p>{% for c in dati.ordini.consegna %}{{ c.nome }}: {{ c|costo }}{% if not loop.last %}. {% endif %}{% endfor %}. Prima di pagare ti confermiamo l'importo esatto.</p></details>
   <details class="domanda"><summary>Come ricevo il libro?</summary><p>Lo ritiri in {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }} ({{ dati.bottega.orari }}), oppure lo spediamo all'indirizzo che indichi.</p></details>
   <details class="domanda"><summary>Spedite all'estero?</summary><p>Spediamo in Italia e nell'Unione europea. Fuori dall'Unione europea non vendiamo.</p></details>

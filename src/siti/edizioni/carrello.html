@@ -1,34 +1,18 @@
 {% extends "base.html" %}
-{% from "macro.html" import pronta with context %}
 {% block titolo %}Carrello · Volta la carta edizioni{% endblock %}
 {% block descrizione %}I libri che stai ordinando da Volta la carta edizioni.{% endblock %}
 {% block contenuto %}
-<div class="pagina pagina--media" id="carrello">
+<div class="pagina pagina--media">
   <h1>Il tuo carrello</h1>
   <div data-vuoto>
     <p class="sezione__intro">Il carrello è vuoto.</p>
     <p><a class="bottone" href="libri.html">Cerca un libro</a></p>
   </div>
-  <form class="richiesta" data-richiesta data-carrello hidden data-v="{{ cifrato }}" data-oggetto="Ordine di libri" data-intro="Buongiorno, vorrei ordinare questi libri.">
+  <div class="richiesta" data-carrello hidden>
     <ul class="righe" data-righe></ul>
-    <fieldset class="richiesta__scelta">
-      <legend>Come ricevi i libri</legend>
-      {% for c in dati.ordini.consegna %}
-      <label><input type="radio" name="consegna" value="{{ c.nome }}" data-etichetta="Consegna" data-costo="{{ '' if c.prezzo is none else c.prezzo }}" data-costo-max="{{ c.prezzo_max or '' }}"{% if loop.first %} checked{% endif %}> {{ c.nome }} · {{ c|costo }}</label>
-      {% endfor %}
-    </fieldset>
-    <dl class="totali" aria-live="polite"><dt>Libri</dt><dd data-somma></dd><dt>Consegna</dt><dd data-consegna></dd><dt>Totale</dt><dd><strong data-totale></strong></dd></dl>
-    <div class="richiesta__campi">
-      <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Nome" required></label>
-      <div data-spedizione hidden>
-        <label>Indirizzo di spedizione<textarea name="indirizzo" rows="3" autocomplete="street-address" placeholder="Via, numero, CAP, città, Paese" data-etichetta="Indirizzo di spedizione"></textarea></label>
-      </div>
-      <label class="richiesta__largo"><span>Note <span class="facoltativo">(facoltative)</span></span><textarea name="note" rows="2" data-etichetta="Note"></textarea></label>
-    </div>
-    <p class="richiesta__aiuto">Per ora il sito prepara un'email con il tuo ordine. Ti rispondiamo con il totale e ti diciamo come pagare. Hai 14 giorni dalla consegna per <a href="recesso.html">recedere</a>. <a href="condizioni.html">Condizioni di vendita</a></p>
-    <button type="submit" class="bottone">Prepara l'ordine</button>
-    {{ pronta() }}
-  </form>
+    <dl class="totali" aria-live="polite"><dt>Totale dei libri</dt><dd><strong data-somma></strong></dd></dl>
+    <p class="richiesta__aiuto">{% for c in dati.ordini.consegna %}{{ c.nome }}: {{ c|costo }}. {% endfor %}</p>
+    <p class="azioni"><a class="bottone" href="checkout.html">Vai alla cassa</a> <a class="collegamento" href="libri.html">Continua a cercare</a></p>
+  </div>
 </div>
 {% endblock %}
-{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

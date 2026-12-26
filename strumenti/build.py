@@ -169,7 +169,7 @@ def robots(staging: bool, base: str = "") -> str:
     return testo + (f"\nSitemap: {base}sitemap.xml\n" if base else "")
 
 
-NON_INDICIZZATE = ("carrello.html", "senza-rete.html", "404.html")
+NON_INDICIZZATE = ("carrello.html", "checkout.html", "senza-rete.html", "404.html")
 
 
 def rifinisci_edizioni(out: Path, base: str, staging: bool) -> None:

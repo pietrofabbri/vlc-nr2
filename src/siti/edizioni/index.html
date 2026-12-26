@@ -3,12 +3,12 @@
 {% block titolo %}Volta la carta edizioni · casa editrice a Ferrara{% endblock %}
 {% block descrizione %}Casa editrice di Ferrara. Nel catalogo ci sono {{ dati.libri|length }} libri: educazione, saggi, storia locale, narrativa e poesia. Si ordinano online o si ritirano in bottega.{% endblock %}
 {% block head %}
-<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Organization", "name": "Volta la carta edizioni", "legalName": dati.bottega.ragione_sociale, "foundingDate": "2013", "address": {"@type": "PostalAddress", "streetAddress": dati.bottega.indirizzo, "postalCode": "44121", "addressLocality": "Ferrara", "addressCountry": "IT"}}|tojson }}</script>
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Organization", "name": "Volta la carta edizioni", "foundingDate": "2013", "address": {"@type": "PostalAddress", "streetAddress": dati.bottega.indirizzo, "postalCode": "44121", "addressLocality": "Ferrara", "addressCountry": "IT"}}|tojson }}</script>
 {% endblock %}
 {% block contenuto %}
 <section class="apertura apertura--foto">
   <div>
-    <h1>Libri pubblicati a Ferrara</h1>
+    <h1>I libri di Volta la carta</h1>
     <p class="apertura__sotto">Siamo una casa editrice e una legatoria. Pubblichiamo libri sull'educazione, saggi, storia locale, narrativa e poesia.</p>
     <form class="cerca-home" action="libri.html" role="search">
       <label for="q" class="visivo-nascosto">Cerca un libro</label>

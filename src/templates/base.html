@@ -28,7 +28,7 @@
       <div class="cerca-testata__esiti" id="cerca-esiti" aria-live="polite" hidden></div>
     </form>
     {% endif %}
-    <a class="carrello-link" href="{{ radice }}carrello.html"{% if pagina == "carrello" %} aria-current="page"{% endif %}>Carrello <span data-carrello-conto hidden></span></a>
+    <a class="carrello-link" href="{{ radice }}carrello.html"{% if pagina in ("carrello", "checkout") %} aria-current="page"{% endif %}>Carrello <span data-carrello-conto hidden></span></a>
     {% endif %}
     {% if sito.menu %}
     <nav class="menu" aria-label="Principale">
@@ -46,7 +46,7 @@
   <div class="piede__in">
     <div>
       <p class="piede__marchio">{{ sito.marchio }}</p>
-      <p>{{ dati.bottega.ragione_sociale }}<br>{{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}<br>P.IVA {{ dati.bottega.piva }}</p>
+      <p>{{ dati.bottega.nome }}<br>{{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}<br>P.IVA {{ dati.bottega.piva }}</p>
     </div>
     <div>
       <p>Telefono: {{ rivela("tel") }}<br>Email: {{ rivela("mail") }}<br>Orari: {{ dati.bottega.orari }}</p>

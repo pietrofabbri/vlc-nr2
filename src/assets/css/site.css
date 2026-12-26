@@ -462,3 +462,22 @@ html[data-sito="edizioni"] { --display: var(--body); --paper: #FFFFFF; --surface
   .tris { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tris .foto:first-child { grid-column: 1 / -1; }
 }
+
+/* Cassa (checkout.html): dati a sinistra, ordine a destra */
+.cassa { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.cassa .richiesta { margin: 0; }
+.cassa__dati { display: grid; gap: 1.25rem; min-width: 0; }
+.cassa fieldset { min-width: 0; }
+.cassa fieldset > legend { float: left; width: 100%; font-weight: 650; font-size: 1.2rem; margin-bottom: 1rem; padding: 0; }
+.cassa fieldset > legend + * { clear: both; }
+.cassa [hidden] { display: none; }
+.cassa .richiesta__campi:last-child, .cassa .richiesta__scelta:last-child { margin-bottom: 0; }
+.cassa input[type="tel"] { font: inherit; font-weight: 400; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; }
+.cassa .richiesta__scelta label { min-height: 2.75rem; }
+.cassa__costo { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.cassa__riepilogo { position: sticky; top: 1rem; }
+.cassa__riepilogo .bottone[type="submit"] { width: 100%; }
+.cassa__riepilogo .richiesta__aiuto { margin-top: 1rem; }
+.pagina .righe--ferme li { grid-template-columns: minmax(0, 1fr) auto; }
+@media (max-width: 860px) { .cassa { grid-template-columns: minmax(0, 1fr); } .cassa__riepilogo { position: static; } }
+.righe--ferme span:first-child { text-align: left; }
