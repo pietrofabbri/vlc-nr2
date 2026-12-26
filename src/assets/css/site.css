@@ -481,3 +481,4 @@ html[data-sito="edizioni"] { --display: var(--body); --paper: #FFFFFF; --surface
 .pagina .righe--ferme li { grid-template-columns: minmax(0, 1fr) auto; }
 @media (max-width: 860px) { .cassa { grid-template-columns: minmax(0, 1fr); } .cassa__riepilogo { position: static; } }
 .righe--ferme span:first-child { text-align: left; }
+.intero { white-space: nowrap; }
