@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block titolo %}Dati dell'impresa e del produttore · Volta la carta{% endblock %}
-{% block descrizione %}Ragione sociale, sede, partita IVA e dati del produttore di Volta la carta di Fabbri Claudio, Ferrara.{% endblock %}
+{% block descrizione %}Ragione sociale, sede, partita IVA e dati del produttore di Volta la carta, Ferrara.{% endblock %}
 {% block contenuto %}
 {% set b, f = dati.bottega, dati.documenti.fiscali %}
 <div class="pagina">
@@ -16,6 +16,6 @@
     <dt>Telefono</dt><dd>{{ rivela("tel") }}</dd>
   </dl>
   <h2 id="produttore">Dati del produttore</h2>
-  <p>Gli articoli realizzati nel nostro laboratorio sono prodotti da {{ b.ragione_sociale }}, {{ b.indirizzo }}, {{ b.cap_citta }}. Per domande sulla sicurezza di un prodotto scrivici: {{ rivela("mail") }}.</p>
+  <p>Gli articoli realizzati nel nostro laboratorio sono prodotti da {{ b.nome }}, {{ b.indirizzo }}, {{ b.cap_citta }}. Per domande sulla sicurezza di un prodotto scrivici: {{ rivela("mail") }}.</p>
 </div>
 {% endblock %}

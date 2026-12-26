@@ -31,11 +31,11 @@ def _pdf(percorso: Path, titolo: str, blocchi: list, bottega: dict) -> None:
         tela.line(20 * mm, 17 * mm, 190 * mm, 17 * mm)
         tela.setFont("Helvetica", 8.5)
         tela.setFillColor(GRIGIO)
-        tela.drawString(20 * mm, 12 * mm, f"{bottega['ragione_sociale']} · {bottega['indirizzo']}, {bottega['cap_citta']} · P.IVA {bottega['piva']}")
+        tela.drawString(20 * mm, 12 * mm, f"{bottega['nome']} · {bottega['indirizzo']}, {bottega['cap_citta']} · P.IVA {bottega['piva']}")
         tela.restoreState()
 
     doc = SimpleDocTemplate(str(percorso), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
-                            bottomMargin=24 * mm, title=titolo, author=bottega["ragione_sociale"], lang="it", invariant=1)
+                            bottomMargin=24 * mm, title=titolo, author=bottega["nome"], lang="it", invariant=1)
     doc.build([Paragraph(titolo, H1), *blocchi], onFirstPage=piede, onLaterPages=piede)
 
 

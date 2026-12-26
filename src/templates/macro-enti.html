@@ -136,7 +136,7 @@
 
 {% macro strutturati(titolo, briciole=[], faq=[], servizio=none) %}
 {% set b = dati.bottega %}
-{% set org = {"@type": ["Organization", "LocalBusiness"], "@id": base ~ "#bottega", "name": "Volta la carta", "legalName": b.ragione_sociale, "vatID": "IT" ~ b.piva, "foundingDate": b.dal|string,
+{% set org = {"@type": ["Organization", "LocalBusiness"], "@id": base ~ "#bottega", "name": b.nome, "vatID": "IT" ~ b.piva, "foundingDate": b.dal|string,
   "address": {"@type": "PostalAddress", "streetAddress": b.indirizzo, "postalCode": b.cap_citta[:5], "addressLocality": "Ferrara", "addressRegion": "FE", "addressCountry": "IT"},
   "openingHours": b.orari_schema, "areaServed": "IT"} %}
 {% if base %}{% set _ = org.update({"url": base}) %}{% endif %}

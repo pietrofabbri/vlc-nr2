@@ -13,6 +13,7 @@ Ambiente di prova dei siti di Volta la carta (decisione 0004): portale + casa ed
 - Enti e aziende: si dà del **tu**, seconda persona singolare, o si usa l'infinito (decisione 0011); lo stesso nel pannello e nelle tesi (rt2). Casa editrice e bottega danno ancora del **lei**: nei file condivisi (`base.html`, `macro.html`, `richiesta.js`, `contatti.js`) solo forme neutre.
 - Non citare i siti attuali: si collegano solo i siti di prova (`vai()` in `build.py`).
 - **Niente carrello**: libri, negozio e preventivi passano da moduli che preparano l'email (decisione 0002).
+- Nome: «Volta la carta» (`bottega.nome`). `bottega.ragione_sociale` solo in pagine legali e documenti per gli uffici acquisti (decisione 0017).
 - Telefono ed email mai in chiaro: si usa `rivela(...)` nei template.
 - Fuori dall'Unione europea dazi e tasse sono a carico di chi riceve: va detto dove si parla di spedizioni.
 - Ogni attività sta nel suo sito: niente pagine della bottega nel sito della casa editrice e viceversa.
