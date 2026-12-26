@@ -1,23 +1,50 @@
 {% extends "base.html" %}
-{% block titolo %}Come ordinare · Volta la carta{% endblock %}
-{% block descrizione %}I libri si ordinano per email: rispondiamo con totale, tempi e modalità di pagamento. Ritiro gratuito a Ferrara o spedizione.{% endblock %}
+{% from "macro.html" import pronta, foto with context %}
+{% block titolo %}Come ordinare · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Come ordinare i libri di Volta la carta edizioni. Si ritirano gratis a Ferrara o si ricevono a casa, in Italia e nell'Unione europea.{% endblock %}
 {% block contenuto %}
 <div class="pagina">
-  <h1>Come ordinare</h1>
-  <p class="sezione__intro">I libri si ordinano per email. Non c'è un carrello: ci scrive, le rispondiamo noi.</p>
-  <ol class="passi">
-    <li><strong>Ci scrive</strong> cosa desidera, quante copie e se vuole ritirare in sede o ricevere a casa. Nella scheda di ogni libro un breve modulo prepara l'email per lei.</li>
-    <li><strong>Le rispondiamo</strong> con disponibilità, totale, spedizione e modalità di pagamento.</li>
-    <li><strong>Conferma e paga</strong>; prepariamo l'ordine.</li>
-    <li><strong>Ritira o riceve</strong>: ritiro gratuito in via Voltapaletto 25, oppure spedizione.</li>
+  <div class="con-foto">
+    <div>
+      <h1>Come ordinare</h1>
+      <p class="sezione__intro">I libri si ordinano dal sito. Puoi ritirarli in bottega o riceverli a casa.</p>
+      <p class="azioni"><a class="bottone" href="libri.html">Vai ai libri</a></p>
+    </div>
+    {{ foto("pacco") }}
+  </div>
+
+  <h2>I passaggi</h2>
+  <ol class="schema schema--fila">
+    <li>Scegli il libro e premi «Ordina»</li>
+    <li>Controlla titoli e copie nel carrello</li>
+    <li>Alla cassa scrivi i dati e scegli la consegna</li>
+    <li>Ritira i libri o aspetta il pacco</li>
   </ol>
 
-  <h2>Spedizioni</h2>
-  <p>In Italia spediamo con corriere o posta; il costo è indicato nella nostra risposta, prima di pagare.</p>
-  <p><strong>Fuori dall'Unione europea</strong> il pacco passa la dogana del Paese di arrivo: dazi, IVA di importazione e spese di sdoganamento sono a carico di chi riceve e si pagano al corriere o alla dogana. Non sono compresi nel nostro prezzo e non dipendono da noi.</p>
+  <h2>Consegna</h2>
+  <table class="tabella">
+    <thead><tr><th scope="col">Come</th><th scope="col">Costo</th></tr></thead>
+    <tbody>{% for c in dati.ordini.consegna %}<tr><th scope="row">{{ c.nome }}</th><td>{{ c|costo }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p>Prima di pagare ti confermiamo l'importo esatto. Fuori dall'Unione europea non vendiamo. La bottega è in {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}, aperta {{ dati.bottega.orari }}.</p>
 
-  <h2>Librerie e biblioteche</h2>
-  <p>Se è una libreria, una biblioteca o un ente, ci scriva per le condizioni: {{ rivela("mail") }}.</p>
+  <h2>Pagamento</h2>
+  <p>{% if dati.ordini.pagamento_attivo %}Alla cassa, con carta, Apple Pay, Google Pay o PayPal, su una pagina di pagamento protetta.{% else %}Per ora la cassa prepara un'email con il tuo ordine. Ti rispondiamo con il totale e ti diciamo come pagare.{% endif %}</p>
 
+  <h2>Restituzione</h2>
+  <p>Puoi restituire un libro entro 14 giorni dalla consegna. Condizioni e modulo sono nella pagina <a href="recesso.html">Recedere dal contratto qui</a>.</p>
+
+  <h2 id="librerie">Librerie e biblioteche</h2>
+  <p>Non abbiamo un distributore: librerie e biblioteche ordinano direttamente a noi. Scrivici titoli e copie e ti rispondiamo con disponibilità e prezzo. Per le librerie c'è uno sconto.</p>
+  <form class="richiesta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Ordine da libreria o biblioteca" data-intro="Buongiorno, vorremmo ordinare i seguenti libri.">
+    <div class="richiesta__campi">
+      <label>Libreria o biblioteca<input type="text" name="ente" autocomplete="organization" data-etichetta="Libreria o biblioteca" required></label>
+      <label>Città<input type="text" name="citta" autocomplete="address-level2" data-etichetta="Città" required></label>
+      <label class="richiesta__largo">Titoli o ISBN, con le copie<textarea name="titoli" rows="4" data-etichetta="Libri" required></textarea></label>
+    </div>
+    <button type="submit" class="bottone">Prepara l'email</button>
+    {{ pronta() }}
+  </form>
 </div>
 {% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

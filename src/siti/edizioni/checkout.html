@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
+{% set attivo = dati.ordini.pagamento_attivo %}
+{% block titolo %}Cassa · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Dati, consegna e pagamento dell'ordine a Volta la carta edizioni.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--larga">
+  <p><a class="collegamento" href="carrello.html">Torna al carrello</a></p>
+  <h1>Cassa</h1>
+  <div data-vuoto>
+    <p class="sezione__intro">Il carrello è vuoto.</p>
+    <p><a class="bottone" href="libri.html">Cerca un libro</a></p>
+  </div>
+  <form class="cassa" data-richiesta data-carrello hidden data-v="{{ cifrato }}" data-oggetto="Ordine di libri" data-intro="Buongiorno, vorrei ordinare questi libri.">
+    <div class="cassa__dati">
+      <fieldset class="richiesta">
+        <legend>1. I tuoi dati</legend>
+        <div class="richiesta__campi">
+          <label class="richiesta__largo">Nome e cognome<input type="text" name="nome" autocomplete="name" maxlength="100" data-etichetta="Nome" required></label>
+          <label>Email<input type="email" name="email" autocomplete="email" maxlength="200" data-etichetta="Email" required></label>
+          <label><span>Telefono <span class="facoltativo" data-tel-nota>(facoltativo)</span></span><input type="tel" name="telefono" autocomplete="tel" maxlength="30" data-etichetta="Telefono"></label>
+        </div>
+      </fieldset>
+      <fieldset class="richiesta">
+        <legend>2. Consegna</legend>
+        <div class="richiesta__scelta">
+          {% for c in dati.ordini.consegna %}
+          <label><input type="radio" name="consegna" value="{{ c.nome }}" data-id="{{ c.id }}" data-etichetta="Consegna" data-costo="{{ '' if c.prezzo is none else c.prezzo }}" data-costo-max="{{ c.prezzo_max or '' }}"{% if loop.first %} checked{% endif %}> <span>{{ c.nome }}</span> <span class="cassa__costo">{{ c|costo }}</span></label>
+          {% endfor %}
+        </div>
+        <p class="richiesta__aiuto" data-blocco="ritiro">{{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}. Orari: {{ dati.bottega.orari }}. Ti scriviamo quando i libri sono pronti.</p>
+        <div class="richiesta__campi" data-blocco="italia ue" hidden>
+          <label class="richiesta__largo">Via e numero civico<input type="text" name="via" autocomplete="address-line1" maxlength="150" data-etichetta="Via" data-serve></label>
+          <label class="richiesta__largo"><span>Scala, interno, presso <span class="facoltativo">(facoltativo)</span></span><input type="text" name="interno" autocomplete="address-line2" maxlength="100" data-etichetta="Scala, interno, presso"></label>
+          <label>CAP<input type="text" name="cap" autocomplete="postal-code" maxlength="10" data-etichetta="CAP" data-serve></label>
+          <label>Città<input type="text" name="citta" autocomplete="address-level2" maxlength="80" data-etichetta="Città" data-serve></label>
+          <label data-blocco="italia">Provincia<input type="text" name="provincia" autocomplete="address-level1" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" title="Due lettere, per esempio FE" placeholder="FE" data-etichetta="Provincia" data-serve></label>
+          <label data-blocco="ue" hidden>Paese<select name="paese" autocomplete="country-name" data-etichetta="Paese" data-serve><option value="">Scegli</option>{% for p in dati.ordini.paesi_ue %}<option>{{ p }}</option>{% endfor %}</select></label>
+        </div>
+      </fieldset>
+      <fieldset class="richiesta">
+        <legend>3. Fattura</legend>
+        <div class="richiesta__scelta"><label><input type="checkbox" name="fattura" data-etichetta="Vuole la fattura"> Mi serve la fattura</label></div>
+        <div class="richiesta__campi" data-fattura hidden>
+          <label>Nome o ragione sociale<input type="text" name="f-nome" autocomplete="organization" maxlength="150" data-etichetta="Fattura a" data-serve></label>
+          <label>Partita IVA o codice fiscale<input type="text" name="f-piva" maxlength="20" data-etichetta="Partita IVA o codice fiscale" data-serve></label>
+          <label class="richiesta__largo">Indirizzo di fatturazione<input type="text" name="f-indirizzo" maxlength="250" data-etichetta="Indirizzo di fatturazione" data-serve></label>
+          <label class="richiesta__largo"><span>Codice destinatario o PEC <span class="facoltativo">(se ce l'hai)</span></span><input type="text" name="f-sdi" maxlength="80" data-etichetta="Codice destinatario o PEC"></label>
+        </div>
+      </fieldset>
+      <fieldset class="richiesta">
+        <legend>4. Pagamento</legend>
+        <div class="richiesta__scelta">
+          {% for m in dati.ordini.pagamento %}
+          <label><input type="radio" name="pagamento" value="{{ m.nome }}" data-etichetta="Pagamento"{% if loop.first %} checked{% endif %}> {{ m.nome }}</label>
+          {% endfor %}
+        </div>
+        <p class="richiesta__aiuto">{% if attivo %}Paghi su una pagina protetta. Noi non vediamo i dati della carta.{% else %}Il pagamento online non è ancora attivo. Per ora l'ordine parte per email: ti rispondiamo con il totale e ti diciamo come pagare.{% endif %}</p>
+      </fieldset>
+    </div>
+    <div class="cassa__riepilogo richiesta">
+      <h2 class="richiesta__h">Il tuo ordine</h2>
+      <ul class="righe righe--ferme" data-righe></ul>
+      <dl class="totali" aria-live="polite"><dt>Libri</dt><dd data-somma></dd><dt>Consegna</dt><dd data-consegna></dd><dt>Totale</dt><dd><strong data-totale></strong></dd></dl>
+      <label><span>Note <span class="facoltativo">(facoltative)</span></span><textarea name="note" rows="2" maxlength="500" data-etichetta="Note"></textarea></label>
+      <p class="richiesta__aiuto">Valgono le <a href="condizioni.html">condizioni di vendita</a>. Hai 14 giorni dalla consegna per <a href="recesso.html">recedere</a>. Come usiamo i tuoi dati: <a href="privacy.html">privacy</a>.</p>
+      <button type="submit" class="bottone">{{ "Ordina e paga" if attivo else "Prepara l'ordine" }}</button>
+      {{ pronta() }}
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

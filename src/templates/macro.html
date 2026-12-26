@@ -1,21 +1,42 @@
-{% macro copertina(b, href="", radice_copertine="") %}
-{% set t = b.collana.tinta if b.collana else 30 %}
+{# Libri della casa editrice. Finché manca la copertina vera (assets/copertine) se ne vede una tipografica, uguale per tutti. #}
+{% macro copertina(b, radice) %}
 {% if b.foto %}
-<a class="libro__copertina libro__copertina--foto" href="{{ href }}" aria-hidden="true" tabindex="-1"><img src="{{ radice_copertine }}assets/{{ b.foto }}" alt="" loading="lazy" width="300" height="450"></a>
+<div class="copertina"><img src="{{ radice }}assets/{{ b.foto }}" alt="" loading="lazy" width="300" height="450"></div>
 {% else %}
-<a class="libro__copertina" style="--h: {{ t }}" href="{{ href }}" aria-hidden="true" tabindex="-1">
-  <span>{{ b.titolo }}</span>
-  <small>{{ b.collana.nome if b.collana else "Volta la carta" }}</small>
-</a>
+<div class="copertina copertina--provvisoria" aria-hidden="true"><span>{{ b.autori }}</span><strong>{{ b.titolo_breve }}</strong><small>Volta la carta</small></div>
 {% endif %}
 {% endmacro %}
 
+{# Libro con la copertina, per la pagina iniziale. #}
+{% macro in_vetrina(b, radice) %}
+<li><a href="{{ radice }}libri/{{ b.isbn }}.html">{{ copertina(b, radice) }}<span class="vetrina__titolo">{{ b.titolo }}</span></a>
+  {% if b.autori %}<p>{{ b.autori }}</p>{% endif %}
+  {% if b.prezzo %}<p class="vetrina__prezzo">{{ b.prezzo|euro }}</p>{% endif %}</li>
+{% endmacro %}
+
+{# Schema dei passaggi tra chi scrive («tu») e la casa editrice («noi»): su due righe da computer, in colonna da telefono. #}
+{% macro come_si_pubblica() %}
+<ol class="schema">
+  {% for chi, che in [
+    ("Tu", "Mandi la proposta"),
+    ("Noi", "Ti diciamo il prezzo entro " ~ dati.ordini.pubblicare.risposta_giorni ~ " giorni"),
+    ("Tu", "Se ti va bene, mandi il testo"),
+    ("Noi", "Prepariamo bozze e copertina"),
+    ("Tu", "Correggi le bozze e le approvi"),
+    ("Noi", "Il libro è pronto in una settimana lavorativa"),
+  ] %}<li class="schema__{{ chi|lower }}"><span>{{ chi }}</span>{{ che }}</li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
 {% macro scheda_breve(b, radice) %}
-<li class="libro" data-collana="{{ b.collana.slug if b.collana else '' }}" data-anno="{{ b.anno or 0 }}" data-prezzo="{{ b.prezzo or 9999 }}" data-titolo="{{ b.titolo|lower }}" data-testo="{{ (b.titolo ~ ' ' ~ b.autori ~ ' ' ~ b.isbn ~ ' ' ~ (b.collana.nome if b.collana else ''))|lower }}">
-  {{ copertina(b, radice ~ "libri/" ~ b.isbn ~ ".html", radice) }}
+<li class="libro" data-collana="{{ b.collana.slug if b.collana else '' }}" data-anno="{{ b.anno or 0 }}" data-adottato="{{ 'si' if b.adottato else '' }}" data-rango="{{ b.rango }}" data-prezzo="{{ b.prezzo or 9999 }}" data-titolo="{{ b.titolo|lower }}" data-testo="{{ (b.titolo ~ ' ' ~ b.autori ~ ' ' ~ b.isbn ~ ' ' ~ (b.collana.nome if b.collana else ''))|lower }}">
+  {% if b.foto %}<img class="libro__miniatura" src="{{ radice }}assets/{{ b.foto }}" alt="" loading="lazy" width="60" height="90">{% endif %}
   <p class="libro__titolo"><a href="{{ radice }}libri/{{ b.isbn }}.html">{{ b.titolo }}</a></p>
   {% if b.autori %}<p class="libro__autori">{{ b.autori }}</p>{% endif %}
-  <p class="libro__meta">{% if b.anno %}{{ b.anno }} · {% endif %}{% if b.prezzo %}<span class="libro__prezzo">{{ b.prezzo|euro }}</span>{% endif %}</p>
+  <p class="libro__collana">{{ b.collana.nome if b.collana }}</p>
+  <p class="libro__anno">{{ b.anno }}</p>
+  <p class="libro__prezzo">{% if b.esaurito %}Esaurito{% elif b.prezzo %}{{ b.prezzo|euro }}{% endif %}</p>
 </li>
 {% endmacro %}
 
@@ -26,13 +47,18 @@
 
 {% macro pronta() %}
 <div class="richiesta__pronta" hidden aria-live="polite">
-  <p class="richiesta__titolo">L'email è pronta. Come preferisce inviarla?</p>
+  <p class="richiesta__titolo">L'email è pronta. Come {{ 'preferisci' if sito.tono == 'tu' else 'preferisce' }} inviarla?</p>
   <div class="azioni">
     <a class="bottone" data-posta href="#">Apri il programma di posta</a>
     <a class="bottone bottone--chiaro" data-gmail href="#" target="_blank" rel="noopener">Apri in Gmail</a>
-    <button type="button" class="bottone bottone--chiaro" data-copia>Copi il testo</button>
+    <button type="button" class="bottone bottone--chiaro" data-copia>{{ 'Copia' if sito.tono == 'tu' else 'Copi' }} il testo</button>
   </div>
   <p class="richiesta__nota">Indirizzo: <strong data-indirizzo></strong></p>
   <details class="richiesta__dettaglio"><summary>Vedi il testo</summary><pre data-anteprima></pre></details>
 </div>
+{% endmacro %}
+
+{# Foto del sito della casa editrice (src/data/foto-edizioni.json). Con una didascalia il testo alternativo resta. #}
+{% macro foto(nome, didascalia="", subito=False) %}
+<figure class="foto"><img src="{{ radice }}assets/edizioni/{{ nome }}-700.webp" srcset="{{ radice }}assets/edizioni/{{ nome }}-700.webp 700w, {{ radice }}assets/edizioni/{{ nome }}-1400.webp 1400w" sizes="(max-width: 760px) 100vw, 640px" width="1400" height="933" alt="{{ dati.foto_edizioni[nome].testo }}"{% if subito %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% if didascalia %}<figcaption>{{ didascalia }}</figcaption>{% endif %}</figure>
 {% endmacro %}

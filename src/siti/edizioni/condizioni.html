@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titolo %}Condizioni di vendita · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Condizioni di vendita dei libri di Volta la carta edizioni: ordini, prezzi, consegna, recesso e garanzia.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Condizioni di vendita</h1>
+  {% if staging %}<p class="avviso">Bozza da completare e far verificare al titolare prima della pubblicazione.</p>{% endif %}
+  <h2>Chi vende</h2>
+  <p>{{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}. P.IVA {{ dati.bottega.piva }}. Telefono: {{ rivela("tel") }}. Email: {{ rivela("mail") }}.</p>
+  <h2>Prezzi e pagamento</h2>
+  <p>I prezzi dei libri sono in euro. Ti confermiamo il costo di consegna e il totale prima del pagamento.</p>
+  <h2>Consegna</h2>
+  <p>Ritiro gratuito in bottega oppure spedizione in Italia o nell'Unione europea. {% for c in dati.ordini.consegna if c.prezzo %}{{ c.nome }}: {{ c|costo }}. {% endfor %}L'importo esatto ti viene confermato prima del pagamento. Non vendiamo fuori dall'Unione europea.</p>
+  <h2>Recesso</h2>
+  <p>Hai 14 giorni dalla consegna per cambiare idea: <a class="collegamento" href="recesso.html">Recedere dal contratto qui</a>. I prodotti fatti su misura o personalizzati sono esclusi dal recesso.</p>
+  <h2>Garanzia legale</h2>
+  <p>Se un libro arriva difettoso, vale la garanzia legale di conformità di due anni dalla consegna: scrivici e troviamo il rimedio.</p>
+</div>
+{% endblock %}

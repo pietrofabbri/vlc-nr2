@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titolo %}Sei senza rete · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Pagina mostrata quando manca il collegamento a internet.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Sei senza rete</h1>
+  <p class="sezione__intro">Questa pagina non è salvata sul tuo dispositivo. Riprova quando torna il collegamento.</p>
+  <p>Intanto puoi consultare <a class="collegamento" href="{{ radice }}libri.html">il catalogo</a>, <a class="collegamento" href="{{ radice }}come-ordinare.html">come ordinare</a> e i libri che hai già aperto.</p>
+</div>
+{% endblock %}

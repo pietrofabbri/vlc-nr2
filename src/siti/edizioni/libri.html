@@ -1,30 +1,37 @@
 {% extends "base.html" %}
 {% from "macro.html" import scheda_breve with context %}
 {% block titolo %}Libri · Volta la carta edizioni{% endblock %}
-{% block descrizione %}Il catalogo di Volta la carta edizioni: {{ dati.libri|length }} libri di pedagogia, scienze dell'educazione, manuali universitari e storia locale. Si richiedono per email.{% endblock %}
+{% block descrizione %}Il catalogo di Volta la carta edizioni: {{ dati.libri|length }} libri sull'educazione, saggi, storia locale, narrativa e poesia. Si ordinano online o si ritirano in bottega.{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--larga">
-  <p class="occhiello">Catalogo</p>
   <h1>I libri</h1>
-  <p class="sezione__intro">Apra la scheda di un libro e lo richieda: prepariamo insieme l'email e le rispondiamo con totale, tempi e come pagare. <a class="collegamento" href="come-ordinare.html">Come ordinare</a></p>
 
+  <div class="catalogo">
+  <aside class="catalogo__collane"><h2>Collane</h2>
+  <div class="schede-collane" role="group" aria-label="Collane">
+    <button type="button" class="chip" data-collana="" aria-pressed="true">Tutte</button>
+    {% for c in dati.collane %}<button type="button" class="chip" data-collana="{{ c.slug }}" aria-pressed="false">{{ c.nome }} <span>{{ c.libri|length }}</span></button>{% endfor %}
+  </div>
+  </aside>
+  <div>
   <div class="barra-catalogo">
   <form class="filtri" role="search" onsubmit="return false">
-    <label class="filtri__cerca">Cerca
+    <label class="filtri__cerca">Cerca un libro
       <input type="search" id="cerca" placeholder="Titolo, autore, ISBN o collana" autocomplete="off" aria-keyshortcuts="/">
     </label>
     <label>Ordina
       <select id="ordina">
+        {% if dati.libri_extra.adottati %}<option value="richiesti">I più richiesti</option>{% endif %}
         <option value="recenti">Più recenti</option>
         <option value="titolo">Titolo, dalla A alla Z</option>
         <option value="prezzo">Prezzo, dal più basso</option>
       </select>
     </label>
+    <label>Anno
+      <select id="anno"><option value="">Tutti</option>{% for a in dati.anni|reverse %}<option>{{ a }}</option>{% endfor %}</select>
+    </label>
+    {% if dati.libri_extra.adottati %}<label class="filtri__spunta"><input type="checkbox" id="adottato"> Usato nei corsi</label>{% endif %}
   </form>
-  <div class="schede-collane" role="group" aria-label="Collane">
-    <button type="button" class="chip" data-collana="" aria-pressed="true">Tutte</button>
-    {% for c in dati.collane %}<button type="button" class="chip" data-collana="{{ c.slug }}" aria-pressed="false" style="--h: {{ c.tinta }}">{{ c.nome }} <span>{{ c.libri|length }}</span></button>{% endfor %}
-  </div>
   </div>
   {% for c in dati.collane %}
   <p class="avviso descrizione-collana" data-per="{{ c.slug }}" hidden><strong>{{ c.nome }}</strong>{% if c.direzione %}, direzione {{ c.direzione }}{% endif %}. {{ c.descrizione }} <a class="collegamento" href="collane/{{ c.slug }}.html">Pagina della collana</a></p>
@@ -34,7 +41,9 @@
   {% for b in dati.libri %}{{ scheda_breve(b, radice) }}{% endfor %}
   </ul>
   <div id="vuoto" class="avviso" hidden>
-    <p>Nessun libro trovato. Provi con un'altra parola o <button type="button" class="collegamento" id="azzera">tolga i filtri</button>. Se cerca un titolo che non vede, ci scriva: {{ rivela("mail") }}.</p>
+    <p>Nessun libro trovato. Prova con un'altra parola o <button type="button" class="collegamento" id="azzera">togli i filtri</button>. Se cerchi un titolo che non vedi, scrivici: {{ rivela("mail") }}.</p>
+  </div>
+  </div>
   </div>
 </div>
 {% endblock %}
@@ -45,6 +54,8 @@
   var elenco = document.getElementById("elenco");
   var libri = Array.prototype.slice.call(elenco.querySelectorAll(".libro"));
   var chips = document.querySelectorAll(".chip");
+  var anno = document.getElementById("anno"), adottato = document.getElementById("adottato");
+  var predefinito = ordina.options[0].value;
   var collana = "";
   var semplice = function (s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
   libri.forEach(function (li) { li.dataset.cerca = semplice(li.dataset.testo); });
@@ -52,11 +63,13 @@
   var p = new URLSearchParams(location.search);
   if (p.get("q")) cerca.value = p.get("q");
   if (p.get("collana")) collana = p.get("collana");
+  if (p.get("anno")) anno.value = p.get("anno");
+  if (p.get("adottato") && adottato) adottato.checked = true;
   if (p.get("ordina")) ordina.value = p.get("ordina");
 
   function aggiornaIndirizzo() {
     var u = new URL(location.href);
-    [["q", cerca.value.trim()], ["collana", collana], ["ordina", ordina.value === "recenti" ? "" : ordina.value]].forEach(function (kv) {
+    [["q", cerca.value.trim()], ["collana", collana], ["anno", anno.value], ["adottato", adottato && adottato.checked ? "si" : ""], ["ordina", ordina.value === predefinito ? "" : ordina.value]].forEach(function (kv) {
       if (kv[1]) u.searchParams.set(kv[0], kv[1]); else u.searchParams.delete(kv[0]);
     });
     history.replaceState(null, "", u);
@@ -66,11 +79,13 @@
     var parole = semplice(cerca.value.trim()).split(/\s+/).filter(Boolean), n = 0;
     var ord = ordina.value;
     libri.slice().sort(function (a, b) {
+      if (ord === "richiesti") return Number(a.dataset.rango) - Number(b.dataset.rango) || Number(b.dataset.anno) - Number(a.dataset.anno);
       if (ord === "titolo") return a.dataset.titolo.localeCompare(b.dataset.titolo, "it");
       if (ord === "prezzo") return Number(a.dataset.prezzo) - Number(b.dataset.prezzo);
       return Number(b.dataset.anno) - Number(a.dataset.anno);
     }).forEach(function (li) {
-      var ok = (!collana || li.dataset.collana === collana) && parole.every(function (w) { return li.dataset.cerca.indexOf(w) >= 0; });
+      var ok = (!collana || li.dataset.collana === collana) && (!anno.value || li.dataset.anno === anno.value) &&
+        (!adottato || !adottato.checked || li.dataset.adottato === "si") && parole.every(function (w) { return li.dataset.cerca.indexOf(w) >= 0; });
       li.hidden = !ok; if (ok) n++;
       elenco.appendChild(li);
     });
@@ -82,9 +97,9 @@
   }
 
   cerca.addEventListener("input", mostra);
-  ordina.addEventListener("change", mostra);
+  [ordina, anno, adottato].forEach(function (c) { if (c) c.addEventListener("change", mostra); });
   chips.forEach(function (c) { c.addEventListener("click", function () { collana = c.dataset.collana; mostra(); }); });
-  document.getElementById("azzera").addEventListener("click", function () { cerca.value = ""; collana = ""; mostra(); cerca.focus(); });
+  document.getElementById("azzera").addEventListener("click", function () { cerca.value = ""; collana = ""; anno.value = ""; if (adottato) adottato.checked = false; mostra(); cerca.focus(); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); cerca.focus(); }
   });

@@ -4,13 +4,14 @@
 {% block contenuto %}
 <div class="pagina">
   <p class="occhiello">Errore 404</p>
-  <h1>Questa pagina non c'è</h1>
-  <p class="sezione__intro">Forse l'indirizzo è cambiato. Cerchi un libro nel catalogo, oppure scelga il sito che le serve.</p>
+  <h1>{% if sito.tono == "tu" %}Hai voltato una pagina che non c'è{% else %}Questa pagina non c'è{% endif %}</h1>
+  <p class="sezione__intro">Forse l'indirizzo è cambiato. {% if sito.tono == 'tu' %}Cerca un libro, oppure riparti da qui sotto.{% else %}Cerchi un libro nel catalogo, oppure scelga il sito che le serve.{% endif %}</p>
   <form class="cerca-home" action="{{ vai(dati.siti.siti|selectattr('slug', 'equalto', 'edizioni')|first, 'libri.html') or radice ~ 'edizioni/libri.html' }}" role="search">
-    <label for="q" class="visivo-nascosto">Cerchi un libro</label>
+    <label for="q" class="visivo-nascosto">{{ "Cerca" if sito.tono == "tu" else "Cerchi" }} un libro</label>
     <input type="search" id="q" name="q" placeholder="Titolo, autore o ISBN">
     <button type="submit" class="bottone">Cerca</button>
   </form>
+  {% if sito.tono == 'tu' %}<ul>{% for v in sito.menu %}<li><a class="collegamento" href="{{ radice }}{{ v.url }}">{{ v.nome }}</a></li>{% endfor %}</ul>{% endif %}
   <ul>
   {% for s in dati.siti.siti if vai(s) %}<li><a class="collegamento" href="{{ vai(s) }}">{{ s.marchio }}</a> · {{ s.nome|lower }}</li>{% endfor %}
   </ul>

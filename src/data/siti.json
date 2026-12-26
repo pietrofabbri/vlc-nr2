@@ -7,8 +7,8 @@
    "nome": "Casa editrice",
    "marchio": "Volta la carta edizioni",
    "firma": "edizioni · Ferrara",
-   "per": "Lettori, docenti, dottori di ricerca, dipartimenti, librerie",
-   "descrizione": "Libri di pedagogia, scienze dell'educazione e manuali universitari. Pubblicare con noi.",
+   "per": "Lettori, autori, scuole, librerie",
+   "descrizione": "Libri sull'educazione, saggi, storia locale, narrativa e poesia. Per ordinare un libro o pubblicarne uno.",
    "cartella": "edizioni/",
    "url": "",
    "anteprima": "https://voltalacarta-edizioni.pages.dev/",
@@ -20,14 +20,23 @@
      "pagine": [
       "libri",
       "libro",
-      "collana"
+      "collana",
+      "collane"
      ]
     },
     {
-     "nome": "Pubblichi con noi",
+     "nome": "Pubblica con noi",
      "url": "pubblica.html",
      "pagine": [
-      "pubblica"
+      "pubblica",
+      "fondi"
+     ]
+    },
+    {
+     "nome": "Come ordinare",
+     "url": "come-ordinare.html",
+     "pagine": [
+      "come-ordinare"
      ]
     },
     {
@@ -51,12 +60,20 @@
      "url": "come-ordinare.html"
     },
     {
-     "nome": "Pubblichi con noi",
-     "url": "pubblica.html"
+     "nome": "Condizioni di vendita",
+     "url": "condizioni.html"
     },
     {
-     "nome": "Contatti",
-     "url": "contatti.html"
+     "nome": "Recedere dal contratto qui",
+     "url": "recesso.html"
+    },
+    {
+     "nome": "Privacy e cookie",
+     "url": "privacy.html"
+    },
+    {
+     "nome": "Accessibilità",
+     "url": "accessibilita.html"
     }
    ],
    "voci": [
@@ -66,13 +83,14 @@
     },
     {
      "nome": "Le collane",
-     "url": "index.html#collane"
+     "url": "collane.html"
     },
     {
-     "nome": "Pubblichi con noi",
+     "nome": "Pubblica con noi",
      "url": "pubblica.html"
     }
-   ]
+   ],
+   "tono": "tu"
   },
   {
    "slug": "bottega",

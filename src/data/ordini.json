@@ -1,0 +1,16 @@
+{
+ "nota": "Consegna e prezzi di partenza della casa editrice. «prezzo»: null = importo non ancora deciso, il sito lo dice; con «prezzo_max» il costo è un intervallo e l'importo esatto si conferma nella risposta. Il pagamento online si attiva con «pagamento_attivo» quando il servizio (lo stesso del sito delle tesi) è collegato.",
+ "pagamento_attivo": false,
+ "pagamento": [
+  {"id": "carta", "nome": "Carta di credito o debito"},
+  {"id": "wallet", "nome": "Apple Pay o Google Pay"},
+  {"id": "paypal", "nome": "PayPal"}
+ ],
+ "consegna": [
+  {"id": "ritiro", "nome": "Ritiro in bottega a Ferrara", "prezzo": 0},
+  {"id": "italia", "nome": "Spedizione in Italia", "prezzo": 6, "prezzo_max": 10},
+  {"id": "ue", "nome": "Spedizione nell'Unione europea", "prezzo": 15, "prezzo_max": 20}
+ ],
+ "pubblicare": {"prezzo_base": 700, "libro_ricerca_completo": 2500, "risposta_giorni": 2},
+ "paesi_ue": ["Austria", "Belgio", "Bulgaria", "Cechia", "Cipro", "Croazia", "Danimarca", "Estonia", "Finlandia", "Francia", "Germania", "Grecia", "Irlanda", "Lettonia", "Lituania", "Lussemburgo", "Malta", "Paesi Bassi", "Polonia", "Portogallo", "Romania", "Slovacchia", "Slovenia", "Spagna", "Svezia", "Ungheria"]
+}

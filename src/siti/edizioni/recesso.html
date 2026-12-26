@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
+{% block titolo %}Recedere dal contratto · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Come restituire un libro acquistato online: 14 giorni dalla consegna, modulo di recesso, costi e rimborso.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Recedere dal contratto</h1>
+  {% if staging %}<p class="avviso">Bozza da far verificare al titolare prima della pubblicazione.</p>{% endif %}
+  <p class="sezione__intro">Se hai comprato online come consumatore, puoi cambiare idea entro 14 giorni dalla consegna, senza darci spiegazioni.</p>
+  <ul>
+    <li><strong>Come si fa:</strong> usa il modulo qui sotto o scrivici una dichiarazione esplicita.</li>
+    <li><strong>Restituzione:</strong> spedisci il libro entro 14 giorni da quando ci hai comunicato il recesso. Il costo della restituzione è a tuo carico.</li>
+    <li><strong>Stato del libro:</strong> puoi esaminarlo come faresti in libreria. Se torna con sottolineature, annotazioni, pieghe, macchie o altri segni d'uso, rispondi della diminuzione del suo valore e il rimborso può essere ridotto di conseguenza.</li>
+    <li><strong>Rimborso:</strong> entro 14 giorni dalla tua comunicazione, con lo stesso mezzo di pagamento, compresa la spedizione standard iniziale. Possiamo attendere di aver ricevuto il libro o la prova che l'hai spedito.</li>
+  </ul>
+  <form class="richiesta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Recesso dal contratto" data-intro="Con la presente comunico il recesso dal contratto di vendita dei seguenti beni.">
+    <h2 class="richiesta__h">Recedere dal contratto qui</h2>
+    <div class="richiesta__campi">
+      <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Nome" required></label>
+      <label>Numero o data dell'ordine<input type="text" name="ordine" data-etichetta="Ordine" required></label>
+      <label class="richiesta__largo">Email per ricevere la conferma<input type="email" name="email" autocomplete="email" data-etichetta="Email per la conferma" required></label>
+      <label class="richiesta__largo"><span>Libri da restituire <span class="facoltativo">(se non tutti)</span></span><textarea name="libri" rows="2" data-etichetta="Libri"></textarea></label>
+    </div>
+    <button type="submit" class="bottone">Conferma recesso</button>
+    {{ pronta() }}
+  </form>
+</div>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

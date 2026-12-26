@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titolo %}Carrello · Volta la carta edizioni{% endblock %}
+{% block descrizione %}I libri che stai ordinando da Volta la carta edizioni.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media">
+  <h1>Il tuo carrello</h1>
+  <div data-vuoto>
+    <p class="sezione__intro">Il carrello è vuoto.</p>
+    <p><a class="bottone" href="libri.html">Cerca un libro</a></p>
+  </div>
+  <div class="richiesta" data-carrello hidden>
+    <ul class="righe" data-righe></ul>
+    <dl class="totali" aria-live="polite"><dt>Totale dei libri</dt><dd><strong data-somma></strong></dd></dl>
+    <p class="richiesta__aiuto">{% for c in dati.ordini.consegna %}{{ c.nome }}: {{ c|costo }}. {% endfor %}</p>
+    <p class="azioni"><a class="bottone" href="checkout.html">Vai alla cassa</a> <a class="collegamento" href="libri.html">Continua a cercare</a></p>
+  </div>
+</div>
+{% endblock %}

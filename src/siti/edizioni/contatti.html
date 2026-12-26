@@ -1,29 +1,36 @@
 {% extends "base.html" %}
+{% from "macro.html" import pronta with context %}
 {% block titolo %}Contatti · Volta la carta edizioni, via Voltapaletto 25, Ferrara{% endblock %}
-{% block descrizione %}Volta la carta edizioni, via Voltapaletto 25, 44121 Ferrara. Orari: {{ dati.bottega.orari }}. Proposte di pubblicazione, ordini di libri, librerie e biblioteche.{% endblock %}
+{% block descrizione %}Volta la carta edizioni, via Voltapaletto 25, 44121 Ferrara. Orari: {{ dati.bottega.orari }}. Ordini di libri, proposte di pubblicazione, librerie e biblioteche.{% endblock %}
 {% block contenuto %}
 {% set indirizzo = dati.bottega.indirizzo ~ ", " ~ dati.bottega.cap_citta %}
 <div class="pagina pagina--media">
   <h1>Contatti</h1>
-  <p class="sezione__intro">Per proposte di pubblicazione, ordini di libri, librerie e biblioteche.</p>
   <div class="contatti">
     <section class="contatto">
-      <h2>Scriva</h2>
-      <p>La strada più comoda: le rispondiamo per email con tutti i dettagli.</p>
+      <h2>Scrivici</h2>
       <p>{{ rivela("mail", "Mostra l'email", "", "", "bottone") }}</p>
-      <p class="contatto__piccolo">Per un libro o una proposta c'è un modulo che prepara l'email: <a href="libri.html">libri</a> · <a href="pubblica.html#proposta">proposte</a>.</p>
     </section>
     <section class="contatto">
-      <h2>Chiami</h2>
-      <p>Negli orari della sede.</p>
+      <h2>Chiamaci</h2>
       <p>{{ rivela("tel", "Mostra il numero", "", "", "bottone bottone--chiaro") }}</p>
+      <p class="contatto__piccolo">{{ dati.bottega.orari|capitalize }}</p>
     </section>
     <section class="contatto">
-      <h2>Venga in sede</h2>
-      <p>{{ indirizzo }}<br>Nel centro storico, vicino all'università.</p>
+      <h2>Vieni in bottega</h2>
+      <p>{{ indirizzo }}</p>
       <p><a class="bottone bottone--chiaro" href="https://www.google.com/maps/search/?api=1&query={{ ('Volta la carta, ' ~ indirizzo)|url }}" target="_blank" rel="noopener">Apri nelle mappe</a></p>
-      <p class="contatto__piccolo">Orari: {{ dati.bottega.orari }}. I libri ordinati si ritirano qui gratuitamente.</p>
     </section>
   </div>
+  <form class="richiesta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Messaggio dal sito della casa editrice" data-intro="Buongiorno,">
+    <h2 class="richiesta__h">Scrivi un messaggio</h2>
+    <div class="richiesta__campi">
+      <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Nome" required></label>
+      <label class="richiesta__largo">Messaggio<textarea name="messaggio" rows="4" data-etichetta="Messaggio" required></textarea></label>
+    </div>
+    <button type="submit" class="bottone">Prepara l'email</button>
+    {{ pronta() }}
+  </form>
 </div>
 {% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

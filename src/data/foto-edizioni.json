@@ -1,0 +1,12 @@
+{
+ "nota": "Foto del sito della casa editrice, in assets/edizioni/<nome>-700.webp e -1400.webp. Quelle con «autore» vengono da Pexels (licenza gratuita, anche per uso commerciale): danno l'atmosfera e non vanno presentate come lavori o locali nostri. Le altre sono lavori della legatoria, dall'archivio del titolare. Per cambiarne una basta sostituire i due file con lo stesso nome e correggere «testo».",
+ "lettura": {"testo": "Mani che tengono aperto un libro", "autore": "Efrem Efre", "fonte": "https://www.pexels.com/photo/14939166/"},
+ "libri-aperti": {"testo": "Libri aperti uno sull'altro su un tavolo di legno", "autore": "Madison Inouye", "fonte": "https://www.pexels.com/photo/192928/"},
+ "bozze": {"testo": "Una persona corregge un testo stampato con la penna", "autore": "Ron Lach", "fonte": "https://www.pexels.com/photo/7968063/"},
+ "pacco": {"testo": "Mani che incartano un libro da spedire", "autore": "cottonbro studio", "fonte": "https://www.pexels.com/photo/4568726/"},
+ "scrittura": {"testo": "Mani che scrivono a penna su un foglio", "autore": "Evellyn Carvalho", "fonte": "https://www.pexels.com/photo/32603402/"},
+ "album-pavone": {"testo": "Album con dorso in pelle e piatti in carta pavone"},
+ "rubrica": {"testo": "Rubrica rilegata in bottega, con il segnalibro in raso giallo"},
+ "incisione": {"testo": "Fiori incisi e colorati su una copertina blu"},
+ "carta-fiorentina": {"testo": "Album in carta fiorentina con dorso in tela verde"}
+}

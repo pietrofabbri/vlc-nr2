@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-sito="{{ sito.slug }}">
+<html lang="it" data-sito="{{ sito.slug }}"{% if sito.tono == "tu" %} data-tono="tu"{% endif %}{% if sito.slug == "edizioni" %} data-theme="light"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,11 +8,12 @@
 {% if staging %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="icon" href="{{ radice }}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{ radice }}assets/css/site.css">
-{% block head %}{% endblock %}
+{% if sito.slug == "edizioni" %}<link rel="stylesheet" href="{{ radice }}assets/css/edizioni.css">
+{% endif %}{% block head %}{% endblock %}
 </head>
 <body>
 <a class="salta" href="#contenuto">Vai al contenuto</a>
-{% if staging %}<div class="staging"><p>Ambiente di prova dei siti di Volta la carta: niente di quello che vede qui è ancora pubblico. <a href="{{ portale }}index.html">Tutti i siti in prova</a></p></div>{% endif %}
+{% if staging %}<div class="staging"><p>Ambiente di prova dei siti di Volta la carta: niente di quello che {{ "vedi" if sito.tono == "tu" else "vede" }} qui è ancora pubblico. <a href="{{ portale }}index.html">Tutti i siti in prova</a></p></div>{% endif %}
 <header class="testata">
   {% include "megamenu.html" %}
   <div class="testata__in">
@@ -20,6 +21,16 @@
       <span class="marchio__nome">{{ "Volta la carta" if sito.slug == "edizioni" else sito.marchio }}</span>
       <span class="marchio__firma">{{ sito.firma }}</span>
     </a>
+    {% if sito.slug == "edizioni" %}
+    {% if pagina not in ("libri", "index", "carrello", "checkout") %}{# lì la ricerca è già nella pagina #}
+    <form class="cerca-testata" action="{{ radice }}libri.html" role="search" aria-label="Cerca un libro dalla testata" data-indice="{{ radice }}assets/libri.json" data-libri="{{ radice }}libri/">
+      <label for="cerca-testata" class="visivo-nascosto">Cerca un libro</label>
+      <input type="search" id="cerca-testata" name="q" placeholder="Cerca un libro: titolo o autore" autocomplete="off" aria-controls="cerca-esiti">
+      <div class="cerca-testata__esiti" id="cerca-esiti" aria-live="polite" hidden></div>
+    </form>
+    {% endif %}
+    <a class="carrello-link" href="{{ radice }}carrello.html"{% if pagina in ("carrello", "checkout") %} aria-current="page"{% endif %}>Carrello <span data-carrello-conto hidden></span></a>
+    {% endif %}
     {% if sito.menu %}
     <nav class="menu" aria-label="Principale">
       {% for v in sito.menu %}<a href="{{ radice }}{{ v.url }}"{% if pagina in v.pagine %} aria-current="page"{% endif %}>{{ v.nome }}</a>{% endfor %}
@@ -36,7 +47,7 @@
   <div class="piede__in">
     <div>
       <p class="piede__marchio">{{ sito.marchio }}</p>
-      <p>{{ dati.bottega.ragione_sociale }}<br>{{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}<br>P.IVA {{ dati.bottega.piva }}</p>
+      <p>{{ dati.bottega.nome }}<br>{{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}<br>P.IVA {{ dati.bottega.piva }}</p>
     </div>
     <div>
       <p>Telefono: {{ rivela("tel") }}<br>Email: {{ rivela("mail") }}<br>Orari: {{ dati.bottega.orari }}</p>
@@ -56,6 +67,8 @@
 <script src="{{ radice }}assets/js/contatti.js" defer></script>
 <script src="{{ radice }}assets/js/siti.js" defer></script>
 <script src="{{ radice }}assets/js/comodita.js" defer></script>
-{% block script %}{% endblock %}
+{% if sito.slug == "edizioni" %}<script src="{{ radice }}assets/js/carrello.js" defer></script>
+<script src="{{ radice }}assets/js/cerca.js" defer></script>
+{% endif %}{% block script %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macro.html" import foto, come_si_pubblica with context %}
+{% block titolo %}Casa editrice a Ferrara · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Volta la carta è una casa editrice di Ferrara. Pubblica saggi, storia locale, manuali, atti di convegno e tesi di dottorato. Si parte da {{ dati.ordini.pubblicare.prezzo_base|euro }}.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--media">
+  <div class="con-foto">
+    <div>
+      <h1>Una casa editrice a Ferrara</h1>
+      <p class="sezione__intro">Pubblichiamo libri dal 2013, in via Voltapaletto. In catalogo ce ne sono {{ dati.libri|length }}: saggi, libri sull'educazione, storia locale, manuali, narrativa e poesia.</p>
+      <p class="azioni"><a class="bottone" href="pubblica.html">Come pubblicare</a><a class="collegamento" href="libri.html">Guarda i libri</a></p>
+    </div>
+    {{ foto("libri-aperti") }}
+  </div>
+  <h2>Come si pubblica un libro</h2>
+  {{ come_si_pubblica() }}
+  <p>Si parte da {{ dati.ordini.pubblicare.prezzo_base|euro }}. Non serve abitare a Ferrara: possiamo sentirci per telefono o per email.</p>
+</div>
+{% endblock %}
