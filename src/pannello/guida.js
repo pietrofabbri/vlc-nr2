@@ -348,10 +348,10 @@ window.AIUTO = [
     ["Ho dimenticato la password", "Dal pannello non si recupera: ne va impostata una nuova. I dati del sito e le modifiche in attesa non si perdono."],
     ["Uso un computer non mio", "Quando hai finito pubblica, poi apri «Versioni» e premi «Esci dal pannello»."],
     ["Lavoriamo in due", "Va bene, ma su sezioni diverse. Se pubblicate la stessa sezione, il pannello ferma il secondo e non cancella il lavoro del primo. Il secondo si segna le sue modifiche, sceglie «Riparti dal sito attuale» in «Versioni» e le riscrive."],
-    ["Non trovo una voce", "Scrivi una parola in «Cerca nel pannello», in cima al menu. Trova servizi, prodotti, lavori, libri, copertine, documenti e anche queste domande."],
+    ["Non trovo una voce", "Scrivi una parola in «Cerca nel pannello», in alto a sinistra. Dal telefono premi prima «Menu». Trova servizi, prodotti, lavori, libri, copertine, documenti e anche queste domande."],
   ]],
   ["I tre siti", [
-    ["Come capisco quale sito sto cambiando?", "Il menu è diviso per sito: aziende ed enti, casa editrice, tesi. Accanto a ogni nome c'è «vedi il sito»."],
+    ["Come capisco quale sito sto cambiando?", "In alto scegli il sito: aziende ed enti, casa editrice o tesi. Quello aperto è sottolineato, e a lato trovi solo le sue voci."],
     ["Devo pubblicare tre volte?", "No, «Pubblica» manda tutto insieme. Ogni sito poi si aggiorna per conto suo, in pochi minuti."],
     ["Una modifica per le tesi tocca gli altri siti?", "No. Solo gli orari di apertura valgono per più siti."],
     ["È cominciato l'anno accademico", "Svuota l'elenco dei libri dei corsi e aggiungi quelli nuovi: apriranno il catalogo.", "adottati", "Apri i libri dei corsi"],

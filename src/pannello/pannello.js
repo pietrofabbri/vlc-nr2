@@ -16,7 +16,7 @@
   var API = "../api/";
 
   var S = { orig: null, dati: null, base: "", file: {}, prova: true, invio: false, stato: "" };
-  var corpo = document.getElementById("corpo"), barra = document.getElementById("barra"), menu = document.getElementById("menu");
+  var corpo = document.getElementById("corpo"), barra = document.getElementById("barra"), menu = document.getElementById("menu"), siti = document.getElementById("siti");
   var indirizzi = {}; // foto appena caricate: nome -> blob:
 
   // ---- Attrezzi ----
@@ -159,6 +159,11 @@
     return fuori;
   }
   function pulisciFila(s) { S.dati.testi.aziende.prima = S.dati.testi.aziende.prima.filter(function (x) { return x !== s; }); }
+  var INIZIO = [ // [sito, foto, [[pagina, testo, azione]]]
+    ["Aziende ed enti", "prodotto-quaderni-coordinati.jpg", [["listino", "Cambiare i prezzi"], ["servizi", "Modificare un servizio"], ["fila", "Scegliere che cosa vedono le aziende"], ["lavori", "Aggiungere un lavoro", "nuovo-lavoro"], ["documenti", "Caricare un documento"]]],
+    ["Casa editrice", "libro-rubrica.jpg", [["libri", "Aggiungere o cambiare un libro"], ["adottati", "Segnare i libri dei corsi"], ["edizioni", "Cambiare la spedizione"]]],
+    ["Tesi", "incisione-blu.jpg", [["tesi-prezzi", "Cambiare i prezzi"], ["copertine", "Togliere un colore finito"], ["tesi-tempi", "Segnare le chiusure"]]],
+  ];
   var EDITORIA = [["prezzo_base", "Prezzo di partenza per pubblicare", "€"], ["libro_ricerca_completo", "Libro di ricerca completo", "€"], ["risposta_giorni", "Giorni per rispondere a una proposta", "gg"]];
   var TESI = [["tesi.decoro.prezzo", "Cornice decorativa", "tesi-prezzi"], ["tesi.abbinamento.prezzo_hex", "Colore esatto del vestito", "tesi-prezzi"], ["tesi.spedizione.prezzo", "Spedizione", "tesi-prezzi"], ["tesi.ordini.ora_limite", "Ora limite", "tesi-tempi"], ["tesi.ordini.giorni_massimi_lavorazione", "Giorni massimi di lavorazione", "tesi-tempi"], ["tesi.bottega.orari", "Orari di ritiro", "tesi-tempi"]];
   function allineaTesi() { // nel sito delle tesi spedizione e orari sono scritti in due punti
@@ -255,7 +260,7 @@
     var v = prendi(p), id = "c" + (++conta), att = ' id="' + id + '" data-p="' + p + '" data-t="' + tipo + '"' + (o.largo ? ' maxlength="' + o.largo + '"' : "") + (o.es ? ' placeholder="' + esc(o.es) + '"' : ""), c;
     var k = o.guida || chiave(p), guida = aiuto(k, o.sempre);
     if (tipo === "si") return '<div class="capo capo--int"><label class="int"><input type="checkbox" role="switch"' + att + (o.rovescio ? ' data-r="1"' : "") + ((o.rovescio ? !v : v) ? " checked" : "") + "><span><b>" + esc(nome) + "</b>" + (o.nota ? "<small>" + esc(o.nota) + "</small>" : "") + "</span></label>" + guida + "</div>";
-    if (tipo === "area") c = "<textarea rows=\"2\"" + att + ">" + esc(v) + "</textarea>";
+    if (tipo === "area") c = "<textarea rows=\"1\"" + att + ">" + esc(v) + "</textarea>";
     else if (tipo === "scelta") c = "<select" + att + ">" + o.voci.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === v ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>";
     else if (tipo === "numero") c = '<span class="euro" data-u="' + (o.unita || "€") + '"><input type="text" inputmode="decimal" autocomplete="off" value="' + (v == null ? "" : String(v).replace(".", ",")) + '"' + att + "></span>";
     else c = '<input type="' + (tipo === "data" ? "date" : tipo === "colore" ? "color" : "text") + '" value="' + esc(v) + '"' + att + ">";
@@ -317,12 +322,14 @@
   var PAGINE = {
     inizio: function () {
       var a = S.dati.avviso, m = mancanti(), acceso = S.orig.avviso.attivo;
-      return testata("Che cosa vuoi fare?", "Prova pure: il sito cambia solo quando premi «Pubblica».", link("aiuto", "Domande e casi particolari", "b b2"), "inizio") +
-        '<div class="scorciatoie">' + link("listino", "Cambiare i prezzi<span>Tutti i servizi in una tabella</span>") + link("servizi", "Modificare un servizio<span>Foto, testi, dove compare</span>") + link("fila", "Scegliere che cosa vedono le aziende<span>Prodotti in prima fila</span>") + '<a href="#lavori" data-a="nuovo-lavoro">Aggiungere un lavoro<span>Foto, quantità e tempi</span></a>' + link("documenti", "Caricare un documento<span>DURC, visura, dichiarazioni</span>") + link("adottati", "Segnare i libri dei corsi<span>Casa editrice, i più richiesti</span>") + link("tesi-prezzi", "Cambiare i prezzi delle tesi<span>Copertine, stampa, spedizione</span>") + link("tesi-tempi", "Segnare le chiusure per le tesi<span>Il sito calcola le date giuste</span>") + "</div>" +
-        '<section class="scheda chiusa' + (acceso ? " si" : "") + '">' + capo("<h2>" + (acceso ? "L'avviso di chiusura è acceso" : "La bottega chiude per qualche giorno?") + "</h2>", "avviso") + "<p>" + (acceso ? "Chi apre il sito legge il tuo avviso" + (S.orig.avviso.dal || S.orig.avviso.al ? " nei giorni indicati." : ".") : "Con un clic compare un avviso in cima al sito per aziende ed enti. Per le tesi segna anche i giorni in «Tempi e chiusure».") + "</p>" +
+      return testata("Che cosa vuoi fare?", "Prova pure: il sito cambia solo quando premi «Pubblica».", "", "inizio") +
+        '<div class="tre">' + INIZIO.map(function (x) {
+          return '<section><a href="#' + x[2][0][0] + '" tabindex="-1" aria-hidden="true">' + img({ file: x[1], testo: "" }) + "</a><h2>" + x[0] + "</h2><ul>" + x[2].map(function (v) { return "<li>" + (v[2] ? '<a href="#' + v[0] + '" data-a="' + v[2] + '">' + v[1] + "</a>" : link(v[0], v[1])) + "</li>"; }).join("") + "</ul></section>";
+        }).join("") + "</div>" +
+        '<details class="scheda chiusa' + (acceso ? " si" : "") + '"' + (acceso || S.avvisoAperto ? " open" : "") + '><summary>' + (acceso ? "L'avviso di chiusura è acceso" : "La bottega chiude per qualche giorno?") + "</summary>" + capo("<p>" + (acceso ? "Chi apre il sito legge il tuo avviso" + (S.orig.avviso.dal || S.orig.avviso.al ? " nei giorni indicati." : ".") : "Compare un avviso in cima al sito per aziende ed enti. Per le tesi segna i giorni in «Tempi e chiusure».") + "</p>", "avviso") +
         '<div class="griglia">' + campo("data", "avviso.dal", "Dal", { nota: "Facoltativo" }) + campo("data", "avviso.al", "Al", { nota: "Facoltativo: dopo questa data sparisce da solo" }) + "</div>" + campo("area", "avviso.testo", "Che cosa leggono i visitatori") +
         '<div class="riga">' + (acceso ? b("avviso", "no", "Siamo tornati: spegni l'avviso", "") + b("avviso", "si", "Aggiorna l'avviso") : b("avviso", "si", "Siamo via: accendi l'avviso", "")) + "</div>" +
-        '<p class="tenue" style="margin-top:.8rem">Va online subito, senza pubblicare le altre modifiche. La risposta automatica alle email si aggiungerà qui quando la posta sarà collegata al sito.</p></section>' +
+        '<p class="tenue">Va online subito, senza pubblicare le altre modifiche.</p></details>' +
         '<section class="scheda">' + capo("<h2>" + (m.length ? "Da completare" : "È tutto completo") + "</h2>", "mancanti") + (m.length ? '<p class="tenue">Finché manca, il sito pubblico non lo mostra oppure scrive «su preventivo».</p><ul class="manca">' + m.map(function (x) { return "<li>" + link(x[2], "<span>" + esc(x[0]) + "</span>" + (x[1] ? '<span class="et g">' + x[1] + "</span>" : '<span class="et g">manca</span>')) + "</li>"; }).join("") + "</ul>" : "<p>Prezzi, foto, documenti e date sono tutti presenti.</p>") + "</section>";
     },
     servizi: function () {
@@ -486,7 +493,7 @@
     },
     aiuto: function (q) {
       return testata("Aiuto", "Accanto a ogni voce del pannello c'è una «i»: aprila per sapere a che cosa serve. Qui trovi le domande più comuni.") + AIUTO.map(function (g, i) {
-        return '<section class="scheda aiuti"><h2>' + esc(g[0]) + "</h2>" + g[1].map(function (x, j) { return '<details id="aiuto-' + i + "-" + j + '"' + (q === i + "-" + j ? " open" : "") + "><summary>" + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p>" + (x[2] ? "<p>" + link(x[2], esc(x[3])) + "</p>" : "") + "</details>"; }).join("") + "</section>";
+        return '<section class="scheda aiuti"><h2>' + esc(g[0]) + "</h2>" + g[1].map(function (x, j) { return '<details id="aiuto-' + i + "-" + j + '"' + (q === i + "-" + j ? " open" : "") + "><summary>" + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p>" + (x[2] ? "<p>" + link(x[2], esc(x[2])) + "</p>" : "") + "</details>"; }).join("") + "</section>";
       }).join("");
     },
     versioni: function () {
@@ -514,15 +521,25 @@
   // ---- Disegno ----
   function dove() { var h = location.hash.slice(1) || "inizio", m = /^(servizio|prodotto|lavoro|testi|materiali|aiuto|libro|copertine)-(.+)$/.exec(h); return m ? [m[1], m[2]] : [PAGINE[h] ? h : "inizio", ""]; }
   var ultima = "";
+  // Il sito a cui appartiene la sezione aperta: nel menu compaiono solo le sue voci
+  function sitoDi(voce) { var g = MENU.find(function (gr) { return gr[1] && gr[2].some(function (v) { return v[0] === voce; }); }); return g ? g[1] : ""; }
+  function disegnaMenu(voce) {
+    var n = mancanti().length, sito = sitoDi(voce), generali = [["inizio", "Inizio"]].concat(MENU[MENU.length - 1][2]);
+    var voci = function (l) { return l.map(function (m) { return '<a href="#' + m[0] + '"' + (m[0] === voce ? ' aria-current="page"' : "") + ">" + m[1] + (m[0] === "inizio" && n ? '<small aria-label="' + n + ' cose da completare">' + n + "</small>" : "") + "</a>"; }).join(""); };
+    siti.innerHTML = MENU.filter(function (g) { return g[1]; }).map(function (g) { return '<a href="#' + g[2][0][0] + '"' + (g[1] === sito ? ' aria-current="true"' : "") + ">" + g[0] + "</a>"; }).join("");
+    var g = MENU.find(function (x) { return x[1] === sito && sito; }), via = g && (window.SITI || {})[sito];
+    menu.innerHTML = '<div><div class="cerca"><label for="cerca">Cerca nel pannello</label><input id="cerca" type="search" autocomplete="off" placeholder="Per esempio: album"></div><div id="trovati" role="status"></div>' +
+      (g ? voci(g[2]) + (via ? '<a class="fuori" href="' + esc(via) + '" target="_blank" rel="noopener">Vedi il sito ↗</a>' : "") + "<hr>" : "") + voci(generali) + "</div>";
+  }
   function disegna() {
     if (!S.dati) return;
-    var d = dove(), attiva = { servizio: "servizi", listino: "servizi", lavoro: "lavori", prodotto: "prodotti", fila: "prodotti", libro: "libri" }[d[0]] || d[0], n = mancanti().length;
+    var d = dove(), attiva = { servizio: "servizi", listino: "servizi", lavoro: "lavori", prodotto: "prodotti", fila: "prodotti", libro: "libri" }[d[0]] || d[0];
     conta = 0; viste = {};
     if (ultima !== location.hash) aperte = {};
-    corpo.innerHTML = (S.prova ? '<div class="prova">' + capo("<p><strong>Pannello in prova.</strong> Puoi modificare tutto: le modifiche restano in questo browser e il sito non cambia.</p>", "prova") + "</div>" : "") + PAGINE[d[0]](d[1]);
+    corpo.innerHTML = (S.prova ? '<div class="prova">' + capo("<p><strong>Pannello in prova:</strong> il sito non cambia.</p>", "prova") + "</div>" : "") + PAGINE[d[0]](d[1]);
     riapri(corpo);
     var cercato = document.activeElement && document.activeElement.id === "cerca";
-    if (!cercato) menu.innerHTML = '<div><div class="cerca"><label for="cerca">Cerca nel pannello</label><input id="cerca" type="search" autocomplete="off" placeholder="Per esempio: album"></div><div id="trovati" role="status"></div>' + MENU.map(function (gr) { var s = (window.SITI || {})[gr[1]]; return (gr[0] ? '<p class="gruppo"><span>' + gr[0] + "</span>" + (s ? '<a href="' + esc(s) + '" target="_blank" rel="noopener" aria-label="Vedi il sito: ' + gr[0] + '">vedi il sito</a>' : "") + "</p>" : "") + gr[2].map(function (m) { return '<a href="#' + m[0] + '"' + (m[0] === attiva ? ' aria-current="page"' : "") + ">" + m[1] + (m[0] === "inizio" && n ? "<small>" + n + "</small>" : "") + "</a>"; }).join(""); }).join("") + "</div>";
+    if (!cercato) disegnaMenu(attiva);
     disegnaBarra();
     if (ultima !== location.hash) { if (ultima && !(d[0] === "servizio" && ultima.startsWith("#servizio-"))) { window.scrollTo(0, 0); corpo.focus({ preventScroll: true }); } ultima = location.hash; apriMenu(false); if (d[0] === "aiuto" && d[1]) { var domanda = document.getElementById("aiuto-" + d[1]); if (domanda) { domanda.scrollIntoView({ block: "center" }); domanda.firstChild.focus({ preventScroll: true }); } } }
   }
@@ -685,6 +702,7 @@
     var x = e.target.closest(".aiuto[aria-expanded=true]"), d = e.target.closest(".spiega");
     if (x || d) AZIONI.capito(d ? d.id : x.getAttribute("aria-controls"));
   });
+  corpo.addEventListener("toggle", function (e) { if (e.target.classList.contains("chiusa")) S.avvisoAperto = e.target.open; }, true);
   document.querySelector(".menu-apri").addEventListener("click", function () { apriMenu(!menu.classList.contains("aperto")); });
   corpo.addEventListener("submit", function (e) {
     e.preventDefault();
