@@ -74,7 +74,7 @@ const collegato = (env) => (env.PANNELLO_PASSWORD || "").length >= 16 && !!env.P
 
 const RISERVATE = {
   "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin", "X-Content-Type-Options": "nosniff",
-  "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data: https://pietrofabbri.github.io; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
 };
 
 function paginaAccesso(stato, contenuto) { // senza script e senza dati: è l'unica pagina visibile prima della password
