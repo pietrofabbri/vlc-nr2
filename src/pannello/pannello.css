@@ -184,3 +184,7 @@ body a:is(:hover, :focus-visible):not(.manca a) { text-decoration: underline; te
 .elenco--righe > li { grid-template-columns: minmax(0, 1fr) auto; } .aggiungi { margin: .75rem 0; } .aggiungi select { flex: 1 1 16rem; width: auto; } .aggiungi .b { flex: none; }
 .in-piu { grid-column: 1 / -1; } .in-piu summary { cursor: pointer; color: var(--blu); min-height: 1.75rem; } .blocco > .capo { grid-column: 1 / -1; } .testata .mosse { align-self: center; }
 .manca a small { text-align: right; } .nota-attesa { border-left: 3px solid var(--riga); padding-left: .75rem; }
+.elenco--tinte .mini { overflow: hidden; } .elenco--tinte .mini img { width: 100%; height: 100%; object-fit: cover; }
+.nuovo-materiale { align-items: center; margin: 1rem 0; } .nuovo-materiale input { flex: 1 1 12rem; max-width: 20rem; } .nuovo-materiale label { font-weight: 600; }
+.scegli-foto { position: relative; cursor: pointer; } .scegli-foto input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; } .scegli-foto:has(:focus-visible) { outline: 3px solid var(--blu); outline-offset: 2px; }
+.schede--tutte { flex-wrap: wrap; overflow: visible; }

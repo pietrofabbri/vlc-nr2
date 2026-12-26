@@ -36,8 +36,8 @@ window.GUIDA = {
   "collane.*.ordine": ["Libri di una collana", "Nella pagina della collana questi vengono per primi. Utile quando i volumi sono numerati, o quando uno è il più importante.", [
     ["Non tocco niente", "Va bene: i libri restano dal più recente al più vecchio."],
     ["Un libro della collana non c'è", "Si possono scegliere solo quelli visibili sul sito e con l'ISBN."]]],
-  "ordine-finiture": ["Ordine delle finiture", "Decide in che ordine si presentano Opaco, Lucido, Effetto pelle e le altre. I colori dentro ogni finitura si ordinano a parte, nell'elenco qui sotto.", [
-    ["I prezzi cambiano?", "No. Ogni finitura porta con sé il suo prezzo."]]],
+  "ordine-finiture": ["Ordine dei materiali", "Decide in che ordine si presentano Opaco, Lucido, Effetto pelle e gli altri. I colori dentro ogni materiale si ordinano a parte, nell'elenco qui sotto.", [
+    ["I prezzi cambiano?", "No. Ogni materiale porta con sé il suo prezzo."]]],
 
   // ---- Campi aggiunti ----
   campi: ["Campi in più", "Per dire qualcosa che nel pannello non è previsto. Ogni campo ha un nome e un valore: per esempio «Formato» e «21 × 29,7 cm». Sul sito si leggono insieme agli altri dati della voce.", [
@@ -379,7 +379,7 @@ window.GUIDA = {
   "tesi-prezzi": ["Prezzi delle tesi", "Il sito somma copertina, stampa e aggiunte, poi moltiplica per le copie. Tu cambi le singole cifre.", [
     ["E gli ordini già fatti?", "Restano al prezzo di quando sono stati fatti."],
     ["Voglio fare uno sconto per poco tempo", "Abbassa il prezzo e pubblica. Alla fine riscrivi quello di prima, oppure tornaci da «Versioni»."]]],
-  "tesi.finiture": ["Prezzo della copertina", "Una cifra per ogni finitura, uguale per tutti i suoi colori. Comprende la rilegatura, non la stampa."],
+  "tesi.finiture": ["Prezzo della copertina", "Una cifra per ogni materiale, uguale per tutti i suoi colori. Comprende la rilegatura, non la stampa."],
   "tesi.stampa": ["Prezzo della stampa", "Dipende da quante facciate ha la tesi. Vale per una copia, a colori o in bianco e nero.", [
     ["La tesi è più lunga dell'ultima fascia", "Il sito chiede di scrivervi per un preventivo."],
     ["Voglio cambiare le fasce", "Qui si cambiano solo i prezzi: le fasce sono fisse, così nessuna tesi resta senza prezzo."]]],
@@ -388,10 +388,34 @@ window.GUIDA = {
   "tesi.abbinamento.prezzo_hex": ["Colore esatto del vestito", "Quanto si aggiunge a copia per stampare la copertina o la scritta nel colore esatto. Trovare i colori simili resta gratis."],
   "tesi.spedizione.prezzo": ["Spedizione delle tesi", "Si paga una volta per ordine, anche con più copie. Il ritiro in bottega resta gratuito.", [
     ["La voglio regalare", "Scrivi 0."]]],
-  copertine: ["Copertine delle tesi", "Un colore spento sparisce dal sito e nessuno può più sceglierlo.", [
-    ["È finito, ma ne arriva altro", "Spegnilo ora e riaccendilo quando arriva."],
-    ["Qualcuno l'aveva già ordinato", "Gli ordini fatti restano: scrivi al cliente per proporre un colore simile."],
-    ["È finita tutta una finitura", "Lascia acceso almeno un colore: il sito ha una pagina per ogni finitura. Se la togli per sempre va tolta anche la pagina."]]],
+  copertine: ["Materiali e colori delle tesi", "Ogni materiale ha un prezzo e i suoi colori. Puoi aggiungerne, rinominarli, nasconderli o toglierli. Anche una copertina leggera o a fiori è un materiale.", [
+    ["Un colore è finito, ma ne arriva altro", "Spegni «Disponibile» ora e riaccendilo quando arriva. Non serve eliminarlo."],
+    ["È finito tutto un materiale", "Spegni «Sul sito»: spariscono il materiale e i suoi colori, ma qui resta tutto pronto."],
+    ["Qualcuno l'aveva già ordinato", "Gli ordini fatti restano: scrivi al cliente per proporre un colore simile."]]],
+  "nuovo-materiale": ["Nuovo materiale", "Scrivi il nome e premi «Aggiungi». Nasce nascosto: nessuno lo vede finché non accendi «Sul sito».", [
+    ["Che cosa serve per metterlo sul sito", "Il prezzo e almeno un colore disponibile. Se manca qualcosa, il pannello te lo dice prima di pubblicare."],
+    ["Leggera e Floreale", "Ci sono due pulsanti pronti. Prezzo e colori li metti tu."],
+    ["È un colore nuovo o un materiale nuovo?", "Se cambia il prezzo o la carta, è un materiale. Se cambia solo la tinta, è un colore."]]],
+  "tesi.finiture.*.nascosta": ["Sul sito", "Acceso: chi ordina può scegliere il materiale. Spento: non si vede più, con tutti i suoi colori.", [
+    ["Nascondere o eliminare?", "Se può tornare, nascondi. Elimina solo quello che non userai più."]]],
+  "tesi.finiture.*.nome": ["Nome del materiale", "È quello che legge chi ordina. Se lo cambi, i colori seguono da soli.", [
+    ["I nomi dei colori", "Non cambiano: «Opaco Bianco» resta così finché non lo riscrivi."],
+    ["Il nome c'è già", "Due materiali non possono chiamarsi allo stesso modo: il pannello rimette quello di prima."]]],
+  "tesi.finiture.*.prezzo": ["Prezzo della copertina", "Quanto costa la copertina di una copia, uguale per tutti i colori di questo materiale. La stampa si aggiunge a parte."],
+  "tesi.finiture.*.tipo": ["Tipo di copertina", "Rigida è il cartone rivestito. Leggera è quella che si piega. Serve al sito per descriverla bene.", [
+    ["Quella a fiori", "Se sotto c'è il cartone, scegli «Rigida»: i fiori sono solo il rivestimento."]]],
+  "tesi.finiture.*.testo": ["Una frase che lo descrive", "Per esempio com'è al tatto o per chi è adatto. Se la lasci vuota non si vede niente."],
+  "tesi.copertine.*.disponibile": ["Disponibile", "Spento, il colore sparisce dal sito e nessuno può più sceglierlo. Riaccendilo quando torna.", [
+    ["Voglio toglierlo per sempre", "Premi la ✕. Se è un errore, premi «Annulla» oppure vai in «Rivedi» prima di pubblicare."]]],
+  "tesi.copertine.*.nome": ["Nome del colore", "Quello che legge chi ordina. Di solito comincia con il materiale: «Opaco Bianco»."],
+  "tesi.copertine.*.famiglia": ["Gruppo di colore", "Serve a chi cerca, per esempio, «tutti i verdi». Scegli il più vicino.", [
+    ["Fiori e disegni con tanti colori", "Scegli «Fantasie»."]]],
+  "tesi.copertine.*.colore": ["Tinta", "Si vede mentre la foto si carica e serve a trovare i colori vicini a quello del vestito. Scegline una simile alla carta vera.", [
+    ["La carta ha più colori", "Prendi quello che si nota di più."]]],
+  "foto-copertina-tesi": ["Foto del colore", "Fotografa la carta dritta, da vicino e con luce di giorno. Deve riempire tutta la foto: è quella che riveste il libro sullo schermo.", [
+    ["Che forma deve avere", "In piedi, come un foglio. Se è diversa, il pannello tiene la parte al centro."],
+    ["Non ho ancora la foto", "Puoi aspettare: si vede la tinta. Per le carte a fiori mettila prima di andare sul sito."],
+    ["Si vedono mani o riflessi", "Rifalla: comparirebbero sulla copertina."]]],
   "tesi.copertine.*.piu_scelto": ["Tra i più scelti", "Mette un'etichetta accanto al colore e lo fa vedere per primo. Segnane pochi, e solo se è vero."],
   "tesi-tempi": ["Tempi e chiusure", "Da qui il sito calcola la data che promette a chi ordina. Se manca una chiusura, promette un giorno in cui non lavori.", [
     ["Chiudo all'improvviso", "Aggiungi subito la chiusura e pubblica. Poi scrivi a chi ha già ordinato."]]],
@@ -434,6 +458,8 @@ window.AIUTO = [
     ["Devo pubblicare tre volte?", "No, «Pubblica» manda tutto insieme. Ogni sito poi si aggiorna per conto suo, in pochi minuti."],
     ["Una modifica per le tesi tocca gli altri siti?", "No. Solo gli orari di apertura valgono per più siti."],
     ["È cominciato l'anno accademico", "Svuota l'elenco dei libri dei corsi e aggiungi quelli nuovi: apriranno il catalogo.", "adottati", "Apri i libri dei corsi"],
+    ["Voglio aggiungere un materiale per le tesi", "In «Materiali e colori» scrivi il nome e premi «Aggiungi». Metti prezzo, colori e foto, poi accendi «Sul sito».", "copertine", "Apri materiali e colori"],
+    ["Voglio togliere un materiale per le tesi", "Se può tornare, spegni «Sul sito». Se non lo usi più, premi «Elimina il materiale»: con lui vanno via i suoi colori. Con «Annulla» tornano tutti.", "copertine", "Apri materiali e colori"],
     ["Una carta per le copertine è finita", "Spegni il colore: dal sito delle tesi sparisce finché non lo riaccendi.", "copertine", "Apri le copertine"],
   ]],
   ["Ordine, campi e sezioni", [

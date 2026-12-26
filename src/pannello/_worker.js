@@ -138,6 +138,7 @@ const percorsoDati = (nome) => nome === "libri" ? "src/data/libri.csv" : `src/da
 // ---- Catalogo dei libri: nella repo è un CSV, nel pannello un elenco (stessa forma in strumenti/build.py) ----
 const COLONNE = ["isbn", "titolo", "autori", "anno", "prezzo_eur", "collana", "note"];
 const FUORI = "non acquistabile"; // la nota che toglie un libro dal sito
+const COPERTINA_TESI = /^tesi-cp-\d{3,4}-[a-z0-9]{1,20}\.jpg$/, CARTELLA_TESI = "src/assets/img/copertine/"; // foto dei colori, nella repo delle tesi
 const COPERTINA = /^copertina-(97[89]\d{10})(-[0-9a-f]{8})?\.jpg$/;
 
 function leggiCsv(testo) {
@@ -231,11 +232,14 @@ const FORMA = {
   ordini: (d) => elenco(d.consegna) && d.consegna.every((c) => c.id && c.nome && (c.prezzo === null || numero(c.prezzo)) && (c.prezzo_max == null || numero(c.prezzo_max, c.prezzo ?? Infinity)))
     && numero(d.pubblicare.prezzo_base, 1) && numero(d.pubblicare.libro_ricerca_completo, 1) && numero(d.pubblicare.risposta_giorni, 1),
   "libri-extra": (d) => isbn(d.adottati) && isbn(d.esauriti) && [d.primi, d.vetrina].every((l) => l === undefined || isbn(l)) && (d.campi === undefined || isbn(Object.keys(d.campi)) && Object.values(d.campi).every(campi)),
-  tesi: (d) => d.finiture.length > 0 && d.finiture.every((f) => f.nome && numero(f.prezzo, 1))
+  tesi: (d) => d.finiture.every((f) => f.nome.trim() && (f.tipo === undefined || ["rigida", "leggera"].includes(f.tipo)) && (f.testo === undefined || typeof f.testo === "string")
+      && (f.nascosta === true ? f.prezzo === null || numero(f.prezzo) : numero(f.prezzo, 1) && d.copertine.some((c) => c.finitura === f.nome && c.disponibile === true)))
+    && new Set(d.finiture.map((f) => f.nome)).size === d.finiture.length && d.finiture.some((f) => f.nome === d.abbinamento.finitura_base_hex && !f.nascosta)
+    && new Set(d.copertine.map((c) => c.codice)).size === d.copertine.length
+    && d.copertine.every((c) => /^CP-\d{3,4}$/.test(c.codice) && c.nome.trim() && typeof c.disponibile === "boolean" && /^#[0-9a-f]{6}$/i.test(c.colore) && d.famiglie.includes(c.famiglia) && d.finiture.some((f) => f.nome === c.finitura))
     && d.stampa.length > 0 && d.stampa.every((s, i) => numero(s.prezzo) && s.a >= s.da && (!i || s.da === d.stampa[i - 1].a + 1))
     && (d.senza_pdf === undefined || numero(d.senza_pdf.prezzo)) && numero(d.decoro.prezzo) && numero(d.spedizione.prezzo) && numero(d.abbinamento.prezzo_hex)
     && d.consegna.find((c) => c.id === "corriere").prezzo === d.spedizione.prezzo
-    && d.finiture.every((f) => d.copertine.some((c) => c.finitura === f.nome && c.disponibile === true)) && d.copertine.every((c) => c.codice && c.nome && typeof c.disponibile === "boolean")
     && Number.isInteger(d.ordini.ora_limite) && d.ordini.ora_limite >= 1 && d.ordini.ora_limite <= 23 && Number.isInteger(d.ordini.giorni_massimi_lavorazione) && numero(d.ordini.giorni_massimi_lavorazione, 1)
     && conCampi(d.finiture) && conCampi(d.copertine) && (d.sezioni === undefined || sezioni(d.sezioni)) && elenco(d.chiusure) && d.chiusure.every((c) => giorno(c.dal) && giorno(c.al) && c.dal <= c.al),
   forniture: (d) => elenco(d.prodotti) && elenco(d.tempi) && typeof d.ordine_minimo === "number" && d.prodotti.every((p) =>
@@ -261,6 +265,7 @@ function controllaFile(f) {
   const contenuto = String(f.contenuto || "");
   if (!m || !contenuto.startsWith(TIPI[m[1]][1]) || !/^[A-Za-z0-9+/]+=*$/.test(contenuto)) throw new Errore(400, `Il file «${f.nome}» non è una foto o un PDF leggibile. Toglilo e caricalo di nuovo.`);
   if (contenuto.length * 0.75 > MAX_FILE) throw new Errore(400, `Il file «${f.nome}» supera gli 8 MB. Caricane uno più leggero.`);
+  if (COPERTINA_TESI.test(f.nome)) return CARTELLA_TESI + f.nome;
   const copertina = COPERTINA.exec(f.nome);
   return copertina ? `src/assets/copertine/${copertina[1]}.jpg` : `src/assets/${TIPI[m[1]][0]}/${f.nome}`;
 }
@@ -296,7 +301,7 @@ async function pubblica(corpo, env) {
     try {
       const suoi = nomi.filter((n) => DATI[a].includes(n));
       const voci = suoi.map((n) => ({ path: percorsoDati(n), mode: "100644", type: "blob", content: inTesto(n, corpo.dati[n]) }));
-      for (const [percorso, contenuto] of a === "siti" ? file : []) {
+      for (const [percorso, contenuto] of file.filter(([p]) => p.startsWith(CARTELLA_TESI) === (a === "tesi"))) {
         const blob = await github(env, a, "git/blobs", { corpo: { content: contenuto, encoding: "base64" } });
         voci.push({ path: percorso, mode: "100644", type: "blob", sha: blob.sha });
       }
@@ -345,8 +350,8 @@ async function esito(env, archivio, commit) {
 async function file(env, nome) { // foto e PDF appena caricati, prima che il sito si aggiorni
   const m = /^[a-z0-9-]{1,100}\.(jpg|png|webp|pdf)$/.exec(nome || "");
   if (!m) throw new Errore(404, "File non trovato.");
-  const copertina = COPERTINA.exec(nome);
-  const r = await github(env, "siti", `contents/src/assets/${copertina ? `copertine/${copertina[1]}.jpg` : `${TIPI[m[1]][0]}/${nome}`}?ref=${RAMO}`, { grezzo: true });
+  const copertina = COPERTINA.exec(nome), tesi = COPERTINA_TESI.test(nome);
+  const r = await github(env, tesi ? "tesi" : "siti", tesi ? `contents/${CARTELLA_TESI}${nome}?ref=${RAMO}` : `contents/src/assets/${copertina ? `copertine/${copertina[1]}.jpg` : `${TIPI[m[1]][0]}/${nome}`}?ref=${RAMO}`, { grezzo: true });
   const tipo = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf" }[m[1]];
   return new Response(r.body, { headers: { "Content-Type": tipo, "Cache-Control": "private, max-age=600", "X-Content-Type-Options": "nosniff" } });
 }

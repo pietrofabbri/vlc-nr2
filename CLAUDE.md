@@ -25,6 +25,7 @@ Ambiente di prova dei siti di Volta la carta (decisione 0004): portale + casa ed
 - Per pubblicare il pannello vuole la password, controllata da `_worker.js`; solo all'indirizzo di anteprima, senza password né token, si apre liberamente (decisione 0019): segreto `PANNELLO_PASSWORD`, mai scritto altrove.
 - Pannello unico per i tre siti (decisione 0016): scrive anche `libri.csv`, `collane.json`, `libri-extra.json`, `ordini.json` e, nella repo `rt-nr2`, `src/data/catalogo.json`. Anteprima con le tesi: `DATI_TESI=<catalogo.json> python3 strumenti/build.py`.
 - Ordine, campi e sezioni liberi (decisione 0021): `campi: [{nome, valore}]` su servizi, prodotti, lavori, collane (libri in `libri-extra.json` → `campi`), ordini in `testi.json` (`aziende.prima`, `pa.prima`, `home.in_evidenza`, `home.lavori`), sezioni in `src/data/sezioni.json`, inserite da `build.py` nelle pagine già pronte.
+- Materiali delle copertine per tesi (decisione 0022): `finiture` con `id`, `tipo`, `testo`, `nascosta`; foto dei colori caricate nella repo delle tesi.
 - Catalogo dei libri in `src/data/libri.csv`: si gestisce dal pannello, non si ricopia più dal second brain. Collane in `src/data/collane.json`.
 - Anteprima: `python3 strumenti/build.py`, poi apri `dist/index.html` con un server locale.
 - Domini temporanei (decisione 0005): casa editrice ed enti su Cloudflare Pages, indirizzi nel campo `anteprima` di `siti.json`, build con `--anteprima`; li pubblica l'Action a ogni push su `main`.

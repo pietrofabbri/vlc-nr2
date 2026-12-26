@@ -10,7 +10,7 @@
     ["", "", [["inizio", "Inizio"]]],
     ["Aziende ed enti", "istituzioni", [["servizi", "Servizi e prezzi"], ["prodotti", "Quaderni, doni e aziende"], ["lavori", "Lavori eseguiti"], ["materiali", "Configuratore"], ["documenti", "Documenti"], ["testi", "Testi delle pagine"], ["ordine", "Ordine nelle pagine"], ["sezioni", "Sezioni aggiunte"]]],
     ["Casa editrice", "edizioni", [["libri", "Libri"], ["ordine-libri", "Ordine dei libri"], ["adottati", "Libri dei corsi"], ["collane", "Collane"], ["edizioni", "Spedizione e prezzi"], ["sezioni-edizioni", "Sezioni aggiunte"]]],
-    ["Tesi", "tesi", [["tesi-prezzi", "Prezzi"], ["copertine", "Copertine"], ["tesi-tempi", "Tempi e chiusure"], ["sezioni-tesi", "Sezioni aggiunte"]]],
+    ["Tesi", "tesi", [["tesi-prezzi", "Prezzi"], ["copertine", "Materiali e colori"], ["tesi-tempi", "Tempi e chiusure"], ["sezioni-tesi", "Sezioni aggiunte"]]],
     ["Per tutti", "", [["orari", "Orari di apertura"], ["versioni", "Versioni"], ["aiuto", "Aiuto"]]],
   ];
   var API = "../api/";
@@ -32,6 +32,7 @@
   function euro(n) { return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + " €"; }
   function quanti(n, uno, tanti) { return n + " " + (n === 1 ? uno : tanti); }
 
+  var FOTO_TESI = "https://pietrofabbri.github.io/rt-nr2/assets/img/copertine/"; // foto delle copertine già nel sito delle tesi; se manca si vede la tinta
   var FORMA_BOZZA = "ora-6"; // cambia quando cambia la forma dei dati: le bozze vecchie non si riaprono
   function bozza(scrivi) { // una sola voce in IndexedDB: con un argomento la scrive, senza la legge
     return new Promise(function (ok, no) {
@@ -86,7 +87,7 @@
   var NOMI = { nome: "Nome", titolo: "Titolo", breve: "Descrizione breve", risposta: "Presentazione", voci: "Che cosa comprende", foto: "Foto", nascosto: "Nascosto", mepa: "Sul MePA", aziende: "Per le aziende", enti: "Per gli enti", configura: "Nel configuratore", senza_tempi: "Senza tempi di consegna", domande: "Domande del modulo", faq: "Domande frequenti",
     codice: "Codice MePA", da: "Prezzo di partenza", programmata: "Consegna programmata", normale: "Consegna normale", urgente: "Consegna urgente", testo: "Testo", quantita: "Quantità", tempi: "Tempi", per: "Cliente senza nome", ente: "Tipo di cliente", autorizzato: "Nome autorizzato", prodotto: "Servizio", file: "File", scadenza: "Scadenza", pubblico: "Scaricabile dal sito", consiglio: "Consiglio",
     attivo: "Attivo", dal: "Dal", al: "Al", sotto: "Sottotitolo", rapidi: "Rapidi e flessibili", in_evidenza: "Servizi in evidenza", intro: "Introduzione", punti: "Punti", fine_anno: "Date di fine anno", materiali: "Materiali", formati: "Formati", prima: "Chi viene prima", lavori: "Lavori nella pagina iniziale", campi: "Campi aggiunti", ordine: "Primi libri della collana", pagina: "Pagina", visibile: "Visibile", scritta: "Scritta del collegamento", vai: "Pagina collegata", confermato: "Nel sito pubblico", servizio: "Servizio collegato",
-    autori: "Autori", anno: "Anno", prezzo: "Prezzo", collana: "Collana", direzione: "Direzione", descrizione: "Descrizione", disponibile: "Disponibile", piu_scelto: "Tra i più scelti", isbn: "ISBN" };
+    autori: "Autori", anno: "Anno", prezzo: "Prezzo", collana: "Collana", direzione: "Direzione", descrizione: "Descrizione", disponibile: "Disponibile", nascosta: "Nascosto dal sito", tipo: "Tipo di copertina", famiglia: "Gruppo di colore", colore: "Tinta", piu_scelto: "Tra i più scelti", isbn: "ISBN" };
   function inBreve(v, k) {
     if (v === null || v === undefined || v === "") return "vuoto";
     if (v === true) return "sì"; if (v === false) return "no";
@@ -110,20 +111,25 @@
     var fuori = [];
     [["forniture.prodotti", "slug", "Servizio", function (x) { return x.nome; }, "servizio-"], ["prodotti.prodotti", "slug", "Prodotto", function (x) { return x.nome || "senza nome"; }, "prodotto-"], ["prezzi.prodotti", "slug", "Prezzi", function (x) { return nomeServizio(x.slug); }, "servizio-"],
       ["lavori.lavori", "id", "Lavoro", function (x) { return x.titolo || "senza titolo"; }, "lavoro-"], ["documenti.documenti", "id", "Documento", function (x) { return x.nome; }, "documenti"], ["enti.enti", "slug", "Pagina per", function (x) { return x.nome.toLowerCase(); }, "testi-enti"],
-      ["libri.libri", "id", "Libro", function (x) { return x.titolo || "senza titolo"; }, "libro-"], ["collane", "slug", "Collana", function (x) { return x.nome; }, "collane"], ["tesi.finiture", "nome", "Tesi, copertina", function (x) { return x.nome; }, "tesi-prezzi"], ["tesi.copertine", "codice", "Tesi, copertina", function (x) { return x.nome; }, "copertine"], ["sezioni.sezioni", "id", "Sezione", function (x) { return x.titolo || "senza titolo"; }, "sezione-"], ["tesi.sezioni", "id", "Tesi, sezione", function (x) { return x.titolo || "senza titolo"; }, "sezione-"]].forEach(function (r) {
+      ["libri.libri", "id", "Libro", function (x) { return x.titolo || "senza titolo"; }, "libro-"], ["collane", "slug", "Collana", function (x) { return x.nome; }, "collane"], ["tesi.finiture", "id", "Tesi, materiale", function (x) { return x.nome; }, "copertine-"], ["tesi.copertine", "codice", "Tesi, colore", function (x) { return x.nome || "senza nome"; }, "copertine-"], ["sezioni.sezioni", "id", "Sezione", function (x) { return x.titolo || "senza titolo"; }, "sezione-"], ["tesi.sezioni", "id", "Tesi, sezione", function (x) { return x.titolo || "senza titolo"; }, "sezione-"]].forEach(function (r) {
       var a = prendi(r[0], S.orig), b = prendi(r[0]), chiave = r[1];
       if (r[0] === "tesi.sezioni" && b) a = a || [];
       if (!a || !b) return;
+      if (r[0] === "tesi.copertine") { // il colore segue il suo materiale: rinominarlo o eliminarlo conta come una modifica sola
+        var ora = {}, allora = {}; S.dati.tesi.finiture.forEach(function (f) { ora[f.id] = f.nome; }); S.orig.tesi.finiture.forEach(function (f) { allora[f.nome] = f.id; });
+        a = a.filter(function (c) { return ora[allora[c.finitura]]; }).map(function (c) { c = copia(c); c.finitura = ora[allora[c.finitura]]; return c; });
+      }
       var trova = function (l, x) { return l.findIndex(function (y) { return y[chiave] === x[chiave]; }); };
-      var vai = function (x) { return r[4].endsWith("-") ? r[4] + x[chiave] : r[4]; };
+      var vai = function (x) { return r[4] === "copertine-" ? r[4] + slug(x.finitura || x.nome) : r[4].endsWith("-") ? r[4] + x[chiave] : r[4]; }, nuovoMateriale = function (x) { return r[0] === "tesi.copertine" && !S.orig.tesi.finiture.some(function (f) { return f.id === idMateriale(x.finitura); }); };
       b.forEach(function (x) {
         var i = trova(a, x);
-        if (i < 0) { if (r[0] !== "prezzi.prodotti") fuori.push({ titolo: r[2] + (/ezione$/.test(r[2]) ? " nuova: " : " nuovo: ") + r[3](x), vai: vai(x), campi: [], annulla: function () { b.splice(trova(b, x), 1); if (r[0] === "forniture.prodotti") pulisciServizio(x.slug); if (r[0] === "prodotti.prodotti") pulisciFila(x.slug); if (r[0] === "libri.libri") pulisciLibro(x.isbn); if (r[0] === "lavori.lavori") pulisciLavoro(x.id); } }); }
-        else if (!uguale(a[i], x)) fuori.push({ titolo: r[2] + ": " + r[3](x), vai: vai(x), campi: differenze(a[i], x), annulla: function () { b[trova(b, x)] = copia(a[i]); } });
+        if (i < 0) { if (r[0] !== "prezzi.prodotti" && !nuovoMateriale(x)) fuori.push({ titolo: r[2] + (/ezione$/.test(r[2]) ? " nuova: " : " nuovo: ") + r[3](x), vai: vai(x), campi: r[0] === "tesi.finiture" ? [{ nome: "Colori", prima: "—", dopo: String(S.dati.tesi.copertine.filter(function (c) { return c.finitura === x.nome; }).length) }] : [], annulla: function () { b.splice(trova(b, x), 1); if (r[0] === "tesi.finiture") S.dati.tesi.copertine = S.dati.tesi.copertine.filter(function (c) { return c.finitura !== x.nome; }); if (r[0] === "forniture.prodotti") pulisciServizio(x.slug); if (r[0] === "prodotti.prodotti") pulisciFila(x.slug); if (r[0] === "libri.libri") pulisciLibro(x.isbn); if (r[0] === "lavori.lavori") pulisciLavoro(x.id); } }); }
+        else if (!uguale(a[i], x)) fuori.push({ titolo: r[2] + ": " + r[3](x), vai: vai(x), campi: differenze(a[i], x), annulla: function () { if (r[0] === "tesi.finiture") rinomina(x, a[i].nome); b[trova(b, x)] = copia(a[i]); } });
       });
       a.forEach(function (x, i) {
         if (trova(b, x) < 0 && r[0] !== "prezzi.prodotti") fuori.push({ titolo: r[2] + (/ezione$/.test(r[2]) ? " eliminata: " : " eliminato: ") + r[3](x), campi: [], annulla: function () {
           b.splice(i, 0, copia(x));
+          if (r[0] === "tesi.finiture") S.orig.tesi.copertine.forEach(function (c, n) { if (c.finitura === x.nome && !S.dati.tesi.copertine.some(function (y) { return y.codice === c.codice; })) S.dati.tesi.copertine.splice(n, 0, copia(c)); });
           if (r[0] === "libri.libri" && S.dati["libri-extra"]) ["adottati", "esauriti", "primi", "vetrina"].forEach(function (k) { var o = S.orig["libri-extra"], d = S.dati["libri-extra"]; if ((o[k] || []).includes(x.isbn) && !(d[k] || []).includes(x.isbn)) (d[k] = d[k] || []).push(x.isbn); });
           if (r[0] === "libri.libri" && prendi("libri-extra.campi." + x.isbn, S.orig)) { S.dati["libri-extra"].campi = S.dati["libri-extra"].campi || {}; S.dati["libri-extra"].campi[x.isbn] = copia(S.orig["libri-extra"].campi[x.isbn]); }
           if (/^(forniture|prodotti)/.test(r[0]) && S.orig.testi.aziende.prima.includes(x.slug) && !S.dati.testi.aziende.prima.includes(x.slug)) S.dati.testi.aziende.prima.push(x.slug);
@@ -137,7 +143,7 @@
         } });
       });
       var ordine = function (l, altra) { return l.filter(function (x) { return trova(altra, x) >= 0; }).map(function (x) { return x[chiave]; }); };
-      if (r[0] !== "prezzi.prodotti" && !uguale(ordine(a, b), ordine(b, a))) fuori.push({ titolo: "Nuovo ordine: " + { "forniture.prodotti": "servizi", "prodotti.prodotti": "prodotti", "lavori.lavori": "lavori", "documenti.documenti": "documenti", "enti.enti": "pagine", "libri.libri": "libri", collane: "collane", "tesi.finiture": "copertine", "tesi.copertine": "colori delle copertine", "sezioni.sezioni": "sezioni", "tesi.sezioni": "sezioni delle tesi" }[r[0]], campi: [], annulla: function () {
+      if (r[0] !== "prezzi.prodotti" && !uguale(ordine(a, b), ordine(b, a))) fuori.push({ titolo: "Nuovo ordine: " + { "forniture.prodotti": "servizi", "prodotti.prodotti": "prodotti", "lavori.lavori": "lavori", "documenti.documenti": "documenti", "enti.enti": "pagine", "libri.libri": "libri", collane: "collane", "tesi.finiture": "materiali delle copertine", "tesi.copertine": "colori delle copertine", "sezioni.sezioni": "sezioni", "tesi.sezioni": "sezioni delle tesi" }[r[0]], campi: [], annulla: function () {
         var pos = a.map(function (x) { return x[chiave]; });
         b.sort(function (x, y) { return (pos.indexOf(x[chiave]) + 1 || 999) - (pos.indexOf(y[chiave]) + 1 || 999); });
       } });
@@ -178,12 +184,37 @@
   var INIZIO = [ // [sito, foto, [[pagina, testo, azione]]]
     ["Aziende ed enti", "prodotto-quaderni-coordinati.jpg", [["listino", "Cambiare i prezzi"], ["servizi", "Modificare un servizio"], ["fila", "Scegliere che cosa vedono le aziende"], ["lavori", "Aggiungere un lavoro", "nuovo-lavoro"], ["documenti", "Caricare un documento"]]],
     ["Casa editrice", "libro-rubrica.jpg", [["libri", "Aggiungere o cambiare un libro"], ["adottati", "Segnare i libri dei corsi"], ["edizioni", "Cambiare la spedizione"]]],
-    ["Tesi", "incisione-blu.jpg", [["tesi-prezzi", "Cambiare i prezzi"], ["copertine", "Togliere un colore finito"], ["tesi-tempi", "Segnare le chiusure"]]],
+    ["Tesi", "incisione-blu.jpg", [["tesi-prezzi", "Cambiare i prezzi"], ["copertine", "Aggiungere o togliere un materiale o un colore"], ["tesi-tempi", "Segnare le chiusure"]]],
   ];
   var EDITORIA = [["prezzo_base", "Prezzo di partenza per pubblicare", "€"], ["libro_ricerca_completo", "Libro di ricerca completo", "€"], ["risposta_giorni", "Giorni per rispondere a una proposta", "gg"]];
   var TESI = [["tesi.decoro.prezzo", "Cornice decorativa", "tesi-prezzi"], ["tesi.abbinamento.prezzo_hex", "Colore esatto del vestito", "tesi-prezzi"], ["tesi.spedizione.prezzo", "Spedizione", "tesi-prezzi"], ["tesi.ordini.ora_limite", "Ora limite", "tesi-tempi"], ["tesi.ordini.giorni_massimi_lavorazione", "Giorni massimi di lavorazione", "tesi-tempi"], ["tesi.bottega.orari", "Orari di ritiro", "tesi-tempi"]];
+  // Materiali e colori delle copertine. Ogni materiale ha un «id» che non cambia, così si può rinominare
+  var FANTASIE = "Fantasie", PROPOSTE = ["Leggera", "Floreale"];
+  function idMateriale(nome) { var f = S.dati.tesi.finiture.find(function (x) { return x.nome === nome; }); return f && f.id; }
+  function preparaTesi(d) { if (d && d.tesi) d.tesi.finiture.forEach(function (f) { ["id", slug(f.nome), "tipo", "rigida", "testo", "", "nascosta", false].forEach(function (v, i, l) { if (!(i % 2) && f[v] === undefined) f[v] = l[i + 1]; }); }); }
+  function rinomina(f, nome) {
+    var t = S.dati.tesi, prima = f.nome;
+    t.copertine.forEach(function (c) { if (c.finitura === prima) c.finitura = nome; });
+    if (t.abbinamento.finitura_base_hex === prima) t.abbinamento.finitura_base_hex = nome;
+    f.nome = nome;
+  }
+  function nomeLibero(nome, tranne) { return slug(nome) && !S.dati.tesi.finiture.some(function (x) { return x !== tranne && slug(x.nome) === slug(nome); }); }
+  function nuovoMateriale(nome) {
+    if (!nomeLibero(nome)) return messaggio("C'è già un materiale che si chiama così. Scegli un altro nome.");
+    S.dati.tesi.finiture.push({ id: caso(), nome: nome, prezzo: null, tipo: nome === "Leggera" ? "leggera" : "rigida", testo: "", nascosta: true });
+    cambiato(); vaiA("copertine-" + slug(nome)); messaggio("«" + nome + "» aggiunto, ancora nascosto. Scrivi il prezzo, aggiungi i colori e poi accendi «Sul sito».");
+  }
+  function vaiA(pagina) { if (location.hash === "#" + pagina) disegna(); else location.hash = pagina; }
+  function codiceLibero() { var n, preso = function (c) { return c.codice === n; }; do n = "CP-" + (1000 + Math.floor(Math.random() * 9000)); while (S.dati.tesi.copertine.concat(S.orig.tesi.copertine).some(preso)); return n; } // a caso: un codice tolto non torna su un altro colore
+  function fotoSito(c) { return /^CP-0\d\d$/.test(c.codice); } // le prime copertine hanno la foto nel sito delle tesi, con il loro codice
+  function campione(c) {
+    var n = (/^assets\/img\/copertine\/(tesi-cp-[a-z0-9-]+\.jpg)$/.exec(c.foto) || [])[1], u = n && (indirizzi[n] || S.file[n] && (indirizzi[n] = URL.createObjectURL(S.file[n]))) || (n ? FOTO_TESI + n : fotoSito(c) ? FOTO_TESI + c.codice + ".webp" : "");
+    return '<span class="mini" style="background:' + (/^#[0-9a-f]{6}$/i.test(c.colore) ? c.colore : "#E9ECEF") + '">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" data-campione' + (n ? ' data-foto="' + n + '"' : "") + ">" : "") + "</span>";
+  }
   function allineaTesi() { // nel sito delle tesi spedizione e orari sono scritti in due punti
     var t = S.dati.tesi; if (!t) return;
+    var usa = t.copertine.some(function (c) { return c.famiglia === FANTASIE; }), k = t.famiglie.indexOf(FANTASIE);
+    if (usa && k < 0) t.famiglie.push(FANTASIE); else if (!usa && k >= 0 && !S.orig.tesi.famiglie.includes(FANTASIE)) t.famiglie.splice(k, 1);
     t.consegna.forEach(function (c) { if (c.id === "corriere") c.prezzo = t.spedizione.prezzo; if (c.id === "ritiro") c.nota = t.bottega.indirizzo.split(",")[0] + ", orari " + t.bottega.orari; });
   }
   function titoloLibro(n) { var x = S.dati.libri.libri.concat(S.orig.libri.libri).find(function (y) { return y.isbn === n; }); return x ? x.titolo : n; }
@@ -238,9 +269,11 @@
     var t = S.dati.tesi;
     if (t) {
       t.finiture.forEach(function (f) {
-        if (!(f.prezzo >= 1)) aggiungi("Tesi: manca il prezzo della copertina «" + f.nome + "».", "tesi-prezzi");
-        if (!t.copertine.some(function (c) { return c.finitura === f.nome && c.disponibile; })) aggiungi("Tesi: «" + f.nome + "» non ha più nessun colore disponibile. Lasciane almeno uno.", "copertine-" + slug(f.nome));
+        if (f.nascosta) return;
+        if (!(f.prezzo >= 1)) aggiungi("Tesi: manca il prezzo della copertina «" + f.nome + "».", "copertine-" + slug(f.nome));
+        if (!t.copertine.some(function (c) { return c.finitura === f.nome && c.disponibile; })) aggiungi("Tesi: «" + f.nome + "» non ha nessun colore disponibile. Accendine almeno uno, oppure spegni «Sul sito».", "copertine-" + slug(f.nome));
       });
+      t.copertine.forEach(function (c) { if (!c.nome.trim()) aggiungi("Tesi: un colore di «" + c.finitura + "» non ha il nome.", "copertine-" + slug(c.finitura)); if (!c.famiglia) aggiungi("Tesi: scegli il gruppo di colore di «" + (c.nome || "colore senza nome") + "».", "copertine-" + slug(c.finitura)); });
       t.stampa.forEach(function (s) { if (s.prezzo == null) aggiungi("Tesi: manca il prezzo della stampa da " + s.da + " a " + s.a + " facciate.", "tesi-prezzi"); });
       if (t.senza_pdf && t.senza_pdf.prezzo == null) aggiungi("Tesi: manca il prezzo della stampa quando il PDF arriva dopo.", "tesi-prezzi");
       TESI.slice(0, 3).forEach(function (x) { if (prendi(x[0]) == null) aggiungi("Tesi: manca il prezzo di «" + x[1] + "». Se è gratis scrivi 0.", x[2]); });
@@ -581,15 +614,22 @@
     },
     "tesi-prezzi": function () {
       var t = S.dati.tesi; if (!t) return assente("Prezzi delle tesi", "tesi");
-      return testata("Prezzi delle tesi", "Importi a copia. Il sito rifà i conti da solo.", "", "tesi-prezzi") + '<section class="scheda">' + capo("<h2>Copertina</h2>", "tesi.finiture") + '<div class="griglia griglia--fitta">' + t.finiture.map(function (f, i) { return campo("numero", "tesi.finiture." + i + ".prezzo", f.nome); }).join("") + '</div></section><section class="scheda">' + capo("<h2>Stampa, per numero di facciate</h2>", "tesi.stampa") + '<div class="griglia griglia--fitta">' + t.stampa.map(function (s, i) { return campo("numero", "tesi.stampa." + i + ".prezzo", "Da " + s.da + " a " + s.a); }).join("") + '</div></section><section class="scheda"><h2>In più</h2><div class="griglia">' + campo("numero", TESI[0][0], TESI[0][1], { nota: "A copia" }) + campo("numero", TESI[1][0], TESI[1][1], { nota: "A copia" }) + campo("numero", TESI[2][0], TESI[2][1], { nota: "Per ordine" }) + (t.senza_pdf ? campo("numero", "tesi.senza_pdf.prezzo", "Stampa, se il PDF arriva dopo", { nota: "A copia" }) : "") + "</div></section>";
+      return testata("Prezzi delle tesi", "Importi a copia. Il sito rifà i conti da solo.", "", "tesi-prezzi") + '<section class="scheda">' + capo("<h2>Copertina</h2>", "tesi.finiture") + '<div class="griglia griglia--fitta">' + t.finiture.map(function (f, i) { return campo("numero", "tesi.finiture." + i + ".prezzo", f.nome + (f.nascosta ? " (nascosto)" : "")); }).join("") + '</div></section><section class="scheda">' + capo("<h2>Stampa, per numero di facciate</h2>", "tesi.stampa") + '<div class="griglia griglia--fitta">' + t.stampa.map(function (s, i) { return campo("numero", "tesi.stampa." + i + ".prezzo", "Da " + s.da + " a " + s.a); }).join("") + '</div></section><section class="scheda"><h2>In più</h2><div class="griglia">' + campo("numero", TESI[0][0], TESI[0][1], { nota: "A copia" }) + campo("numero", TESI[1][0], TESI[1][1], { nota: "A copia" }) + campo("numero", TESI[2][0], TESI[2][1], { nota: "Per ordine" }) + (t.senza_pdf ? campo("numero", "tesi.senza_pdf.prezzo", "Stampa, se il PDF arriva dopo", { nota: "A copia" }) : "") + "</div></section>";
     },
     copertine: function (q) {
-      var t = S.dati.tesi; if (!t) return assente("Copertine delle tesi", "tesi");
-      var f = t.finiture.find(function (x) { return slug(x.nome) === q; }) || t.finiture[0];
-      var F = t.finiture.indexOf(f), primo = t.copertine.findIndex(function (c) { return c.finitura === f.nome; });
-      return testata("Copertine delle tesi", "Spegni un colore quando finisce, riaccendilo quando torna.", "", "copertine") + '<nav class="schede" aria-label="Finitura">' + t.finiture.map(function (x) { return '<a href="#copertine-' + slug(x.nome) + '"' + (x === f ? ' aria-current="page"' : "") + ">" + esc(x.nome) + "</a>"; }).join("") + '</nav><details class="scheda insieme"' + (S.aperta === "finiture" ? " open" : "") + ' data-collana="finiture"><summary>Ordine delle finiture e campi in più di «' + esc(f.nome) + "»</summary>" + capo("<h2>Ordine delle finiture</h2>", "ordine-finiture") + '<ol class="elenco elenco--righe">' + t.finiture.map(function (x, i) { return "<li><h3>" + esc(x.nome) + "</h3>" + mosse("tesi.finiture", i, t.finiture.length, x.nome, true) + "</li>"; }).join("") + "</ol><br>" + campi("tesi.finiture." + F, "tesi.finiture") + "</details>" + riordina("tesi.copertine", ["az", "scelti"], primo) + '<ul class="elenco elenco--tinte">' + t.copertine.map(function (c, i) {
+      var t = S.dati.tesi; if (!t) return assente("Materiali e colori delle tesi", "tesi");
+      var f = t.finiture.find(function (x) { return slug(x.nome) === q; }) || t.finiture[0], F = t.finiture.indexOf(f), P = "tesi.finiture." + F, base = f.nome === t.abbinamento.finitura_base_hex;
+      var primo = t.copertine.findIndex(function (c) { return c.finitura === f.nome; }), famiglie = t.famiglie.concat(t.famiglie.includes(FANTASIE) ? [] : [FANTASIE]).map(function (x) { return [x, x]; });
+      var proposte = PROPOSTE.filter(function (x) { return !t.finiture.some(function (y) { return slug(y.nome) === slug(x); }); });
+      return testata("Materiali e colori delle tesi", "Scegli un materiale: sotto trovi i suoi colori.", "", "copertine") + '<nav class="schede schede--tutte" aria-label="Materiale">' + t.finiture.map(function (x) { return '<a href="#copertine-' + slug(x.nome) + '"' + (x === f ? ' aria-current="page"' : "") + ">" + esc(x.nome) + (x.nascosta ? " <small>(nascosto)</small>" : "") + "</a>"; }).join("") + "</nav>" +
+        '<form id="nuovo-materiale" class="riga nuovo-materiale" data-gruppo><div class="capo"><label for="materiale-nome">Nuovo materiale</label>' + aiuto("nuovo-materiale") + '</div><input type="text" id="materiale-nome" maxlength="40" autocomplete="off" placeholder="Per esempio: Lino" required><button class="b">+ Aggiungi</button>' + proposte.map(function (x) { return b("materiale", x, "+ " + x, "b2"); }).join("") + "</form>" +
+        '<section class="scheda"><div class="testata"><h2>' + esc(f.nome) + '</h2><div class="riga">' + (base ? "" : b("togli-materiale", P, "Elimina il materiale", "b3 no")) + "</div></div>" + (base ? '<p class="tenue">Su questo materiale si stampa il colore esatto del vestito: puoi rinominarlo, non toglierlo.</p>' : campo("si", P + ".nascosta", "Sul sito", { rovescio: true, nota: f.nascosta ? "Ora chi ordina non lo vede" : "Chi ordina può sceglierlo" })) +
+        '<div class="griglia">' + campo("materiale", P + ".nome", "Nome del materiale", { largo: 40 }) + campo("numero", P + ".prezzo", "Prezzo della copertina", { nota: "A copia, senza la stampa" }) + campo("scelta", P + ".tipo", "Tipo di copertina", { voci: [["rigida", "Rigida"], ["leggera", "Leggera, flessibile"]] }) + "</div>" + campo("testo", P + ".testo", "Una frase che lo descrive", { largo: 160, nota: "Facoltativa" }) + "</section>" +
+        '<details class="scheda insieme"' + (S.aperta === "finiture" ? " open" : "") + ' data-collana="finiture"><summary>Ordine dei materiali e campi in più di «' + esc(f.nome) + "»</summary>" + capo("<h2>Ordine dei materiali</h2>", "ordine-finiture") + '<ol class="elenco elenco--righe">' + t.finiture.map(function (x, i) { return "<li><h3>" + esc(x.nome) + "</h3>" + mosse("tesi.finiture", i, t.finiture.length, x.nome, true) + "</li>"; }).join("") + "</ol><br>" + campi(P, "tesi.finiture") + "</details>" +
+        '<div class="testata"><h2>Colori</h2>' + b("nuovo-colore", f.nome, "+ Aggiungi un colore", "") + "</div>" + (primo < 0 ? '<p class="tenue">Ancora nessuno. Aggiungi il primo: senza colori il materiale non va sul sito.</p>' : riordina("tesi.copertine", ["az", "scelti"], primo)) + '<ul class="elenco elenco--tinte">' + t.copertine.map(function (c, i) {
         if (c.finitura !== f.nome) return "";
-        return '<li class="' + (c.disponibile ? "" : "via") + '"><span class="mini" style="background:' + (/^#[0-9a-f]{6}$/i.test(c.colore) ? c.colore : "#E9ECEF") + '"></span><h3>' + esc(c.nome) + '</h3><span class="mosse">' + campo("si", "tesi.copertine." + i + ".disponibile", "Disponibile") + campo("si", "tesi.copertine." + i + ".piu_scelto", "Tra i più scelti") + mosse("tesi.copertine", i, t.copertine.length, c.nome, true) + '</span><details class="in-piu"' + ((c.campi || []).length ? " open" : "") + "><summary>Campi in più</summary>" + campi("tesi.copertine." + i) + "</details></li>";
+        var C = "tesi.copertine." + i, aperto = S.colore === c.codice || (c.campi || []).length;
+        return '<li class="' + (c.disponibile ? "" : "via") + '">' + campione(c) + "<h3>" + (esc(c.nome) || "Colore senza nome") + '</h3><span class="mosse">' + campo("si", C + ".disponibile", "Disponibile") + campo("si", C + ".piu_scelto", "Tra i più scelti") + mosse("tesi.copertine", i, t.copertine.length, c.nome || "colore") + '</span><details class="in-piu"' + (aperto ? " open" : "") + '><summary>Nome, foto e campi in più</summary><div class="griglia">' + campo("testo", C + ".nome", "Nome del colore", { largo: 60, es: "Per esempio: Lino Blu" }) + campo("scelta", C + ".famiglia", "Gruppo di colore", { voci: c.famiglia ? famiglie : [["", "Scegli…"]].concat(famiglie) }) + campo("colore", C + ".colore", "Tinta") + '</div><div class="capo"><label class="b b2 scegli-foto">' + (/^assets\//.test(c.foto) || fotoSito(c) ? "Cambia la foto" : "+ Aggiungi la foto") + '<input type="file" accept="image/*" data-copertina-tesi-in="' + C + '" aria-label="Foto di ' + esc(c.nome || "questo colore") + '"></label>' + aiuto("foto-copertina-tesi") + "</div>" + campi(C) + "</details></li>";
       }).join("") + "</ul>";
     },
     "tesi-tempi": function () {
@@ -690,7 +730,7 @@
     D.documenti.documenti.forEach(function (d) { v.push([d.nome, "documenti", "Documento", d.testo]); });
     D.configuratore.materiali.forEach(function (m) { v.push([m.nome, "materiali", "Materiale", m.colori.map(function (c) { return c.nome; }).join(" ")]); });
     D.libri.libri.forEach(function (l) { v.push([l.titolo, "libro-" + l.id, "Libro", l.autori + " " + l.isbn]); });
-    if (D.tesi) D.tesi.copertine.forEach(function (c) { v.push([c.nome, "copertine-" + slug(c.finitura), "Copertina per tesi", c.codice]); });
+    if (D.tesi) D.tesi.copertine.forEach(function (c) { v.push([c.nome, "copertine-" + slug(c.finitura), "Copertina per tesi", c.codice]); }); if (D.tesi) D.tesi.finiture.forEach(function (f) { v.push([f.nome, "copertine-" + slug(f.nome), "Materiale per tesi", ""]); });
     [["Libri dei corsi", "adottati", "adottati richiesti università"], ["Collane", "collane", "direzione casa editrice"], ["Spedizione dei libri e prezzi per pubblicare", "edizioni", "casa editrice costo"], ["Prezzi delle tesi", "tesi-prezzi", "stampa copertina decoro spedizione"], ["Chiusure e tempi delle tesi", "tesi-tempi", "ferie vacanze ora limite"], ["Listino e prezzi", "listino", "MePA codici giorni consegna aumento"], ["Avviso di chiusura", "inizio", "ferie via vacanze"], ["Orari di apertura", "orari", ""], ["Formati di quaderni e album", "materiali-formati", "misure"], ["Che cosa vedono prima le aziende", "fila", "ordine posizione"], ["Che cosa vedono prima gli enti", "fila-enti", "ordine posizione pubblici"], ["Servizi nella pagina iniziale", "fila-home", "ordine evidenza"], ["Lavori nella pagina iniziale", "fila-lavori", "ordine foto"], ["Ordine nelle pagine", "ordine", "posizione prima spostare riordinare"], ["Ordine dei libri nel catalogo", "ordine-libri", "posizione primi"], ["Libri nella pagina iniziale", "ordine-libri-vetrina", "novità vetrina ordine"], ["Sezioni aggiunte, aziende ed enti", "sezioni", "nuova parte blocco testo pagina"], ["Sezioni aggiunte, casa editrice", "sezioni-edizioni", "nuova parte blocco testo pagina"], ["Sezioni aggiunte, tesi", "sezioni-tesi", "nuova parte blocco testo pagina"], ["Testi della pagina iniziale", "testi-home", "titolo rapidi flessibili"], ["Testi della pagina Aziende", "testi-aziende", "domande"], ["Acquisti PA, date di fine anno", "testi-pa", ""], ["Chi siamo", "testi-chi-siamo", "foto bottega"], ["Ordine minimo e condizioni", "testi-condizioni", "tempo risposta preventivo"], ["Versioni", "versioni", "annulla tornare indietro"]].forEach(function (x) { v.push([x[0], x[1], "Sezione", x[2]]); });
     AIUTO.forEach(function (g, i) { g[1].forEach(function (x, j) { v.push([x[0], "aiuto-" + i + "-" + j, "Aiuto", x[1]]); }); });
     v = v.filter(function (x) { var t = piana(x[0] + " " + x[2] + " " + x[3]); return parole.every(function (w) { return t.includes(w); }); }).slice(0, 8);
@@ -710,6 +750,13 @@
   // ---- Modifiche ----
   function leggiCampo(c, finito) {
     var p = c.dataset.p, t = c.dataset.t, v;
+    if (t === "materiale") { // si rinomina solo a campo finito: a metà parola potrebbe coincidere con un altro
+      if (!finito) return;
+      var f = prendi(p.replace(/\.nome$/, "")), n = c.value.trim();
+      if (n === f.nome) return;
+      if (!nomeLibero(n, f)) { c.value = f.nome; return messaggio(n ? "C'è già un materiale che si chiama così." : "Il materiale deve avere un nome."); }
+      rinomina(f, n); cambiato(); return vaiA("copertine-" + slug(n));
+    }
     if (t === "isbn") v = c.value.replace(/[\s-]/g, "");
     else if (t === "si") v = c.dataset.r ? !c.checked : c.checked;
     else if (t === "tra") { v = (prendi(p) || []).filter(function (x) { return x !== c.value; }); if (c.checked) v.push(c.value); }
@@ -738,9 +785,11 @@
     if (c.dataset.fotoIn) return aggiungiFoto(c.dataset.fotoIn, c.files);
     if (c.dataset.copertinaIn) return aggiungiCopertina(c.dataset.copertinaIn, c.files[0]);
     if (c.dataset.tintaIn) return aggiungiTinta(c.dataset.tintaIn, c.files[0]);
+    if (c.dataset.copertinaTesiIn) return aggiungiCopertinaTesi(c.dataset.copertinaTesiIn, c.files[0]);
     if (c.dataset.pdfIn) return aggiungiPdf(c.dataset.pdfIn, c.files[0]);
     if (!c.dataset.p) return;
     leggiCampo(c, true);
+    if (c.dataset.t === "materiale") return;
     if (c.dataset.t === "si" || c.dataset.t === "isbn" || /\.pagina$/.test(c.dataset.p)) {
       if (/\.pagina$/.test(c.dataset.p)) { metti(c.dataset.p.replace(/pagina$/, "prima"), ""); cambiato(); }
       var id = c.id; disegna(); var n = document.getElementById(id); if (n) n.focus({ preventScroll: true }); }
@@ -761,7 +810,7 @@
     var i = z.querySelector("input"); if (i.dataset.fotoIn) aggiungiFoto(i.dataset.fotoIn, e.dataTransfer.files); else if (i.dataset.copertinaIn) aggiungiCopertina(i.dataset.copertinaIn, e.dataTransfer.files[0]); else aggiungiPdf(i.dataset.pdfIn, e.dataTransfer.files[0]);
   }); });
   // Foto pubblicata da poco, non ancora sul sito: la dà il servizio
-  corpo.addEventListener("error", function (e) { var n = e.target.dataset && e.target.dataset.foto; if (n && !S.prova && !e.target.dataset.r) { e.target.dataset.r = 1; e.target.src = API + "file?nome=" + n; } }, true);
+  corpo.addEventListener("error", function (e) { var n = e.target.dataset && e.target.dataset.foto; if ("campione" in e.target.dataset && (S.prova || !n || e.target.dataset.r)) return e.target.remove(); if (n && !S.prova && !e.target.dataset.r) { e.target.dataset.r = 1; e.target.src = API + "file?nome=" + n; } }, true);
 
   function aggiungiFoto(p, file) {
     var base = p.startsWith("forniture") ? prendi(p.replace(/\.foto$/, "")).slug : p.startsWith("prodotti") ? "prodotto-" + prendi(p.replace(/\.foto$/, "")).slug : p.startsWith("sezioni") ? "sezione-" + (slug(prendi(p.replace(/\.foto$/, "")).titolo) || "foto") : p.startsWith("lavori") ? slug(prendi(p.replace(/\.foto$/, "")).titolo) || "lavoro" : "bottega", errori = 0, elenco = prendi(p);
@@ -785,9 +834,20 @@
       S.file[n] = blob; metti(p + ".foto", n); cambiato(); disegna();
     }).catch(function () { messaggio("Questa foto non si può leggere. Salvala in formato JPG e riprova."); });
   }
-  function riduci(f, quadro) { // al massimo 1600 px, senza i dati nascosti dello scatto (posizione compresa)
+  function aggiungiCopertinaTesi(p, f) { // ogni foto ha un nome nuovo: chi ha già visitato il sito non resta con quella vecchia
+    if (!f) return;
+    riduci(f, 620, 880).then(function (blob) {
+      var c = prendi(p), n = "tesi-" + c.codice.toLowerCase() + "-" + caso() + ".jpg";
+      S.file[n] = blob; c.foto = "assets/img/copertine/" + n; S.colore = c.codice; cambiato(); disegna();
+    }).catch(function () { messaggio("Questa foto non si può leggere. Salvala in formato JPG e riprova."); });
+  }
+  function riduci(f, quadro, alto) { // al massimo 1600 px, senza i dati nascosti dello scatto (posizione compresa)
     return createImageBitmap(f, { imageOrientation: "from-image" }).then(function (i) {
       var c = document.createElement("canvas"), x = c.getContext("2d"), k = Math.min(1, 1600 / Math.max(i.width, i.height));
+      if (alto) { // copertina: il rettangolo al centro, nelle proporzioni del libro
+        var r = Math.min(i.width / quadro, i.height / alto), l = quadro * r, h = alto * r; c.width = quadro; c.height = alto; x.fillStyle = "#fff"; x.fillRect(0, 0, quadro, alto); x.drawImage(i, (i.width - l) / 2, (i.height - h) / 2, l, h, 0, 0, quadro, alto);
+        return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error("foto")); }, "image/jpeg", 0.85); });
+      }
       if (quadro) { // campione di materiale: il quadrato al centro
         var m = Math.min(i.width, i.height); c.width = c.height = Math.min(quadro, m); x.drawImage(i, (i.width - m) / 2, (i.height - m) / 2, m, m, 0, 0, c.width, c.height);
         return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error("foto")); }, "image/jpeg", 0.85); });
@@ -842,6 +902,15 @@
     "togli-lavoro": function (p) { conAnnulla("Lavoro eliminato.", function () { pulisciLavoro(S.dati.lavori.lavori.splice(Number(p.split(".").pop()), 1)[0].id); }); location.hash = "lavori"; },
     "nuovo-documento": function () { var l = S.dati.documenti.documenti; l.push({ nome: "", testo: "", file: "", id: caso(), generato: false, pubblico: false, scadenza: "" }); cambiato(); disegna(); corpo.querySelector('[data-p="documenti.documenti.' + (l.length - 1) + '.nome"]').focus(); },
     "togli-file": function (p) { conAnnulla("File tolto.", function () { metti(p + ".file", ""); }); },
+    materiale: function (nome) { nuovoMateriale(nome); },
+    "togli-materiale": function (p) {
+      var f = prendi(p), n = S.dati.tesi.copertine.filter(function (c) { return c.finitura === f.nome; }).length;
+      conAnnulla("«" + f.nome + "» eliminato" + (n ? ", con " + quanti(n, "colore", "colori") : "") + ".", function () { S.dati.tesi.finiture.splice(S.dati.tesi.finiture.indexOf(f), 1); S.dati.tesi.copertine = S.dati.tesi.copertine.filter(function (c) { return c.finitura !== f.nome; }); });
+    },
+    "nuovo-colore": function (materiale) {
+      var l = S.dati.tesi.copertine, c = { codice: codiceLibero(), nome: "", finitura: materiale, famiglia: "", foto: "", colore: "#C9C2B4", disponibile: true, piu_scelto: false }, i = l.length;
+      l.push(c); S.colore = c.codice; cambiato(); disegna(); var x = corpo.querySelector('[data-p="tesi.copertine.' + i + '.nome"]'); x.focus(); x.closest("li").scrollIntoView({ block: "center" });
+    },
     "come-prima": function (g) { var i = GIORNI.findIndex(function (x) { return x[0] === g; }); S.dati.bottega.orari[g] = copia(S.dati.bottega.orari[GIORNI[i - 1][0]]); cambiato(); disegna(); },
     annulla: function (i) { S.lista[i].annulla(); cambiato(); disegna(); },
     pubblica: function () { pubblica(); },
@@ -894,6 +963,7 @@
     }
     if (e.target.dataset.aggiungi) { var pa = e.target.dataset.aggiungi; creaElenco(pa); prendi(pa).push(e.target.querySelector("select").value); cambiato(); disegna(); var sel = corpo.querySelector('[data-aggiungi="' + pa + '"] select'); if (sel) sel.focus(); }
     if (e.target.id === "adotta") { S.dati["libri-extra"].adottati.push(document.getElementById("adotta-quale").value); cambiato(); disegna(); document.getElementById("adotta-quale").focus(); }
+    if (e.target.id === "nuovo-materiale") nuovoMateriale(document.getElementById("materiale-nome").value.trim());
     if (e.target.id === "nuovo") {
       var nome = document.getElementById("nuovo-nome").value.trim(); if (!nome) return;
       var s = nuovoSlug(nome);
@@ -918,7 +988,7 @@
     var nomi = Object.keys(S.dati).filter(function (n) { return (!solo || solo.includes(n)) && !uguale(S.dati[n], S.orig[n]); });
     if (!nomi.length) return messaggio("Non ci sono modifiche da pubblicare.");
     var c = solo ? [{ titolo: S.dati.avviso.attivo ? "avviso di chiusura acceso" : "avviso di chiusura spento" }] : cambi();
-    var riassunto = function (tesi) { var l = c.filter(function (x) { return (/^(tesi-|copertine)/.test(x.vai || "") || /^(Tesi|Nuovo ordine: (copertine|colori delle|sezioni delle))/.test(x.titolo)) === tesi; }); return l.slice(0, 4).map(function (x) { return x.titolo; }).join(", ") + (l.length > 4 ? " e altre " + (l.length - 4) : ""); };
+    var riassunto = function (tesi) { var l = c.filter(function (x) { return (/^(tesi-|copertine)/.test(x.vai || "") || /^(Tesi|Nuovo ordine: (materiali delle|colori delle|sezioni delle))/.test(x.titolo)) === tesi; }); return l.slice(0, 4).map(function (x) { return x.titolo; }).join(", ") + (l.length > 4 ? " e altre " + (l.length - 4) : ""); };
     var inviati = {}; nomi.forEach(function (n) { inviati[n] = copia(S.dati[n]); });
     var riuscito = function (quali) { (quali || nomi).forEach(function (n) { S.orig[n] = inviati[n]; }); };
     if (S.prova) { riuscito(); S.stato = ""; salvaBozza(); disegna(); return messaggio(solo ? (S.dati.avviso.attivo ? "Avviso acceso, in prova." : "Avviso spento, in prova.") : "Fatto, in prova: sul sito vero andrebbe online in pochi minuti."); }
@@ -975,6 +1045,7 @@
         if (scontro) S.base = v.base; // il servizio rifiuterà la pubblicazione e spiegherà che cosa fare
         S.file = v.file || {};
       }
+      preparaTesi(S.orig); preparaTesi(S.dati);
       usati().forEach(fonte);
       salvaBozza(); disegna();
     });

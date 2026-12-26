@@ -262,7 +262,7 @@ def pubblica_pannello(out: Path, originali: dict, siti: list[dict], pagine: dict
     (out / "_routes.json").write_text('{"version": 1, "include": ["/*"], "exclude": ["/assets/*", "/documenti/*"]}\n', encoding="utf-8")
     (out / "_headers").write_text(
         "/pannello/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: DENY\n  Referrer-Policy: same-origin\n"
-        "  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'\n",
+        "  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data: https://pietrofabbri.github.io; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'\n",
         encoding="utf-8")
 
 
