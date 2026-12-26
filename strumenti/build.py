@@ -64,6 +64,8 @@ def rivela(recapiti: dict, tipo: str, etichetta: str = "", oggetto: str = "", te
     Con `oggetto` il clic apre direttamente l'email già compilata."""
     if tipo == "tel":
         valore, scritta = recapiti["telefono"], etichetta or "mostra il numero"
+    elif tipo == "pec":
+        valore, scritta = recapiti["pec"], etichetta or "mostra la PEC"
     else:
         valore, scritta = recapiti["email"], etichetta or "mostra l'email"
     extra = ""
@@ -235,7 +237,7 @@ def main() -> None:
 
     def contesto(sito: dict, radice: str) -> dict:
         """Variabili di ogni pagina: il sito, i recapiti e vai() per i collegamenti tra i siti."""
-        recapiti = {"telefono": bottega["telefono"], "email": sito.get("email") or bottega["email"]}
+        recapiti = {"telefono": bottega["telefono"], "email": sito.get("email") or bottega["email"], "pec": bottega["pec"]}
         portale = radice + ("../" if sito.get("cartella") else "")
         if a.anteprima:  # il portale resta sull'ambiente di prova di GitHub Pages
             portale = siti.get("prova_portale", "")

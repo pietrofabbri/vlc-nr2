@@ -6,7 +6,7 @@
   <h1>Condizioni di vendita</h1>
   {% if staging %}<p class="avviso">Bozza da completare e far verificare al titolare prima della pubblicazione.</p>{% endif %}
   <h2>Chi vende</h2>
-  <p>{{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}. P.IVA {{ dati.bottega.piva }}. Telefono: {{ rivela("tel") }}. Email: {{ rivela("mail") }}.</p>
+  <p>{{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}. P.IVA {{ dati.bottega.piva }}, REA {{ dati.bottega.rea }}. Telefono: {{ rivela("tel") }}. Email: {{ rivela("mail") }}. PEC: {{ rivela("pec") }}.</p>
   <h2>Prezzi e pagamento</h2>
   <p>I prezzi dei libri sono in euro. Il costo di consegna e il totale si vedono alla cassa, prima di ordinare.</p>
   <h2>Consegna</h2>
