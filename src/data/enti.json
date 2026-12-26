@@ -1,0 +1,40 @@
+{
+ "nota": "Pagine per tipo di ente: servono alle ricerche e non compaiono nel menu. I prodotti si collegano da soli dal campo «enti» di forniture.json.",
+ "enti": [
+  {
+   "slug": "biblioteche",
+   "nome": "Biblioteche",
+   "titolo": "Legatoria per biblioteche",
+   "risposta": "Rileghiamo riviste, libri d'uso e fascicoli per biblioteche pubbliche e universitarie, riprendendo lo stile dei volumi già in scaffale. Acquisti sul MePA, con ordine diretto o su preventivo.",
+   "consiglio": "Per un'annata di riviste bastano tre dati: quanti volumi, quale formato e una foto del dorso delle annate precedenti."
+  },
+  {
+   "slug": "archivi",
+   "nome": "Archivi",
+   "titolo": "Legatoria per archivi",
+   "risposta": "Rileghiamo registri, fascicoli e copie per archivi pubblici e privati e trasformiamo documenti e fotografie in volumi. Acquisti sul MePA, con ordine diretto o su preventivo.",
+   "consiglio": "Per i documenti originali o tutelati scrivici prima con qualche foto: ti diciamo che cosa possiamo fare e che cosa no."
+  },
+  {
+   "slug": "comuni",
+   "nome": "Comuni",
+   "titolo": "Rilegatura di delibere e registri per comuni",
+   "risposta": "Rileghiamo delibere e determine, prepariamo registri con pagine numerate e realizziamo doni ufficiali per i comuni. Acquisti sul MePA, con ordine diretto o su preventivo.",
+   "consiglio": "Le delibere si possono anche stampare da noi: ci mandi i PDF e ricevi i volumi pronti."
+  },
+  {
+   "slug": "universita",
+   "nome": "Università",
+   "titolo": "Stampa e legatoria per università e dipartimenti",
+   "risposta": "Per atenei e dipartimenti realizziamo atti di convegno con ISBN, quaderni di laboratorio, attestati, rilegature di riviste e doni ufficiali. Acquisti sul MePA, con ordine diretto o su preventivo.",
+   "consiglio": "Se il lavoro è finanziato da un progetto puoi indicarci già il CUP: lo riportiamo in fattura."
+  },
+  {
+   "slug": "musei",
+   "nome": "Musei",
+   "titolo": "Cataloghi, libri firma e doni per musei",
+   "risposta": "Per musei e fondazioni realizziamo cataloghi in piccola tiratura, libri firma, album e quaderni personalizzati per il bookshop. Acquisti sul MePA, con ordine diretto o su preventivo.",
+   "consiglio": "Con la stampa digitale si può cominciare da poche copie del catalogo e ristampare durante la mostra."
+  }
+ ]
+}

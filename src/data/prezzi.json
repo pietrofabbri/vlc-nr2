@@ -1,0 +1,326 @@
+{
+ "nota": "Un oggetto per prodotto (lo slug è quello di forniture.json). «codice» è il codice dell'articolo sul MePA. Gli importi sono numeri in euro, IVA esclusa: «da» è il prezzo di partenza, ogni fascia ha giorni lavorativi, «da» e «a». Finché un dato manca (null o vuoto) la prova lo segna tra parentesi quadre e il sito pubblico non lo mostra.",
+ "unita": "a pezzo, IVA esclusa",
+ "prodotti": [
+  {
+   "slug": "rilegatura-riviste",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "rilegatura-libri",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "registro-pagine-numerate",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "rilegatura-delibere",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "doni-istituzionali",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "quaderno-laboratorio",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "attestati-pergamene",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "atti-convegno",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "consegna-urgente",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "stampa-rilegatura-quantita",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "menu-listini",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "stampe-carta-a-mano",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "libri-sociali",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "cataloghi-libri-aziendali",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "quaderni-agende-diari",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  },
+  {
+   "slug": "album-fotografie",
+   "codice": "",
+   "da": null,
+   "programmata": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "normale": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   },
+   "urgente": {
+    "giorni": null,
+    "da": null,
+    "a": null
+   }
+  }
+ ]
+}

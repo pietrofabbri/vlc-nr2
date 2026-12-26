@@ -1,0 +1,64 @@
+name: Anteprima del sito aziende ed enti
+
+# Pubblica il sito aziende ed enti, con il pannello in prova, su un indirizzo separato (ramo «anteprima» di Cloudflare Pages),
+# così si guarda prima di unire la richiesta. Il sito di prova principale non cambia.
+on:
+  pull_request:
+    branches: [main]
+    paths: ["src/siti/istituzioni/**", "src/pannello/**", "src/data/**", "src/templates/**", "src/assets/**", "strumenti/build.py", "strumenti/documenti.py", ".github/workflows/anteprima-enti.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: anteprima-enti-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  anteprima:
+    # Solo i rami che contengono il pannello: gli altri hanno ancora la versione vecchia di questo sito
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'claude/project-thread-48urei'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jinja2 markupsafe reportlab
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Scarica i font
+        run: |
+          mkdir -p /tmp/font && cd /tmp/font && npm init -y >/dev/null
+          npm i @fontsource/libre-caslon-display @fontsource/eb-garamond @fontsource-variable/hanken-grotesk @fontsource-variable/libre-franklin >/dev/null
+          D="$GITHUB_WORKSPACE/src/assets/fonts"; mkdir -p "$D"
+          cp node_modules/@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2 "$D/caslon.woff2"
+          cp node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2 "$D/hanken.woff2"
+          cp node_modules/@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2 "$D/franklin.woff2"
+          cp node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-500-normal.woff2 "$D/garamond.woff2"
+          cp node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-500-italic.woff2 "$D/garamond-corsivo.woff2"
+      - name: Prende i dati delle tesi, per mostrarli nel pannello in prova
+        run: curl -fsSL --retry 4 --retry-all-errors https://raw.githubusercontent.com/pietrofabbri/rt-nr2/main/src/data/catalogo.json -o /tmp/tesi.json && echo "DATI_TESI=/tmp/tesi.json" >> "$GITHUB_ENV" || echo "::notice::Dati delle tesi non disponibili"
+      - name: Prende i dati della casa editrice dalla PR 3, finché non è unita
+        run: |
+          for f in ordini libri-extra; do
+            [ -f "src/data/$f.json" ] || curl -fsSL --retry 4 --retry-all-errors "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/claude/project-thread-ovl0mp/src/data/$f.json" -o "src/data/$f.json" || rm -f "src/data/$f.json"
+          done
+      - run: python strumenti/build.py --anteprima
+      - name: Pubblica l'anteprima
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          PANNELLO_PASSWORD: ${{ secrets.PANNELLO_PASSWORD }}
+        run: |
+          npx --yes wrangler@3 pages project create voltalacarta-enti --production-branch main >/dev/null 2>&1 || true
+          # Senza questo segreto il pannello si apre in prova (decisione 0019). Il token di GitHub qui non si passa: dall'anteprima non si pubblica.
+          if [ -n "$PANNELLO_PASSWORD" ]; then
+            printf %s "$PANNELLO_PASSWORD" | npx --yes wrangler@3 pages secret put PANNELLO_PASSWORD --project-name voltalacarta-enti --env preview
+          else
+            echo "::notice::Senza il segreto PANNELLO_PASSWORD il pannello si apre in prova, senza password"
+          fi
+          npx --yes wrangler@3 pages deploy dist/istituzioni --project-name voltalacarta-enti --branch anteprima --commit-dirty=true

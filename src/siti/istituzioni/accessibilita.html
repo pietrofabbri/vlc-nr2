@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titolo %}Dichiarazione di accessibilità · Volta la carta per enti e aziende{% endblock %}
+{% block descrizione %}L'obiettivo di accessibilità di questo sito, i limiti conosciuti e come segnalarci un problema.{% endblock %}
+{% block contenuto %}
+<div class="pagina">
+  <h1>Accessibilità</h1>
+  <p class="sezione__intro">Progettiamo questo sito per rispettare le regole WCAG 2.2, livello AA: si usa da tastiera, con lettori di schermo e con caratteri ingranditi.</p>
+  {% if staging %}<div class="avviso"><p>Data ed esito della verifica completa, da scrivere prima della pubblicazione.</p></div>{% endif %}
+  <h2>Limiti conosciuti</h2>
+  <ul>
+    <li>I documenti PDF non sono ancora ottimizzati per i lettori di schermo. Le stesse informazioni sono nelle pagine <a class="collegamento" href="foglio-mepa.html">Come acquistarci sul MePA</a>, <a class="collegamento" href="dati-impresa.html">Dati dell'impresa</a> e <a class="collegamento" href="servizi.html">Servizi</a>.</li>
+    <li>L'anteprima del configuratore è solo visiva: le stesse scelte sono riportate nel testo sotto l'immagine.</li>
+  </ul>
+  <h2>Hai trovato un ostacolo?</h2>
+  <p>Scrivici quale pagina non funziona e che cosa stavi facendo: {{ rivela("mail") }}. Ti mandiamo le informazioni in un'altra forma e correggiamo la pagina.</p>
+</div>
+{% endblock %}

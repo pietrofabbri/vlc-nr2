@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "macro-enti.html" import mepa_light, rotazione, tragitto, gif, domande, strutturati with context %}
+{% set faq = dati.testi.pa.faq %}
+{% block titolo %}Legatoria MePA: come acquistare per la pubblica amministrazione · Volta la carta{% endblock %}
+{% block descrizione %}Legatoria e stampa sul MePA dal {{ dati.bottega.mepa }}: ordine diretto, trattativa diretta, MEPA Light sotto i 5.000 €, documenti e modelli pronti per l'ufficio acquisti.{% endblock %}
+{% block head %}{{ strutturati("Acquisti per la PA", [["Acquisti per la PA", "acquisti-pa.html"]], faq) }}{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--larga" data-segna="enti">
+  <h1>Acquisti per la pubblica amministrazione</h1>
+  <p class="sezione__intro">Scegli il lavoro tra i <a class="collegamento" href="servizi.html">servizi</a>, poi il modo di acquistare.</p>
+  <div class="albero">
+    <p class="albero__domanda">Il tuo ente usa il MePA?</p>
+    <div class="rami">
+    <div class="ramo"><p>Sì</p><div>
+      <a class="foglia" href="#mepa-light"><small>Sotto 5.000 €</small><strong>MEPA Light</strong></a>
+      <a class="foglia" href="#mepa"><small>Lavoro a catalogo</small><strong>Ordine diretto</strong></a>
+      <a class="foglia" href="modelli.html#trattativa"><small>Lavoro su misura</small><strong>Trattativa diretta</strong></a>
+    </div></div>
+    <div class="ramo"><p>No</p><div>
+      <a class="foglia" href="#ordine-diretto"><small>Con la procedura del tuo ente</small><strong>Ordine diretto, documenti pronti</strong></a>
+    </div></div>
+    <div class="ramo"><p>Non so ancora</p><div>
+      <a class="foglia" href="#preventivo"><small>Decidi dopo</small><strong>Preventivo entro {{ dati.forniture.risposta }}</strong></a>
+    </div></div>
+    </div>
+  </div>
+
+  <section class="voce" id="mepa"><h2>Sul MePA</h2>
+  <div>  <div class="coppia">
+    <div>
+      <p>Ci trova con la partita IVA <strong>{{ dati.bottega.piva }}</strong>, in <strong>Libri e pubblicazioni</strong> e <strong>Servizi di stampa e grafica</strong>.</p>
+      <p><a class="bottone" href="foglio-mepa.html">Tutti i passaggi</a></p>
+      <div id="mepa-light">{{ mepa_light() }}</div>
+      <details class="tendina"><summary>Lavoro su misura: la trattativa diretta</summary>
+        <div><p>L'ente invita un solo fornitore e riceve un'offerta. <a href="modelli.html#trattativa">Il testo è già pronto</a></p></div>
+      </details>
+      {{ rotazione() }}
+    </div>
+    {{ gif("ordine-mepa", "Esempio semplificato di ordine sul MePA: si cerca la partita IVA, si sceglie Volta la carta, si sceglie l'ordine diretto, si indicano quantità, data e CIG, si invia.") }}
+  </div></div></section>
+
+  <section class="voce" id="ordine-diretto"><h2>Con ordine diretto, fuori dal MePA</h2>
+  <div><p>Con la procedura del tuo ente. <a class="collegamento" href="modelli.html#determina">Il testo per la determina</a></p></div></section>
+
+  <section class="voce" id="documenti"><h2>Documenti per la pratica</h2>
+  <div>  <ul class="documenti">
+  {% for d in dati.documenti.documenti %}
+    <li{% if d.file %} class="pronto"{% endif %}><div><strong>{{ d.nome }}</strong></div>
+    {% if d.file %}<a class="bottone bottone--piccolo bottone--chiaro" href="{{ d.file }}" download aria-label="Scarica il PDF: {{ d.nome }}">Scarica il PDF</a>
+    {% else %}<div>{{ rivela("mail", "Chiedilo", "Richiesta documento: " ~ d.nome, "Buongiorno,\nper una pratica di acquisto ci serve questo documento: " ~ d.nome ~ ".\n\nEnte: \nUfficio: \n\nGrazie", "bottone bottone--piccolo bottone--chiaro") }}</div>{% endif %}</li>
+  {% endfor %}
+  </ul></div></section>
+
+  <section class="voce" id="preventivo"><h2>Partendo da un preventivo</h2>
+  <div>  {{ tragitto() }}
+  <p style="margin-top:1.5rem"><a class="bottone" href="preventivo.html">Chiedi un preventivo</a></p></div></section>
+
+  <section class="voce" id="fine-anno"><h2>Da chiudere entro l'anno?</h2>
+  <div><p>Per lavoro e fattura entro il 31 dicembre conviene partire in autunno.</p>
+  {% set fa = dati.testi.pa.fine_anno %}
+  {% if fa.preventivo and fa.ordine and fa.consegna %}<div class="tempi">
+    {% for nome, data, i in [["Preventivo", fa.preventivo, "preventivo"], ["Ordine", fa.ordine, "ordine"], ["Consegna e fattura", fa.consegna, "consegna"]] %}
+    <div class="tempo"><h3>{{ nome }}</h3><p>entro il {{ data|giorno }}</p></div>
+    {% endfor %}
+  </div>{% endif %}</div></section>
+
+  {% if faq %}<section class="voce"><h2>Domande frequenti</h2>
+  {{ domande(faq) }}</section>{% endif %}
+</div>
+{% endblock %}

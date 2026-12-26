@@ -27,7 +27,7 @@
         nota.className = "rivela-nota";
         btn.insertAdjacentElement("afterend", nota);
       }
-      nota.textContent = "Se non si apre la posta, scriva a ";
+      nota.textContent = "Se la posta non si apre, l'indirizzo è ";
       var a1 = document.createElement("a");
       a1.href = d.href;
       a1.textContent = d.valore;

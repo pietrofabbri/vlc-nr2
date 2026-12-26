@@ -41,8 +41,9 @@
   function aggiornaVisibili(form) {
     form.querySelectorAll("[data-se]").forEach(function (blocco) {
       var parti = blocco.dataset.se.split("=");
-      var scelto = form.querySelector('[name="' + parti[0] + '"]:checked');
-      var vis = !!scelto && scelto.value === parti[1];
+      // data-se="campo=valore": vale per pulsanti di scelta e menu; più valori si separano con «|»
+      var scelto = form.querySelector('[name="' + parti[0] + '"]:checked') || form.querySelector('select[name="' + parti[0] + '"]');
+      var vis = !!scelto && parti[1].split("|").indexOf(scelto.value) !== -1;
       blocco.hidden = !vis;
       blocco.querySelectorAll("input, textarea, select").forEach(function (c) { c.required = vis && c.dataset.obbligatorio === "si"; });
     });
@@ -55,7 +56,11 @@
 
   function prepara(form) {
     var email = decodifica(form.dataset.v);
-    var oggetto = form.dataset.oggetto;
+    // Nell'oggetto {nome} prende il valore del campo con quel nome
+    var oggetto = form.dataset.oggetto.replace(/\{(\w+)\}/g, function (_, nome) {
+      var c = form.querySelector('[name="' + nome + '"]:checked') || form.querySelector('[name="' + nome + '"]');
+      return c ? c.value.trim() : "";
+    });
     var testo = componi(form);
     var esito = form.querySelector(".richiesta__pronta");
     esito.hidden = false;
@@ -69,9 +74,9 @@
       var tutto = "A: " + email + "\nOggetto: " + oggetto + "\n\n" + testo;
       (navigator.clipboard ? navigator.clipboard.writeText(tutto) : Promise.reject()).then(function () {
         b.textContent = "Copiato";
-        setTimeout(function () { b.textContent = "Copi il testo"; }, 2000);
+        setTimeout(function () { b.textContent = "Copia il testo"; }, 2000);
       }, function () {
-        b.textContent = "Selezioni il testo qui sopra e lo copi";
+        b.textContent = "Copia non riuscita: il testo è qui sotto";
       });
     };
     esito.scrollIntoView({ behavior: "smooth", block: "nearest" });
