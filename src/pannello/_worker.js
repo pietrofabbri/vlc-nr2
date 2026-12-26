@@ -92,8 +92,9 @@ const modulo = (errore) => (errore ? `<p class="errore" role="alert">${errore}</
 
 async function pannello(richiesta, env, url) {
   if (!protetto(env)) {
-    // Senza password si apre solo in prova: senza token non può scrivere nulla e mostra dati già pubblici
-    return env.PANNELLO_PASSWORD || env.PANNELLO_GITHUB_TOKEN ? paginaAccesso(503, "<p>Il pannello non è ancora attivo.</p>") : riservata(await env.ASSETS.fetch(richiesta));
+    // Senza password si apre solo all'indirizzo di anteprima e senza token: non può scrivere nulla e mostra dati già pubblici
+    const prova = new URL(richiesta.url).hostname === "anteprima.voltalacarta-enti.pages.dev";
+    return !prova || env.PANNELLO_PASSWORD || env.PANNELLO_GITHUB_TOKEN ? paginaAccesso(503, "<p>Il pannello non è ancora attivo.</p>") : riservata(await env.ASSETS.fetch(richiesta));
   }
   if (richiesta.method === "POST") {
     if (richiesta.headers.get("Origin") !== url.origin) return paginaAccesso(403, modulo("Richiesta non ammessa. Riprova da questa pagina."));
