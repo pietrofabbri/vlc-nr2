@@ -42,11 +42,11 @@ jobs:
           cp node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-500-normal.woff2 "$D/garamond.woff2"
           cp node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-500-italic.woff2 "$D/garamond-corsivo.woff2"
       - name: Prende i dati delle tesi, per mostrarli nel pannello in prova
-        run: curl -fsSL https://raw.githubusercontent.com/pietrofabbri/rt-nr2/main/src/data/catalogo.json -o /tmp/tesi.json && echo "DATI_TESI=/tmp/tesi.json" >> "$GITHUB_ENV" || echo "::notice::Dati delle tesi non disponibili"
+        run: curl -fsSL --retry 4 --retry-all-errors https://raw.githubusercontent.com/pietrofabbri/rt-nr2/main/src/data/catalogo.json -o /tmp/tesi.json && echo "DATI_TESI=/tmp/tesi.json" >> "$GITHUB_ENV" || echo "::notice::Dati delle tesi non disponibili"
       - name: Prende i dati della casa editrice dalla PR 3, finché non è unita
         run: |
           for f in ordini libri-extra; do
-            [ -f "src/data/$f.json" ] || curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/claude/project-thread-ovl0mp/src/data/$f.json" -o "src/data/$f.json" || rm -f "src/data/$f.json"
+            [ -f "src/data/$f.json" ] || curl -fsSL --retry 4 --retry-all-errors "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/claude/project-thread-ovl0mp/src/data/$f.json" -o "src/data/$f.json" || rm -f "src/data/$f.json"
           done
       - run: python strumenti/build.py --anteprima
       - name: Pubblica l'anteprima
@@ -55,10 +55,10 @@ jobs:
           PANNELLO_PASSWORD: ${{ secrets.PANNELLO_PASSWORD }}
         run: |
           npx --yes wrangler@3 pages project create voltalacarta-enti --production-branch main >/dev/null 2>&1 || true
-          # Senza questo segreto il pannello resta chiuso. Il token di GitHub qui non si passa: dall'anteprima non si pubblica.
+          # Senza questo segreto il pannello si apre in prova (decisione 0019). Il token di GitHub qui non si passa: dall'anteprima non si pubblica.
           if [ -n "$PANNELLO_PASSWORD" ]; then
             printf %s "$PANNELLO_PASSWORD" | npx --yes wrangler@3 pages secret put PANNELLO_PASSWORD --project-name voltalacarta-enti --env preview
           else
-            echo "::notice::Manca il segreto PANNELLO_PASSWORD - il pannello resta chiuso"
+            echo "::notice::Senza il segreto PANNELLO_PASSWORD il pannello si apre in prova, senza password"
           fi
           npx --yes wrangler@3 pages deploy dist/istituzioni --project-name voltalacarta-enti --branch anteprima --commit-dirty=true

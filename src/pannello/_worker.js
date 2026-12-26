@@ -1,4 +1,4 @@
-// Servizio del pannello del titolare (Cloudflare Pages). Risponde a /api/* e protegge /pannello/: senza password non si vede nulla.
+// Servizio del pannello del titolare (Cloudflare Pages). Risponde a /api/* e protegge /pannello/: con la password impostata, prima di entrare non si vede nulla.
 // Legge e salva i dati dei tre siti nelle loro repo, con un commit per repo; il commit fa ripartire la pubblicazione.
 //
 // Segreti del progetto Cloudflare (li imposta l'Action, vedi pages.yml):
@@ -91,7 +91,10 @@ const modulo = (errore) => (errore ? `<p class="errore" role="alert">${errore}</
   '<form method="post" action="/pannello/"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus><button>Entra</button></form>';
 
 async function pannello(richiesta, env, url) {
-  if (!protetto(env)) return paginaAccesso(503, "<p>Il pannello non è ancora attivo.</p>");
+  if (!protetto(env)) {
+    // Senza password si apre solo in prova: senza token non può scrivere nulla e mostra dati già pubblici
+    return env.PANNELLO_PASSWORD || env.PANNELLO_GITHUB_TOKEN ? paginaAccesso(503, "<p>Il pannello non è ancora attivo.</p>") : riservata(await env.ASSETS.fetch(richiesta));
+  }
   if (richiesta.method === "POST") {
     if (richiesta.headers.get("Origin") !== url.origin) return paginaAccesso(403, modulo("Richiesta non ammessa. Riprova da questa pagina."));
     if (Number(richiesta.headers.get("Content-Length") || 0) > 2000) return paginaAccesso(413, modulo(SBAGLIATA));
@@ -100,7 +103,10 @@ async function pannello(richiesta, env, url) {
     return new Response(null, { status: 303, headers: { Location: "/pannello/", ...RISERVATE, ...await sessione(env) } });
   }
   if (!await entrato(richiesta, env)) return paginaAccesso(401, modulo(""));
-  const r = await env.ASSETS.fetch(richiesta);
+  return riservata(await env.ASSETS.fetch(richiesta));
+}
+
+function riservata(r) {
   const copia = new Response(r.body, r);
   for (const [k, v] of Object.entries(RISERVATE)) copia.headers.set(k, v);
   return copia;
