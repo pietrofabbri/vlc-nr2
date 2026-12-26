@@ -282,7 +282,7 @@ def main() -> None:
         for pagina in sorted(cartella.glob("*.html")):
             html = env.get_template(f"{sito['slug']}/{pagina.name}").render(pagina=pagina.stem, **contesto(sito, ""))
             if sito["slug"] == "edizioni":
-                html = inserisci(html, dati.get("sezioni"), pagina.name, sito="edizioni")
+                html = inserisci(html, (dati.get("sezioni") or {}).get("sezioni"), pagina.name, sito="edizioni")
             (out / pagina.name).write_text(html, encoding="utf-8")
             n += 1
         if sito["slug"] == "edizioni":
