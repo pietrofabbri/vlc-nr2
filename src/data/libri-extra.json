@@ -1,0 +1,7 @@
+{
+ "nota": "Quello che il catalogo (libri.csv) non dice, per ISBN. «adottati»: libri usati nei corsi, che sono anche i più richiesti: filtro del catalogo e primi posti, nell'ordine scritto qui. «esauriti»: niente pulsante Ordina. «anteprime»: PDF di indice e introduzione in assets/anteprime/. «accesso_aperto»: {\"isbn\": {\"pdf\": \"assets/pdf/…\", \"licenza\": \"CC BY-NC 4.0\"}}.",
+ "adottati": ["9788899302887"],
+ "esauriti": [],
+ "anteprime": {},
+ "accesso_aperto": {}
+}

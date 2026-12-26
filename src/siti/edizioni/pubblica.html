@@ -1,76 +1,79 @@
 {% extends "base.html" %}
-{% from "macro.html" import pronta with context %}
-{% block titolo %}Pubblichi con Volta la carta · per docenti, dottori di ricerca e dipartimenti{% endblock %}
-{% block descrizione %}Dalla tesi di dottorato al libro con ISBN, dalle dispense al manuale adottato, atti di convegno e collane per i dipartimenti. Cura, stampa e rilegatura nello stesso laboratorio a Ferrara.{% endblock %}
+{% from "macro.html" import pronta, foto, come_si_pubblica with context %}
+{% set enti = dati.siti.siti|selectattr("slug", "equalto", "istituzioni")|first %}
+{% set base = dati.ordini.pubblicare.prezzo_base %}
+{% block titolo %}Pubblica con noi: tempi e prezzi · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Pubblicare un libro con Volta la carta edizioni, a Ferrara. Si parte da {{ base|euro }}. Saggi, storia locale, manuali, atti di convegno e tesi di dottorato.{% endblock %}
 {% block contenuto %}
-<div class="pagina">
-  <p class="occhiello">Per docenti, dottori di ricerca e dipartimenti</p>
-  <h1>Pubblichi con noi</h1>
-  <p class="sezione__intro">Curiamo, stampiamo e rileghiamo nella nostra legatoria, a Ferrara. Il libro ha il suo ISBN, entra nei cataloghi delle librerie e si ordina anche dal nostro sito.</p>
-
-  <p class="azioni" style="margin:0 0 1.5rem"><a class="bottone" href="#proposta">Proponga il suo lavoro</a><a class="collegamento" href="#come">Come si lavora</a></p>
-
-  <div class="offerte">
-    <a class="offerta" href="#proposta" data-tipo="Tesi di dottorato"><h3>Dalla tesi di dottorato al libro</h3><p>Revisione editoriale, copertina, ISBN, stampa in poche copie o in tiratura, deposito legale.</p><span>Inizi da qui →</span></a>
-    <a class="offerta" href="#proposta" data-tipo="Manuale o dispense per un corso"><h3>Dalle dispense al manuale adottato</h3><p>Le dispense del corso diventano un libro che gli studenti ordinano da noi e trovano in libreria.</p><span>Inizi da qui →</span></a>
-    <a class="offerta" href="#proposta" data-tipo="Atti di convegno"><h3>Atti di convegno e collane</h3><p>Raccolta dei testi, impaginazione uniforme, ISBN e copie pronte per il convegno o la cerimonia.</p><span>Inizi da qui →</span></a>
-    <a class="offerta" href="#proposta" data-tipo="Manuale o dispense per un corso"><h3>Da lezioni e slide a manuale</h3><p>Ci consegna slide e appunti: li ordiniamo in una prima stesura, lei la corregge, noi la curiamo fino al libro.</p><span>Inizi da qui →</span></a>
+<div class="pagina pagina--media">
+  <div class="con-foto">
+    <div>
+      <h1>Pubblica con noi</h1>
+      <p class="sezione__intro">Il testo può essere finito o ancora da sistemare. Per cominciare basta il modulo in fondo alla pagina.</p>
+      <dl class="dati">
+        <dt>Prezzo</dt><dd>da {{ base|euro }}</dd>
+        <dt>Risposta</dt><dd>entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni</dd>
+        <dt>Stampa</dt><dd>una settimana lavorativa</dd>
+      </dl>
+      <p class="azioni"><a class="bottone" href="#proposta">Proponi il tuo libro</a></p>
+    </div>
+    {{ foto("bozze") }}
   </div>
 
-  <h2>Stampato e rilegato da noi</h2>
-  <p>Il libro non passa da una tipografia esterna: lo stampiamo e lo rileghiamo nel nostro laboratorio di via Voltapaletto.</p>
-  <ul>
-    <li><strong>Stampa digitale</strong> a colori e in bianco e nero, anche in poche copie: si stampa quello che serve e si ristampa quando finisce.</li>
-    <li><strong>Brossura</strong>, la classica rilegatura dei libri con il dorso incollato, e <strong>rilegatura rigida</strong> fatta a mano.</li>
-    <li><strong>Copertine plastificate</strong> e <strong>scritte in oro a caldo</strong> per le edizioni speciali.</li>
-    <li><strong>Copie di pregio</strong> in carte fatte a mano o in pelle, per presentazioni, premi e doni istituzionali.</li>
-  </ul>
-
   <h2 id="come">Come si lavora</h2>
-  <ol class="passi">
-    <li><strong>Ci scrive</strong> con <a href="#proposta">il modulo in fondo alla pagina</a>: titolo, tipo di lavoro, pagine previste; poi allega indice e presentazione.</li>
-    <li><strong>Valutiamo la proposta.</strong> Per le collane la legge il comitato scientifico.</li>
-    <li><strong>Le mandiamo un preventivo</strong> con tempi, numero di copie e condizioni.</li>
-    <li><strong>Curiamo il testo e la copertina</strong> e le mandiamo le bozze da approvare.</li>
-    <li><strong>Stampiamo e rileghiamo</strong>, assegniamo l'ISBN e il libro entra in catalogo.</li>
-  </ol>
+  {{ come_si_pubblica() }}
 
-  <h2>Le collane</h2>
-  <ul>
-  {% for c in dati.collane %}<li><a href="collane/{{ c.slug }}.html">{{ c.nome }}</a>{% if c.direzione %}, direzione {{ c.direzione }}{% endif %}</li>{% endfor %}
-  </ul>
+  <h2>Che cosa pubblichiamo</h2>
+  {% set tipi = [
+    ("Saggio o storia locale", "Un tuo testo su un argomento, un paese, una famiglia o un'associazione", "Revisione, copertina, ISBN e copie per le biblioteche previste dalla legge"),
+    ("Manuale o dispense", "Le slide e gli appunti delle lezioni", "Una prima stesura, che poi correggi tu. Gli studenti comprano il libro dal sito o in bottega"),
+    ("Atti di convegno", "I testi di chi è intervenuto", "Raccolta dei testi, impaginazione e copie pronte per il giorno del convegno"),
+    ("Tesi di dottorato", "La tua tesi", "Revisione, copertina e ISBN. Le copie le decidi tu"),
+    ("Libro di ricerca", "Un testo pagato con i fondi di un progetto", "Libro stampato e, se il bando lo chiede, lettura gratuita online e DOI"),
+  ] %}
+  <table class="tabella tabella--schede">
+    <thead><tr><th scope="col">Tipo di libro</th><th scope="col">Da che cosa si parte</th><th scope="col">Che cosa facciamo noi</th></tr></thead>
+    <tbody>
+    {% for nome, parte, facciamo in tipi %}<tr><th scope="row"><a class="offerta-link" href="#proposta" data-tipo="{{ nome }}">{{ nome }}</a></th><td data-voce="Si parte da">{{ parte }}</td><td data-voce="Facciamo noi">{{ facciamo }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
 
-  <form class="richiesta" id="proposta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Proposta di pubblicazione"
-        data-intro="Buongiorno, vorrei proporre una pubblicazione a Volta la carta edizioni."
-        data-chiusura="Allego indice e una breve presentazione.">
-    <h2 class="richiesta__h">Ci proponga il suo lavoro</h2>
-    <p class="richiesta__aiuto">Compili i campi: prepariamo l'email, lei la invia allegando indice e presentazione.</p>
+  <h2>Quanto costa</h2>
+  <table class="tabella tabella--prezzi">
+    <thead><tr><td></td><th scope="col">Prezzo di partenza</th><th scope="col">Libro di ricerca</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Prezzo</th><td><strong>da {{ base|euro }}</strong></td><td><strong>{{ dati.ordini.pubblicare.libro_ricerca_completo|euro }}</strong></td></tr>
+      <tr><th scope="row">Copie stampate</th><td>da decidere insieme</td><td>100</td></tr>
+      <tr><th scope="row">Lettura gratuita online</th><td>da decidere insieme</td><td>compresa</td></tr>
+      <tr><th scope="row">DOI, il codice per citare il libro</th><td>da decidere insieme</td><td>compreso</td></tr>
+      <tr><th scope="row">E-book</th><td>da decidere insieme</td><td>escluso</td></tr>
+    </tbody>
+  </table>
+  <p>Il prezzo dipende da pagine, copie, colore e lavoro sul testo. Prima di cominciare l'editore ti dice la cifra e quale parte paghi tu.</p>
+  <p>Se paghi con i fondi di un progetto, leggi <a class="collegamento" href="fondi.html">come usare i fondi di ricerca</a>.{% if vai(enti) %} Se serve un preventivo per l'ufficio acquisti, <a class="collegamento" href="{{ vai(enti, 'preventivo.html') }}">chiedilo sul sito per enti e aziende</a>.{% endif %}</p>
+
+  <form class="richiesta" id="proposta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Proposta di pubblicazione" data-intro="Buongiorno, vorrei proporre un libro e ricevere un prezzo.">
+    <h2 class="richiesta__h">Proposta di pubblicazione</h2>
+    <p class="richiesta__aiuto">L'editore legge la proposta e ti risponde per email entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni, con il prezzo.</p>
     <div class="richiesta__campi">
       <label>Nome e cognome<input type="text" name="nome" autocomplete="name" data-etichetta="Nome" required></label>
-      <label>Ruolo
-        <select name="ruolo" data-etichetta="Ruolo" required>
-          <option value="">Scelga</option><option>Docente</option><option>Ricercatore o ricercatrice</option><option>Dottore o dottoressa di ricerca</option><option>Dipartimento o centro di ricerca</option><option>Altro</option>
-        </select>
-      </label>
-      <label>Università o ente<input type="text" name="ente" autocomplete="organization" data-etichetta="Università o ente"></label>
-      <label>Tipo di pubblicazione
-        <select name="tipo" data-etichetta="Tipo" required>
-          <option value="">Scelga</option><option>Tesi di dottorato</option><option>Manuale o dispense per un corso</option><option>Atti di convegno</option><option>Monografia</option><option>Collana per un dipartimento</option><option>Altro</option>
-        </select>
-      </label>
+      <label>Tipo di libro<select name="tipo" data-etichetta="Tipo" required><option value="">Scegli</option>{% for t in tipi %}<option>{{ t[0] }}</option>{% endfor %}<option>Altro</option></select></label>
       <label class="richiesta__largo">Titolo provvisorio<input type="text" name="titolo" data-etichetta="Titolo provvisorio" required></label>
-      <label>Pagine previste<input type="number" name="pagine" min="1" inputmode="numeric" data-etichetta="Pagine previste"></label>
-      <label>Collana di interesse
-        <select name="collana" data-etichetta="Collana di interesse">
-          <option value="">Non so ancora</option>
-          {% for c in dati.collane %}<option>{{ c.nome }}</option>{% endfor %}
-        </select>
-      </label>
-      <label class="richiesta__largo"><span>Due righe sul lavoro <span class="facoltativo">(facoltative)</span></span><textarea name="presentazione" rows="3" data-etichetta="Presentazione"></textarea></label>
+      <label class="richiesta__largo">Breve descrizione<textarea name="presentazione" rows="3" data-etichetta="Descrizione" required></textarea></label>
+      <label>Hai fondi disponibili?<select name="fondi" data-etichetta="Fondi disponibili"><option>Non so</option><option>Sì</option><option>No</option></select></label>
+      <label><span>Da pubblicare entro <span class="facoltativo">(se c'è una scadenza)</span></span><input type="date" name="scadenza" data-etichetta="Da pubblicare entro"></label>
+      <label><span>Pagine <span class="facoltativo">(circa, facoltative)</span></span><input type="number" name="pagine" min="1" inputmode="numeric" data-etichetta="Pagine circa"></label>
+      <label><span>Copie <span class="facoltativo">(circa, facoltative)</span></span><input type="number" name="tiratura" min="1" inputmode="numeric" data-etichetta="Copie circa"></label>
     </div>
-    <button type="submit" class="bottone">Prepari l'email</button>
+    <button type="submit" class="bottone">Prepara l'email</button>
     {{ pronta() }}
   </form>
 </div>
 {% endblock %}
-{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>
+<script>
+document.querySelectorAll(".offerta-link").forEach(function (a) {
+  a.addEventListener("click", function () { document.querySelector("#proposta [name=tipo]").value = a.dataset.tipo; });
+});
+</script>{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titolo %}Le collane · Volta la carta edizioni{% endblock %}
+{% block descrizione %}Le {{ dati.collane|length }} collane di Volta la carta edizioni, con direzione e numero di libri.{% endblock %}
+{% block contenuto %}
+<div class="pagina pagina--larga">
+  <nav class="briciole" aria-label="Percorso"><a href="libri.html">Libri</a> › Collane</nav>
+  <h1>Le collane</h1>
+  <table class="tabella tabella--schede">
+    <thead><tr><th scope="col">Collana</th><th scope="col">Direzione</th><th scope="col">Libri</th></tr></thead>
+    <tbody>
+    {% for c in dati.collane %}<tr><th scope="row"><a href="collane/{{ c.slug }}.html">{{ c.nome }}</a></th><td data-voce="Direzione">{{ c.direzione or "–" }}</td><td data-voce="Libri">{{ c.libri|length }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}
