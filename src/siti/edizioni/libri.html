@@ -21,7 +21,7 @@
     </label>
     <label>Ordina
       <select id="ordina">
-        {% if dati.libri_extra.adottati %}<option value="richiesti">I più richiesti</option>{% endif %}
+        {% if dati.libri_extra.primi or dati.libri_extra.adottati %}<option value="richiesti">{{ "In evidenza" if dati.libri_extra.primi else "I più richiesti" }}</option>{% endif %}
         <option value="recenti">Più recenti</option>
         <option value="titolo">Titolo, dalla A alla Z</option>
         <option value="prezzo">Prezzo, dal più basso</option>

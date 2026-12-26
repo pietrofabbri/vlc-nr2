@@ -30,6 +30,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+from sezioni import campi_pieni, inserisci
 from markupsafe import Markup, escape
 
 RADICE = Path(__file__).resolve().parent.parent
@@ -130,6 +132,7 @@ def citazioni(b: dict) -> dict:
 
 
 def carica_libri(collane: list[dict], extra: dict) -> list[dict]:
+    in_cima = list(dict.fromkeys(extra.get("primi", []) + extra["adottati"]))  # primi posti del catalogo
     per_nome = {c["nome"]: c for c in collane}
     libri = []
     with open(SRC / "data" / "libri.csv", encoding="utf-8") as f:
@@ -150,7 +153,8 @@ def carica_libri(collane: list[dict], extra: dict) -> list[dict]:
                               if (SRC / "assets" / "copertine" / f"{isbn}{e}").exists()), ""),
                 "adottato": isbn in extra["adottati"],
                 "esaurito": isbn in extra["esauriti"],
-                "rango": extra["adottati"].index(isbn) + 1 if isbn in extra["adottati"] else 9999,
+                "rango": in_cima.index(isbn) + 1 if isbn in in_cima else 9999,
+                "campi": campi_pieni(extra.get("campi", {}).get(isbn)),
                 "anteprima": extra["anteprime"].get(isbn, ""),
                 "aperto": extra["accesso_aperto"].get(isbn),
             })
@@ -213,8 +217,12 @@ def main() -> None:
     bottega, collane, siti = leggi("bottega.json"), leggi("collane.json"), leggi("siti.json")
     libri = carica_libri(collane, leggi("libri-extra.json"))
     for c in collane:
-        c["libri"] = [b for b in libri if b["collana"] is c]
-    dati = {"bottega": bottega, "collane": collane, "siti": siti, "libri": libri,
+        posto = {isbn: i for i, isbn in enumerate(c.get("ordine") or [])}  # i primi della collana, poi gli altri per anno
+        c["libri"] = sorted((b for b in libri if b["collana"] is c), key=lambda b: posto.get(b["isbn"], len(posto)))
+        c["campi"] = campi_pieni(c.get("campi"))
+    per_isbn, extra = {b["isbn"]: b for b in libri}, leggi("libri-extra.json")
+    vetrina = [per_isbn[i] for i in extra.get("vetrina") or [] if i in per_isbn] or libri[:6]  # libri della pagina iniziale
+    dati = {"vetrina": vetrina, "bottega": bottega, "collane": collane, "siti": siti, "libri": libri,
             "anni": sorted({b["anno"] for b in libri if b["anno"]})}
     for f in sorted((SRC / "data").glob("*.json")):  # dati dei singoli siti (negozio, materiali, servizi…)
         dati.setdefault(f.stem.replace("-", "_"), leggi(f.name))
@@ -273,6 +281,8 @@ def main() -> None:
         n = 0
         for pagina in sorted(cartella.glob("*.html")):
             html = env.get_template(f"{sito['slug']}/{pagina.name}").render(pagina=pagina.stem, **contesto(sito, ""))
+            if sito["slug"] == "edizioni":
+                html = inserisci(html, dati.get("sezioni"), pagina.name, sito="edizioni")
             (out / pagina.name).write_text(html, encoding="utf-8")
             n += 1
         if sito["slug"] == "edizioni":

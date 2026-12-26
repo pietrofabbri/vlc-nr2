@@ -26,6 +26,7 @@
         {% if b.anno %}<dt>Anno</dt><dd>{{ b.anno }}</dd>{% endif %}
         <dt>ISBN</dt><dd>{{ b.isbn }}</dd>
         {% if b.prezzo %}<dt>Prezzo</dt><dd><strong class="scheda__prezzo">{{ b.prezzo|euro }}</strong></dd>{% endif %}
+        {% for x in b.campi %}<dt>{{ x.nome }}</dt><dd>{{ x.valore }}</dd>{% endfor %}
       </dl>
       {% if b.aperto %}<p class="avviso"><strong>Accesso aperto:</strong> puoi leggerlo gratis. Licenza {{ b.aperto.licenza }}.<br><a class="collegamento" href="../{{ b.aperto.pdf }}" download>Scarica il PDF</a></p>
       {% elif b.gratuito %}<p class="avviso">Questo libro è disponibile anche in <strong>PDF gratuito</strong>: chiedilo dalla pagina <a href="../contatti.html">Contatti</a>.</p>{% endif %}

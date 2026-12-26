@@ -25,7 +25,7 @@
 <section class="sezione">
   <div class="sezione__testa"><h2>Novità</h2><a href="libri.html">Tutto il catalogo</a></div>
   <ul class="vetrina">
-  {% for b in dati.libri[:6] %}{{ in_vetrina(b, radice) }}{% endfor %}
+  {% for b in dati.vetrina %}{{ in_vetrina(b, radice) }}{% endfor %}
   </ul>
 </section>
 

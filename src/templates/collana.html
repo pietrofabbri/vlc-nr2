@@ -9,6 +9,7 @@
   <h1>{{ c.nome }}</h1>
   <p class="sezione__intro">{{ c.descrizione }}</p>
   {% if c.direzione %}<p>Direzione: {{ c.direzione }}</p>{% endif %}
+  {% if c.campi %}<dl class="dati">{% for x in c.campi %}<dt>{{ x.nome }}</dt><dd>{{ x.valore }}</dd>{% endfor %}</dl>{% endif %}
   <ul class="libri libri--collana">
   {% for b in c.libri %}{{ scheda_breve(b, radice) }}{% endfor %}
   </ul>

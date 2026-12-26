@@ -277,3 +277,8 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0; line-height: 1.15; }
 
 /* Ogni collegamento si sottolinea al passaggio del mouse, e quando ci si arriva con la tastiera */
 a:hover, a:focus-visible { text-decoration-line: underline !important; text-underline-offset: .2em; }
+
+/* Sezioni scritte dal pannello */
+.libera__foto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; margin: 1rem 0; }
+.libera__foto figure { margin: 0; }
+.libera__foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
