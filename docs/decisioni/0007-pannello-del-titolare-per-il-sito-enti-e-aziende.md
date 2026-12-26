@@ -25,7 +25,7 @@ Prezzi, foto, lavori e testi cambiano spesso e chi li aggiorna non usa GitHub. L
 
 | Segreto della repo su GitHub | Che cos'è |
 | --- | --- |
-| `PANNELLO_PASSWORD` | Password del pannello, almeno 16 caratteri |
+| `PANNELLO_PASSWORD` | Password del pannello: almeno 10 caratteri per aprirlo in prova, almeno 16 per pubblicare (decisione 0019) |
 | `PANNELLO_GITHUB_TOKEN` | Token limitato a questa repo: Contents in scrittura, Actions in lettura |
 
 L'Action li passa a Cloudflare a ogni pubblicazione.

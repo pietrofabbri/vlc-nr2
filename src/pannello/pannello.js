@@ -143,7 +143,7 @@
     if (!uguale(S.orig.bottega.orari, S.dati.bottega.orari)) fuori.push({ titolo: "Orari di apertura", vai: "orari", campi: GIORNI.filter(function (g) { return !uguale(S.orig.bottega.orari[g[0]], S.dati.bottega.orari[g[0]]); }).map(function (g) { return { nome: g[1], prima: S.orig.bottega.orari[g[0]].join(" e ") || "chiuso", dopo: S.dati.bottega.orari[g[0]].join(" e ") || "chiuso" }; }), annulla: function () { S.dati.bottega.orari = copia(S.orig.bottega.orari); } });
     singolo("avviso", "Avviso di chiusura", "inizio");
     if (S.orig.ordini && S.dati.ordini) {
-      S.dati.ordini.consegna.forEach(function (c, i) { singolo("ordini.consegna." + i + ".prezzo", c.nome + ", da", "edizioni"); singolo("ordini.consegna." + i + ".prezzo_max", c.nome + ", a", "edizioni"); });
+      S.dati.ordini.consegna.forEach(function (c, i) { singolo("ordini.consegna." + i + ".prezzo", c.nome + ", un libro", "edizioni"); singolo("ordini.consegna." + i + ".prezzo_max", c.nome + ", due o più libri", "edizioni"); });
       EDITORIA.forEach(function (x) { singolo("ordini.pubblicare." + x[0], "Casa editrice: " + x[1].toLowerCase(), "edizioni"); });
     }
     if (S.orig["libri-extra"] && S.dati["libri-extra"]) [["adottati", "Libri dei corsi"], ["esauriti", "Libri esauriti"]].forEach(function (k) {
@@ -212,7 +212,7 @@
       if (l.anno && !/^(\d{4}|n\.d\.)$/.test(l.anno)) aggiungi("«" + nome + "»: l'anno va scritto con quattro cifre.", v);
     });
     if (S.dati.ordini) {
-      S.dati.ordini.consegna.forEach(function (c) { if (c.prezzo_max != null && (c.prezzo == null || c.prezzo_max < c.prezzo)) aggiungi(c.nome + ": il secondo importo è più basso del primo, o manca il primo.", "edizioni"); });
+      S.dati.ordini.consegna.forEach(function (c) { if (c.prezzo_max != null && (c.prezzo == null || c.prezzo_max < c.prezzo)) aggiungi(c.nome + ": il costo per due o più libri è più basso di quello per un libro, o manca il primo.", "edizioni"); });
       EDITORIA.forEach(function (x) { if (!(S.dati.ordini.pubblicare[x[0]] >= 1)) aggiungi("Casa editrice: manca «" + x[1] + "».", "edizioni"); });
     }
     var t = S.dati.tesi;
@@ -463,7 +463,7 @@
     },
     edizioni: function () {
       var o = S.dati.ordini; if (!o) return assente("Spedizione e prezzi", "edizioni");
-      return testata("Spedizione e prezzi", "", "", "edizioni") + '<section class="scheda">' + capo("<h2>Spedizione dei libri</h2>", "spedizione-libri") + o.consegna.map(function (c, i) { return c.id === "ritiro" ? "" : "<h3>" + esc(c.nome) + '</h3><div class="griglia">' + campo("numero", "ordini.consegna." + i + ".prezzo", "Da") + campo("numero", "ordini.consegna." + i + ".prezzo_max", "A", { nota: "Vuoto, se il costo è uno solo" }) + "</div>"; }).join("") + '</section><section class="scheda"><h2>Pubblicare con noi</h2><div class="griglia">' + EDITORIA.map(function (x) { return campo("numero", "ordini.pubblicare." + x[0], x[1], { unita: x[2] }); }).join("") + "</div></section>";
+      return testata("Spedizione e prezzi", "", "", "edizioni") + '<section class="scheda">' + capo("<h2>Spedizione dei libri</h2>", "spedizione-libri") + o.consegna.map(function (c, i) { return c.id === "ritiro" ? "" : "<h3>" + esc(c.nome) + '</h3><div class="griglia">' + campo("numero", "ordini.consegna." + i + ".prezzo", "Un libro") + campo("numero", "ordini.consegna." + i + ".prezzo_max", "Due o più libri", { nota: "Vuoto, se il costo è lo stesso" }) + "</div>"; }).join("") + '</section><section class="scheda"><h2>Pubblicare con noi</h2><div class="griglia">' + EDITORIA.map(function (x) { return campo("numero", "ordini.pubblicare." + x[0], x[1], { unita: x[2] }); }).join("") + "</div></section>";
     },
     "tesi-prezzi": function () {
       var t = S.dati.tesi; if (!t) return assente("Prezzi delle tesi", "tesi");
@@ -498,7 +498,7 @@
     },
     versioni: function () {
       setTimeout(caricaVersioni);
-      return testata("Versioni", "Ogni pubblicazione resta salvata: puoi tornare indietro quando vuoi.", "", "versioni") + '<div id="versioni"><p class="tenue">Carico le versioni…</p></div><section class="scheda">' + capo("<h2>Riparti dal sito attuale</h2>", "ricomincia") + '<p>Cancella le modifiche non ancora pubblicate e ricarica i dati che sono online.</p>' + b("ricomincia", "", "Cancella le mie modifiche", "b2 no") + (S.prova ? "" : "</section><section class=\"scheda\"><h2>Uscita</h2>" + b("esci", "", "Esci dal pannello")) + "</section>";
+      return testata("Versioni", "Ogni pubblicazione resta salvata: puoi tornare indietro quando vuoi.", "", "versioni") + '<div id="versioni"><p class="tenue">Carico le versioni…</p></div><section class="scheda">' + capo("<h2>Riparti dal sito attuale</h2>", "ricomincia") + '<p>Cancella le modifiche non ancora pubblicate e ricarica i dati che sono online.</p>' + b("ricomincia", "", "Cancella le mie modifiche", "b2 no") + (S.prova && !S.protetto ? "" : "</section><section class=\"scheda\"><h2>Uscita</h2>" + b("esci", "", "Esci dal pannello")) + "</section>";
     },
   };
   function piana(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
@@ -810,7 +810,7 @@
   function carica(daCapo) { return api("dati").then(function (r) { return parti(r.dati, r.commit, daCapo); }); }
   var limite = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {};
   fetch(API + "stato", limite).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (r) {
-    S.prova = !r.pronto;
+    S.prova = !r.pronto; S.protetto = !!r.protetto;
     if (S.prova) return parti(window.DATI, "");
     return r.entrato ? carica() : entra();
   }).catch(rifiuto);

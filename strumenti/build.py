@@ -226,10 +226,10 @@ def pubblica_pannello(out: Path, originali: dict, siti: list[dict]) -> None:
     originali["documenti"]["documenti"] = [d if d["pubblico"] else {**d, "file": ""} for d in originali["documenti"]["documenti"]]
     originali["documenti"]["fiscali"] = {**originali["documenti"]["fiscali"], "pec": ""}  # mai in chiaro
     indirizzi = {s["slug"]: s.get("url") or s.get("anteprima", "") for s in siti} | {"istituzioni": "../index.html"}  # collegamenti nel menu
-    collegato = os.environ.get("PANNELLO_PASSWORD") and os.environ.get("PANNELLO_GITHUB_TOKEN")  # allora i dati arrivano solo dopo l'accesso
+    collegato = len(os.environ.get("PANNELLO_PASSWORD", "")) >= 16 and os.environ.get("PANNELLO_GITHUB_TOKEN")  # allora i dati arrivano solo dopo l'accesso
     (out / "pannello" / "dati.js").write_text(f"window.DATI = {'null' if collegato else json.dumps(originali, ensure_ascii=False)};\nwindow.SITI = {json.dumps(indirizzi)};\n", encoding="utf-8")
     shutil.copy(pannello / "_worker.js", out / "_worker.js")
-    (out / "_routes.json").write_text('{"version": 1, "include": ["/api/*"], "exclude": []}\n', encoding="utf-8")
+    (out / "_routes.json").write_text('{"version": 1, "include": ["/*"], "exclude": ["/assets/*", "/documenti/*"]}\n', encoding="utf-8")
     (out / "_headers").write_text(
         "/pannello/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: DENY\n  Referrer-Policy: same-origin\n"
         "  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'\n",
@@ -393,7 +393,8 @@ def main() -> None:
                         pagina=modello[:-5], percorso=f"{sotto}/{v['slug']}.html", **{chiave: v}, **contesto(sito, "../")), encoding="utf-8")
             indirizzo = sito.get("url") or sito["anteprima"]
             rifinisci_enti(out, dati, indirizzo if staging else sito.get("url", ""), staging)
-            pubblica_pannello(out, originali, siti["siti"])
+            if a.anteprima or a.produzione:  # altrove non c'è il servizio che chiede la password (decisione 0019)
+                pubblica_pannello(out, originali, siti["siti"])
         if a.anteprima:  # pagina 404 propria, con percorsi assoluti
             (out / "404.html").write_text(env.get_template("404.html").render(pagina="404", **contesto(sito, "/")), encoding="utf-8")
             (out / "robots.txt").write_text(robots(True), encoding="utf-8")

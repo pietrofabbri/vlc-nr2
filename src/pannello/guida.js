@@ -6,7 +6,7 @@ window.GUIDA = {
   // ---- Pannello e pubblicazione ----
   prova: ["Pannello in prova", "Serve per prendere confidenza. Puoi cambiare, cancellare e premere «Pubblica»: il sito resta com'è.", [
     ["Le mie prove restano salvate?", "Sì, ma solo in questo browser. Per ripartire da zero apri «Versioni» e scegli «Cancella le mie modifiche»."],
-    ["Come capisco quando è vero?", "Questo riquadro giallo sparisce e il pannello ti chiede la password."]]],
+    ["Come capisco quando è vero?", "Questo riquadro giallo sparisce e in «Versioni» compaiono le tue pubblicazioni."]]],
   inizio: ["Come funziona il pannello", "Cambi quello che vuoi, con calma. Il sito si aggiorna solo quando premi «Pubblica». L'unica eccezione è l'avviso di chiusura, che va online subito.", [
     ["E se sbaglio?", "Prima di pubblicare annulli la singola modifica da «Rivedi». Dopo, torni a com'era prima da «Versioni»."],
     ["Devo salvare?", "No. Quello che scrivi si conserva da solo in questo browser, anche se chiudi la pagina."],
@@ -289,8 +289,8 @@ window.GUIDA = {
     ["Un libro non compare nella scelta", "È già nell'elenco, è nascosto o non ha l'ISBN."]]],
   collane: ["Collane", "Direzione e descrizione si leggono nella pagina della collana.", [
     ["Serve una collana nuova", "Qui non si crea ancora: va aggiunta la sua pagina sul sito. Nel frattempo metti il libro in «Fuori collana»."]]],
-  "spedizione-libri": ["Spedizione dei libri", "Quanto paga chi ordina. Con due importi il sito scrive «da … a …» e quello esatto lo confermi nella risposta.", [
-    ["Il costo è uno solo", "Scrivi il primo e lascia vuoto il secondo."],
+  "spedizione-libri": ["Spedizione dei libri", "Quanto paga chi ordina: un importo per un libro solo, l'altro da due libri in su.", [
+    ["Il costo è sempre lo stesso", "Scrivi il primo e lascia vuoto il secondo."],
     ["Non lo so ancora", "Lascia vuoti tutti e due: il sito scrive «costo da confermare»."],
     ["Chiedono fuori dall'Unione europea", "Il sito non propone queste spedizioni: rispondi per email. Dazi e tasse sono a carico di chi riceve."]]],
   "ordini.pubblicare.prezzo_base": ["Prezzo di partenza", "La cifra più bassa per pubblicare un libro. Il sito scrive «da …»."],

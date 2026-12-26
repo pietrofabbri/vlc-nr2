@@ -1,8 +1,8 @@
-// Servizio del pannello del titolare (Cloudflare Pages). Risponde solo a /api/*.
+// Servizio del pannello del titolare (Cloudflare Pages). Risponde a /api/* e protegge /pannello/: senza password non si vede nulla.
 // Legge e salva i dati dei tre siti nelle loro repo, con un commit per repo; il commit fa ripartire la pubblicazione.
 //
 // Segreti del progetto Cloudflare (li imposta l'Action, vedi pages.yml):
-//   PANNELLO_PASSWORD      almeno 16 caratteri
+//   PANNELLO_PASSWORD      almeno 10 caratteri per aprire il pannello in prova, almeno 16 per pubblicare
 //   PANNELLO_GITHUB_TOKEN  token delle due repo qui sotto, con Contents in scrittura e Actions in lettura
 
 // Archivi: «siti» = aziende ed enti, casa editrice; «tesi» = sito delle tesi
@@ -44,20 +44,66 @@ function uguali(a, b) { // tempo costante a parità di lunghezza: si confrontano
   return d === 0;
 }
 
-const biscotto = (valore, durata) => ({ "Set-Cookie": `pannello=${valore}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${durata}` });
+const biscotto = (valore, durata) => ({ "Set-Cookie": `pannello=${valore}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${durata}` });
 
 async function entrato(richiesta, env) {
   const m = /(?:^|;\s*)pannello=(\d+)\.([0-9a-f]{64})/.exec(richiesta.headers.get("Cookie") || "");
   return !!m && Number(m[1]) > Date.now() && uguali(m[2], await firma(env, m[1]));
 }
 
-async function entra(corpo, env) {
-  if (!uguali(await firma(env, "p:" + String(corpo.password || "")), await firma(env, "p:" + env.PANNELLO_PASSWORD))) {
-    await new Promise((r) => setTimeout(r, 1500));
-    throw new Errore(401, "La password non è corretta. Controlla maiuscole e spazi, poi riprova.");
-  }
+const SBAGLIATA = "La password non è corretta. Controlla maiuscole e spazi, poi riprova.";
+
+async function giusta(env, password) {
+  if (uguali(await firma(env, "p:" + String(password || "")), await firma(env, "p:" + env.PANNELLO_PASSWORD))) return true;
+  await new Promise((r) => setTimeout(r, 1500));
+  return false;
+}
+
+async function sessione(env) {
   const scade = String(Date.now() + ORE * 3600e3);
-  return risposta({ entrato: true }, 200, biscotto(scade + "." + await firma(env, scade), ORE * 3600));
+  return biscotto(scade + "." + await firma(env, scade), ORE * 3600);
+}
+
+async function entra(corpo, env) {
+  if (!await giusta(env, corpo.password)) throw new Errore(401, SBAGLIATA);
+  return risposta({ entrato: true }, 200, await sessione(env));
+}
+
+const protetto = (env) => (env.PANNELLO_PASSWORD || "").length >= 10;
+const collegato = (env) => (env.PANNELLO_PASSWORD || "").length >= 16 && !!env.PANNELLO_GITHUB_TOKEN;
+
+const RISERVATE = {
+  "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin", "X-Content-Type-Options": "nosniff",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
+};
+
+function paginaAccesso(stato, contenuto) { // senza script e senza dati: è l'unica pagina visibile prima della password
+  return new Response(`<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pannello · Volta la carta</title>
+<style>@font-face{font-family:"Hanken Grotesk";src:url("/assets/fonts/hanken.woff2") format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#2B211A;font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif}main{max-width:24rem;margin:14vh auto;padding:0 1.25rem}
+h1{font-size:1.8rem;line-height:1.15;margin:0 0 1.25rem}label{display:block;font-weight:600;margin-bottom:.3rem}input{width:100%;font:inherit;min-height:2.75rem;padding:.55rem .7rem;border:1px solid #7C858E;border-radius:3px}
+button{font:inherit;font-weight:600;min-height:2.75rem;padding:.5rem 1.4rem;margin:1rem 0;border:0;border-radius:3px;background:#26466D;color:#fff;cursor:pointer}a{color:#26466D}.errore{background:#FBEAE8;border-left:4px solid #A3261B;padding:.7rem .9rem;margin:0 0 1rem}:focus-visible{outline:3px solid #26466D;outline-offset:2px}</style></head>
+<body><main><h1>Pannello di Volta la carta</h1>${contenuto}<p><a href="/">Torna al sito</a></p></main></body></html>`, { status: stato, headers: { "Content-Type": "text/html; charset=utf-8", ...RISERVATE } });
+}
+
+const modulo = (errore) => (errore ? `<p class="errore" role="alert">${errore}</p>` : "") +
+  '<form method="post" action="/pannello/"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus><button>Entra</button></form>';
+
+async function pannello(richiesta, env, url) {
+  if (!protetto(env)) return paginaAccesso(503, "<p>Il pannello non è ancora attivo.</p>");
+  if (richiesta.method === "POST") {
+    if (richiesta.headers.get("Origin") !== url.origin) return paginaAccesso(403, modulo("Richiesta non ammessa. Riprova da questa pagina."));
+    if (Number(richiesta.headers.get("Content-Length") || 0) > 2000) return paginaAccesso(413, modulo(SBAGLIATA));
+    const dati = await richiesta.formData().catch(() => new FormData());
+    if (!await giusta(env, dati.get("password"))) return paginaAccesso(401, modulo(SBAGLIATA));
+    return new Response(null, { status: 303, headers: { Location: "/pannello/", ...RISERVATE, ...await sessione(env) } });
+  }
+  if (!await entrato(richiesta, env)) return paginaAccesso(401, modulo(""));
+  const r = await env.ASSETS.fetch(richiesta);
+  const copia = new Response(r.body, r);
+  for (const [k, v] of Object.entries(RISERVATE)) copia.headers.set(k, v);
+  return copia;
 }
 
 // ---- GitHub ----
@@ -294,9 +340,10 @@ async function file(env, nome) { // foto e PDF appena caricati, prima che il sit
 async function instrada(richiesta, env) {
   const url = new URL(richiesta.url);
   const via = `${richiesta.method} ${url.pathname.slice(5)}`;
-  const pronto = (env.PANNELLO_PASSWORD || "").length >= 16 && !!env.PANNELLO_GITHUB_TOKEN;
-  const dentro = pronto && await entrato(richiesta, env);
-  if (via === "GET stato") return risposta({ pronto, entrato: dentro });
+  const pronto = collegato(env);
+  const dentro = protetto(env) && await entrato(richiesta, env);
+  if (via === "GET stato") return risposta({ pronto, protetto: protetto(env), entrato: dentro });
+  if (via === "POST esci") return richiesta.headers.get("Origin") === url.origin ? risposta({ entrato: false }, 200, biscotto("", 0)) : risposta({ errore: "Richiesta non ammessa." }, 403);
   if (!pronto) throw new Errore(503, "Il pannello non è ancora collegato.");
 
   let corpo = {};
@@ -308,7 +355,6 @@ async function instrada(richiesta, env) {
   if (via === "POST entra") return entra(corpo, env);
   if (!dentro) throw new Errore(401, "Per sicurezza la sessione è scaduta. Entra di nuovo: le modifiche sono ancora qui.");
   switch (via) {
-    case "POST esci": return risposta({ entrato: false }, 200, biscotto("", 0));
     case "GET dati": return risposta(await leggiDati(env));
     case "GET storia": return storia(env);
     case "GET esito": return esito(env, url.searchParams.get("archivio"), url.searchParams.get("commit"));
@@ -321,7 +367,11 @@ async function instrada(richiesta, env) {
 
 export default {
   async fetch(richiesta, env) {
-    if (!new URL(richiesta.url).pathname.startsWith("/api/")) return env.ASSETS.fetch(richiesta);
+    const url = new URL(richiesta.url);
+    let percorso; // si confronta quello decodificato: «/%70annello/» non deve aggirare la password
+    try { percorso = decodeURIComponent(decodeURIComponent(url.pathname)).replace(/[\\/]+/g, "/").toLowerCase(); } catch { percorso = "/pannello/"; }
+    if (percorso.startsWith("/pannello")) return pannello(richiesta, env, url);
+    if (!percorso.startsWith("/api/")) return env.ASSETS.fetch(richiesta);
     try {
       return await instrada(richiesta, env);
     } catch (e) {
