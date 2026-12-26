@@ -4,25 +4,38 @@
 {% block descrizione %}Come ordinare i libri di Volta la carta edizioni. Si ritirano gratis a Ferrara o si ricevono a casa, in Italia e nell'Unione europea.{% endblock %}
 {% block contenuto %}
 <div class="pagina">
-  <h1>Come ordinare</h1>
-  <ol class="passi">
-    <li><strong>Trova il libro</strong> e premi «Ordina».</li>
-    <li><strong>Apri il carrello</strong>: controlla i titoli e quante copie vuoi.</li>
-    <li><strong>Vai alla cassa</strong>: scrivi i tuoi dati, scegli se ritirare o ricevere a casa e come pagare.</li>
-    <li><strong>Ritira o ricevi</strong> i tuoi libri.</li>
+  <div class="con-foto">
+    <div>
+      <h1>Come ordinare</h1>
+      <p class="sezione__intro">I libri si ordinano dal sito. Puoi ritirarli in bottega o riceverli a casa.</p>
+      <p class="azioni"><a class="bottone" href="libri.html">Vai ai libri</a></p>
+    </div>
+    {{ foto("pacco") }}
+  </div>
+
+  <h2>I passaggi</h2>
+  <ol class="schema schema--fila">
+    <li>Scegli il libro e premi «Ordina»</li>
+    <li>Controlla titoli e copie nel carrello</li>
+    <li>Alla cassa scrivi i dati e scegli la consegna</li>
+    <li>Ritira i libri o aspetta il pacco</li>
   </ol>
 
-  {{ foto("pacco") }}
+  <h2>Consegna</h2>
+  <table class="tabella">
+    <thead><tr><th scope="col">Come</th><th scope="col">Costo</th></tr></thead>
+    <tbody>{% for c in dati.ordini.consegna %}<tr><th scope="row">{{ c.nome }}</th><td>{{ c|costo }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p>Prima di pagare ti confermiamo l'importo esatto. Fuori dall'Unione europea non vendiamo. La bottega è in {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }}, aperta {{ dati.bottega.orari }}.</p>
 
-  <h2>Domande frequenti</h2>
-  <details class="domanda"><summary>Come pago?</summary><p>{% if dati.ordini.pagamento_attivo %}Alla cassa, con carta, Apple Pay, Google Pay o PayPal, su una pagina di pagamento protetta.{% else %}Per ora la cassa prepara un'email con il tuo ordine. Ti rispondiamo con il totale e ti diciamo come pagare.{% endif %}</p></details>
-  <details class="domanda"><summary>Quanto costa la spedizione?</summary><p>{% for c in dati.ordini.consegna %}{{ c.nome }}: {{ c|costo }}{% if not loop.last %}. {% endif %}{% endfor %}. Prima di pagare ti confermiamo l'importo esatto.</p></details>
-  <details class="domanda"><summary>Come ricevo il libro?</summary><p>Lo ritiri in {{ dati.bottega.indirizzo }}, {{ dati.bottega.cap_citta }} ({{ dati.bottega.orari }}), oppure lo spediamo all'indirizzo che indichi.</p></details>
-  <details class="domanda"><summary>Spedite all'estero?</summary><p>Spediamo in Italia e nell'Unione europea. Fuori dall'Unione europea non vendiamo.</p></details>
-  <details class="domanda"><summary>Posso restituire un libro?</summary><p>Sì, entro 14 giorni dalla consegna. Trovi condizioni e modulo nella pagina <a href="recesso.html">Recedere dal contratto qui</a>.</p></details>
+  <h2>Pagamento</h2>
+  <p>{% if dati.ordini.pagamento_attivo %}Alla cassa, con carta, Apple Pay, Google Pay o PayPal, su una pagina di pagamento protetta.{% else %}Per ora la cassa prepara un'email con il tuo ordine. Ti rispondiamo con il totale e ti diciamo come pagare.{% endif %}</p>
+
+  <h2>Restituzione</h2>
+  <p>Puoi restituire un libro entro 14 giorni dalla consegna. Condizioni e modulo sono nella pagina <a href="recesso.html">Recedere dal contratto qui</a>.</p>
 
   <h2 id="librerie">Librerie e biblioteche</h2>
-  <p>Vuoi ordinare i nostri testi per la tua libreria o biblioteca? Non abbiamo un distributore, quindi l'ordine si fa direttamente a noi. Scrivici i titoli e quante copie ti servono: ti diciamo se le abbiamo e quanto costano. Per le librerie c'è uno sconto.</p>
+  <p>Non abbiamo un distributore: librerie e biblioteche ordinano direttamente a noi. Scrivici titoli e copie e ti rispondiamo con disponibilità e prezzo. Per le librerie c'è uno sconto.</p>
   <form class="richiesta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Ordine da libreria o biblioteca" data-intro="Buongiorno, vorremmo ordinare i seguenti libri.">
     <div class="richiesta__campi">
       <label>Libreria o biblioteca<input type="text" name="ente" autocomplete="organization" data-etichetta="Libreria o biblioteca" required></label>

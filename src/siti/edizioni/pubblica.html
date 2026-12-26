@@ -1,55 +1,57 @@
 {% extends "base.html" %}
-{% from "macro.html" import pronta, foto with context %}
+{% from "macro.html" import pronta, foto, come_si_pubblica with context %}
 {% set enti = dati.siti.siti|selectattr("slug", "equalto", "istituzioni")|first %}
 {% set base = dati.ordini.pubblicare.prezzo_base %}
 {% block titolo %}Pubblica con noi: tempi e prezzi · Volta la carta edizioni{% endblock %}
 {% block descrizione %}Pubblicare un libro con Volta la carta edizioni, a Ferrara. Si parte da {{ base|euro }}. Saggi, storia locale, manuali, atti di convegno e tesi di dottorato.{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--media">
-  <h1>Pubblica con noi</h1>
-  <p class="sezione__intro">Per proporre un libro basta il modulo in fondo alla pagina. Il testo può essere finito o ancora da sistemare.</p>
-  <dl class="dati">
-    <dt>Prezzo</dt><dd>da {{ base|euro }}</dd>
-    <dt>Risposta</dt><dd>entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni</dd>
-    <dt>Stampa</dt><dd>una settimana lavorativa da quando approvi le bozze</dd>
-  </dl>
-  <p class="azioni"><a class="bottone" href="#proposta">Proponi il tuo libro</a><a class="collegamento" href="fondi.html">Come usare i fondi di ricerca</a></p>
-  {{ foto("bozze") }}
+  <div class="con-foto">
+    <div>
+      <h1>Pubblica con noi</h1>
+      <p class="sezione__intro">Il testo può essere finito o ancora da sistemare. Per cominciare basta il modulo in fondo alla pagina.</p>
+      <dl class="dati">
+        <dt>Prezzo</dt><dd>da {{ base|euro }}</dd>
+        <dt>Risposta</dt><dd>entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni</dd>
+        <dt>Stampa</dt><dd>una settimana lavorativa</dd>
+      </dl>
+      <p class="azioni"><a class="bottone" href="#proposta">Proponi il tuo libro</a></p>
+    </div>
+    {{ foto("bozze") }}
+  </div>
+
+  <h2 id="come">Come si lavora</h2>
+  {{ come_si_pubblica() }}
 
   <h2>Che cosa pubblichiamo</h2>
   {% set tipi = [
-    ("Saggio o storia locale", "La storia di un paese, di una famiglia, di un'associazione, o un argomento che conosci bene. Rivediamo il testo, prepariamo la copertina, diamo al libro l'ISBN e mandiamo le copie alle biblioteche previste dalla legge."),
-    ("Manuale o dispense", "Partiamo dalle slide e dagli appunti delle lezioni: li riordiniamo in una prima stesura e tu la correggi. Gli studenti ordinano il libro dal sito o lo ritirano in bottega."),
-    ("Atti di convegno", "Raccogliamo i testi di chi è intervenuto, li impaginiamo e prepariamo le copie per il giorno del convegno."),
-    ("Tesi di dottorato", "Rivediamo il testo e facciamo la copertina. La tesi esce con l'ISBN e si può comprare. Decidi tu quante copie stampare."),
-    ("Libro di ricerca", "È il libro pagato con i fondi di un progetto. Se il bando lo chiede, si può leggere gratis online e ha il DOI, il codice che serve a citarlo."),
+    ("Saggio o storia locale", "Un tuo testo su un argomento, un paese, una famiglia o un'associazione", "Revisione, copertina, ISBN e copie per le biblioteche previste dalla legge"),
+    ("Manuale o dispense", "Le slide e gli appunti delle lezioni", "Una prima stesura, che poi correggi tu. Gli studenti comprano il libro dal sito o in bottega"),
+    ("Atti di convegno", "I testi di chi è intervenuto", "Raccolta dei testi, impaginazione e copie pronte per il giorno del convegno"),
+    ("Tesi di dottorato", "La tua tesi", "Revisione, copertina e ISBN. Le copie le decidi tu"),
+    ("Libro di ricerca", "Un testo pagato con i fondi di un progetto", "Libro stampato e, se il bando lo chiede, lettura gratuita online e DOI"),
   ] %}
-  <div class="tipi">
-  {% for nome, testo in tipi %}
-    <h3>{{ nome }}</h3>
-    <p>{{ testo }} <a class="offerta-link" href="#proposta" data-tipo="{{ nome }}">Proponi {{ "gli atti" if loop.index == 3 else "la tua tesi" if loop.index == 4 else "il tuo libro" }}</a></p>
-  {% endfor %}
-  </div>
+  <table class="tabella tabella--schede">
+    <thead><tr><th scope="col">Tipo di libro</th><th scope="col">Da che cosa si parte</th><th scope="col">Che cosa facciamo noi</th></tr></thead>
+    <tbody>
+    {% for nome, parte, facciamo in tipi %}<tr><th scope="row"><a class="offerta-link" href="#proposta" data-tipo="{{ nome }}">{{ nome }}</a></th><td data-voce="Si parte da">{{ parte }}</td><td data-voce="Facciamo noi">{{ facciamo }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
 
   <h2>Quanto costa</h2>
-  <p>Si parte da <strong>{{ base|euro }}</strong>. Il prezzo dipende da quante pagine e quante copie servono, dal colore e da quanto lavoro c'è da fare sul testo. La cifra te la dà l'editore dopo aver visto la proposta, insieme alla parte che paghi tu. Si decide libro per libro, prima di cominciare.</p>
-  <p>Un libro di ricerca con tutto compreso costa <strong>{{ dati.ordini.pubblicare.libro_ricerca_completo|euro }}</strong>. Nel prezzo ci sono:</p>
-  <ul>
-    <li>100 copie stampate</li>
-    <li>la lettura gratuita online, il cosiddetto accesso aperto</li>
-    <li>il DOI, un codice che serve a ritrovare e citare il libro</li>
-  </ul>
-  <p>L'e-book è escluso.</p>
-  <p>Ti serve un preventivo per l'ufficio acquisti? {% if vai(enti) %}<a class="collegamento" href="{{ vai(enti, 'preventivo.html') }}">Chiedilo sul sito per enti e aziende</a>{% endif %}</p>
-
-  <h2 id="come">Come si lavora</h2>
-  <ol>
-    <li>Ci scrivi il titolo e poche righe sul libro.</li>
-    <li>L'editore ti risponde entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni con il prezzo.</li>
-    <li>Leggi le bozze del testo e della copertina e segni le correzioni.</li>
-    <li>Quando va tutto bene dai il «visto, si stampi».</li>
-    <li>Dopo una settimana lavorativa il libro è pronto.</li>
-  </ol>
+  <table class="tabella tabella--prezzi">
+    <thead><tr><td></td><th scope="col">Prezzo di partenza</th><th scope="col">Libro di ricerca</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Prezzo</th><td><strong>da {{ base|euro }}</strong></td><td><strong>{{ dati.ordini.pubblicare.libro_ricerca_completo|euro }}</strong></td></tr>
+      <tr><th scope="row">Copie stampate</th><td>da decidere insieme</td><td>100</td></tr>
+      <tr><th scope="row">Lettura gratuita online</th><td>da decidere insieme</td><td>compresa</td></tr>
+      <tr><th scope="row">DOI, il codice per citare il libro</th><td>da decidere insieme</td><td>compreso</td></tr>
+      <tr><th scope="row">E-book</th><td>da decidere insieme</td><td>escluso</td></tr>
+    </tbody>
+  </table>
+  <p>Il prezzo dipende da pagine, copie, colore e lavoro sul testo. Prima di cominciare l'editore ti dice la cifra e quale parte paghi tu.</p>
+  <p>Se paghi con i fondi di un progetto, leggi <a class="collegamento" href="fondi.html">come usare i fondi di ricerca</a>.{% if vai(enti) %} Se serve un preventivo per l'ufficio acquisti, <a class="collegamento" href="{{ vai(enti, 'preventivo.html') }}">chiedilo sul sito per enti e aziende</a>.{% endif %}</p>
 
   <form class="richiesta" id="proposta" data-richiesta data-v="{{ cifrato }}" data-oggetto="Proposta di pubblicazione" data-intro="Buongiorno, vorrei proporre un libro e ricevere un prezzo.">
     <h2 class="richiesta__h">Proposta di pubblicazione</h2>

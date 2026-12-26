@@ -23,7 +23,7 @@
     </a>
     {% if sito.slug == "edizioni" %}
     {% if pagina not in ("libri", "index", "carrello", "checkout") %}{# lì la ricerca è già nella pagina #}
-    <form class="cerca-testata" action="{{ radice }}libri.html" role="search" data-indice="{{ radice }}assets/libri.json" data-libri="{{ radice }}libri/">
+    <form class="cerca-testata" action="{{ radice }}libri.html" role="search" aria-label="Cerca un libro dalla testata" data-indice="{{ radice }}assets/libri.json" data-libri="{{ radice }}libri/">
       <label for="cerca-testata" class="visivo-nascosto">Cerca un libro</label>
       <input type="search" id="cerca-testata" name="q" placeholder="Cerca un libro: titolo o autore" autocomplete="off" aria-controls="cerca-esiti">
       <div class="cerca-testata__esiti" id="cerca-esiti" aria-live="polite" hidden></div>

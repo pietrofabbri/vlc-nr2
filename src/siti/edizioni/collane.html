@@ -5,10 +5,11 @@
 <div class="pagina pagina--larga">
   <nav class="briciole" aria-label="Percorso"><a href="libri.html">Libri</a> › Collane</nav>
   <h1>Le collane</h1>
-  <ul class="collane">
-  {% for c in dati.collane %}
-    <li style="--tela: {{ c.tela[0] }}"><a class="collegamento" href="collane/{{ c.slug }}.html">{{ c.nome }}</a><p>{% if c.direzione %}Direzione: {{ c.direzione }}<br>{% endif %}{{ c.libri|length }} libri</p></li>
-  {% endfor %}
-  </ul>
+  <table class="tabella tabella--schede">
+    <thead><tr><th scope="col">Collana</th><th scope="col">Direzione</th><th scope="col">Libri</th></tr></thead>
+    <tbody>
+    {% for c in dati.collane %}<tr><th scope="row"><a href="collane/{{ c.slug }}.html">{{ c.nome }}</a></th><td data-voce="Direzione">{{ c.direzione or "–" }}</td><td data-voce="Libri">{{ c.libri|length }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
 </div>
 {% endblock %}

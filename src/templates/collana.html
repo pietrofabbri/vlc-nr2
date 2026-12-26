@@ -6,23 +6,12 @@
 {% block contenuto %}
 <div class="pagina pagina--larga">
   <nav class="briciole" aria-label="Percorso"><a href="../libri.html">Libri</a> › <a href="../collane.html">Collane</a></nav>
-  <div class="testa-collana" style="--tela: {{ c.tela[0] }}">
-    <div class="testa-collana__nome"><p class="occhiello">Collana</p><h1>{{ c.nome }}</h1></div>
-    <div><p>{{ c.descrizione }}</p>
-    {% if c.direzione %}<p>Direzione: {{ c.direzione }}</p>{% endif %}
-    <p class="libro__meta">{{ c.libri|length }} {{ "libro" if c.libri|length == 1 else "libri" }}</p></div>
-  </div>
+  <h1>{{ c.nome }}</h1>
+  <p class="sezione__intro">{{ c.descrizione }}</p>
+  {% if c.direzione %}<p>Direzione: {{ c.direzione }}</p>{% endif %}
   <ul class="libri libri--collana">
   {% for b in c.libri %}{{ scheda_breve(b, radice) }}{% endfor %}
   </ul>
-  <div class="avviso" style="margin-top:2.5rem">
-    <p>Hai scritto qualcosa che starebbe bene qui? <a class="collegamento" href="../pubblica.html">Come pubblicare</a></p>
-  </div>
-  <h2 style="margin-top:2.5rem">Le altre collane</h2>
-  <ul class="collane">
-  {% for o in dati.collane if o.slug != c.slug %}
-    <li style="--tela: {{ o.tela[0] }}"><a class="collegamento" href="{{ o.slug }}.html">{{ o.nome }}</a><p>{{ o.libri|length }} libri</p></li>
-  {% endfor %}
-  </ul>
+  <p class="dopo"><a href="../collane.html">Tutte le collane</a> · <a href="../pubblica.html">Pubblicare un libro</a></p>
 </div>
 {% endblock %}

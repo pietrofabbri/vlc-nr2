@@ -4,13 +4,25 @@
 {% block descrizione %}Volta la carta è una legatoria di Ferrara, aperta nel {{ dati.bottega.dal }}. Dal 2013 è anche una casa editrice.{% endblock %}
 {% block contenuto %}
 <div class="pagina pagina--media">
-  <h1>Chi siamo</h1>
-  <p class="sezione__intro">Siamo una legatoria di Ferrara, aperta nel {{ dati.bottega.dal }} in via Voltapaletto. Nel 2013 abbiamo cominciato anche a pubblicare libri.</p>
-  {{ foto("album-pavone", didascalia="Un album rilegato da noi, in pelle e carta pavone") }}
-  <p>Oggi in catalogo ci sono {{ dati.libri|length }} libri. Molti parlano di scuola e di educazione, altri di storia locale, società e salute. Ci sono anche racconti e poesie. Gli autori vivono in Italia, in Spagna e in America Latina.</p>
-  <p>Nel 2022 un nostro libro, <em>Teoria e metodologia della ricerca educativa</em> di Giorgio Poletti, ha vinto il premio della Società italiana di pedagogia.</p>
-  <p>Chi pubblica con noi parla direttamente con l'editore e, se vuole, passa in bottega.</p>
-  <div class="tris">{{ foto("rubrica") }}{{ foto("incisione") }}{{ foto("carta-fiorentina") }}</div>
+  <div class="con-foto">
+    <div>
+      <h1>Chi siamo</h1>
+      <p class="sezione__intro">Volta la carta è una legatoria di via Voltapaletto, a Ferrara. Dal 2013 è anche una casa editrice.</p>
+      <p>Chi pubblica con noi parla direttamente con l'editore e, se vuole, passa in bottega.</p>
+    </div>
+    {{ foto("album-pavone", didascalia="Album rilegato da noi, in pelle e carta pavone") }}
+  </div>
+  <h2>In breve</h2>
+  <table class="tabella">
+    <tbody>
+      <tr><th scope="row">{{ dati.bottega.dal }}</th><td>Apre la legatoria</td></tr>
+      <tr><th scope="row">2013</th><td>Escono i primi libri</td></tr>
+      <tr><th scope="row">2022</th><td><em>Teoria e metodologia della ricerca educativa</em> di Giorgio Poletti vince il premio della Società italiana di pedagogia</td></tr>
+      <tr><th scope="row">Oggi</th><td>In catalogo ci sono <a href="libri.html">{{ dati.libri|length }} libri</a>, quasi tutti raccolti in <a href="collane.html">collane</a>. Gli autori vivono in Italia, in Spagna e in America Latina</td></tr>
+    </tbody>
+  </table>
+  <h2>Lavori della legatoria</h2>
+  <div class="tris">{{ foto("rubrica", didascalia="Rubrica con segnalibro in raso") }}{{ foto("incisione", didascalia="Copertina incisa e colorata") }}{{ foto("carta-fiorentina", didascalia="Album in carta fiorentina e tela") }}</div>
   <h2>Gli altri siti di Volta la carta</h2>
   <p>{% for s in dati.siti.siti if s.slug != sito.slug and vai(s) %}<a class="collegamento" href="{{ vai(s) }}">{{ s.nome }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
 </div>

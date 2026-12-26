@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macro.html" import scheda_breve, dorso, foto with context %}
+{% from "macro.html" import in_vetrina, come_si_pubblica, foto with context %}
 {% block titolo %}Volta la carta edizioni · casa editrice a Ferrara{% endblock %}
 {% block descrizione %}Casa editrice di Ferrara. Nel catalogo ci sono {{ dati.libri|length }} libri: educazione, saggi, storia locale, narrativa e poesia. Si ordinano online o si ritirano in bottega.{% endblock %}
 {% block head %}
@@ -9,39 +9,32 @@
 <section class="apertura">
   <div class="apertura__testo">
     <h1>I libri di <span class="intero">Volta la carta</span></h1>
-    <p class="apertura__sotto">Casa editrice e legatoria a Ferrara, in via Voltapaletto. Pubblichiamo libri sull'educazione, saggi, storia locale, narrativa e poesia.</p>
+    <p class="apertura__sotto">Siamo una casa editrice e una legatoria di Ferrara. Pubblichiamo saggi, libri sull'educazione, storia locale, narrativa e poesia.</p>
     <form class="cerca-home" action="libri.html" role="search">
       <label for="q" class="visivo-nascosto">Cerca un libro</label>
       <input type="search" id="q" name="q" placeholder="Titolo, autore o ISBN">
       <button type="submit" class="bottone">Cerca</button>
     </form>
-    <p class="porte"><a href="libri.html">Tutti i {{ dati.libri|length }} libri</a><a href="pubblica.html">Voglio pubblicare</a></p>
+    <p class="porte"><a href="libri.html">Tutti i {{ dati.libri|length }} libri</a><a href="pubblica.html">Pubblicare un libro</a></p>
   </div>
   {{ foto("lettura", subito=True) }}
 </section>
-<ul class="scaffale" aria-hidden="true">{% for b in dati.libri[:48] %}{{ dorso(b, radice) }}{% endfor %}</ul>
 
 <section class="sezione">
-  <h2>Novità</h2>
-  <ul class="libri">
-  {% for b in dati.libri[:6] %}{{ scheda_breve(b, radice) }}{% endfor %}
+  <div class="sezione__testa"><h2>Novità</h2><a href="libri.html">Tutto il catalogo</a></div>
+  <ul class="vetrina">
+  {% for b in dati.libri[:6] %}{{ in_vetrina(b, radice) }}{% endfor %}
   </ul>
-  <p class="dopo"><a class="collegamento" href="collane.html">Le {{ dati.collane|length }} collane</a></p>
-</section>
-
-<section class="fascia">
-  {{ foto("bozze") }}
-  <div class="fascia__testo">
-    <h2>Per chi vuole pubblicare</h2>
-    <p>Scrivici il titolo del libro e di che cosa parla. L'editore risponde entro {{ dati.ordini.pubblicare.risposta_giorni }} giorni e ti dice quanto costa.</p>
-    <p><a class="bottone" href="pubblica.html">Come pubblicare</a></p>
-  </div>
 </section>
 
 <section class="sezione">
-  <h2>La legatoria</h2>
-  <p class="sezione__intro">Dal {{ dati.bottega.dal }} rileghiamo libri, album e quaderni in via Voltapaletto. Qui sotto un album in pelle, una rubrica e una copertina incisa.</p>
-  <p><a class="collegamento" href="chi-siamo.html">Chi siamo</a></p>
+  <div class="sezione__testa"><h2>Come si pubblica un libro</h2><a href="pubblica.html">Prezzi e tipi di libro</a></div>
+  {{ come_si_pubblica() }}
 </section>
-<div class="tris">{{ foto("album-pavone") }}{{ foto("rubrica") }}{{ foto("incisione") }}</div>
+
+<section class="sezione">
+  <div class="sezione__testa"><h2>La legatoria</h2><a href="chi-siamo.html">Chi siamo</a></div>
+  <p>Dal {{ dati.bottega.dal }} rileghiamo libri, album e quaderni. Questi sono alcuni lavori della bottega.</p>
+  <div class="tris">{{ foto("album-pavone", didascalia="Album in pelle e carta pavone") }}{{ foto("rubrica", didascalia="Rubrica con segnalibro in raso") }}{{ foto("incisione", didascalia="Copertina incisa e colorata") }}</div>
+</section>
 {% endblock %}

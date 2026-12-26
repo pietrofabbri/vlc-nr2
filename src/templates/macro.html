@@ -1,24 +1,37 @@
-{# Libri della casa editrice. Finché manca la copertina vera (assets/copertine) si vede il dorso, con il colore della collana. #}
-{% macro tela(b) %}--tela: {{ b.tela[0] }}; --testo: {{ b.tela[1] }}{% endmacro %}
-
-{% macro copertina(b, href="", radice_copertine="", grande=False) %}
+{# Libri della casa editrice. Finché manca la copertina vera (assets/copertine) se ne vede una tipografica, uguale per tutti. #}
+{% macro copertina(b, radice) %}
 {% if b.foto %}
-<{{ "div" if grande else "a" }} class="libro__copertina libro__copertina--foto"{% if not grande %} href="{{ href }}" aria-hidden="true" tabindex="-1"{% endif %}><img src="{{ radice_copertine }}assets/{{ b.foto }}" alt="{{ 'Copertina di ' ~ b.titolo if grande }}" loading="lazy" width="300" height="450"></{{ "div" if grande else "a" }}>
-{% elif grande %}
-<div class="libro__copertina libro__copertina--piatto" style="{{ tela(b) }}" aria-hidden="true"><span>{{ b.autori }}</span><strong>{{ b.titolo }}</strong><small>Volta la carta</small></div>
+<div class="copertina"><img src="{{ radice }}assets/{{ b.foto }}" alt="" loading="lazy" width="300" height="450"></div>
 {% else %}
-<a class="libro__copertina libro__copertina--dorso" style="{{ tela(b) }}" href="{{ href }}" aria-hidden="true" tabindex="-1"></a>
+<div class="copertina copertina--provvisoria" aria-hidden="true"><span>{{ b.autori }}</span><strong>{{ b.titolo_breve }}</strong><small>Volta la carta</small></div>
 {% endif %}
 {% endmacro %}
 
-{# Lo scaffale ripete libri che si trovano nel catalogo: chi usa la tastiera o un lettore di schermo lo salta. #}
-{% macro dorso(b, radice) %}
-<li><a class="dorso" style="{{ tela(b) }}; --a: {{ b.dorso.altezza }}px; --l: {{ b.dorso.larghezza }}px" href="{{ radice }}libri/{{ b.isbn }}.html" title="{{ b.titolo }}" tabindex="-1"><strong>{{ b.dorso.titolo }}</strong>{% if b.dorso.autore %}<span>{{ b.dorso.autore }}</span>{% endif %}</a></li>
+{# Libro con la copertina, per la pagina iniziale. #}
+{% macro in_vetrina(b, radice) %}
+<li><a href="{{ radice }}libri/{{ b.isbn }}.html">{{ copertina(b, radice) }}<span class="vetrina__titolo">{{ b.titolo }}</span></a>
+  {% if b.autori %}<p>{{ b.autori }}</p>{% endif %}
+  {% if b.prezzo %}<p class="vetrina__prezzo">{{ b.prezzo|euro }}</p>{% endif %}</li>
+{% endmacro %}
+
+{# Schema dei passaggi tra chi scrive («tu») e la casa editrice («noi»): su due righe da computer, in colonna da telefono. #}
+{% macro come_si_pubblica() %}
+<ol class="schema">
+  {% for chi, che in [
+    ("Tu", "Mandi la proposta"),
+    ("Noi", "Ti diciamo il prezzo entro " ~ dati.ordini.pubblicare.risposta_giorni ~ " giorni"),
+    ("Tu", "Se ti va bene, mandi il testo"),
+    ("Noi", "Prepariamo bozze e copertina"),
+    ("Tu", "Correggi le bozze e le approvi"),
+    ("Noi", "Il libro è pronto in una settimana lavorativa"),
+  ] %}<li class="schema__{{ chi|lower }}"><span>{{ chi }}</span>{{ che }}</li>
+  {% endfor %}
+</ol>
 {% endmacro %}
 
 {% macro scheda_breve(b, radice) %}
 <li class="libro" data-collana="{{ b.collana.slug if b.collana else '' }}" data-anno="{{ b.anno or 0 }}" data-adottato="{{ 'si' if b.adottato else '' }}" data-rango="{{ b.rango }}" data-prezzo="{{ b.prezzo or 9999 }}" data-titolo="{{ b.titolo|lower }}" data-testo="{{ (b.titolo ~ ' ' ~ b.autori ~ ' ' ~ b.isbn ~ ' ' ~ (b.collana.nome if b.collana else ''))|lower }}">
-  {{ copertina(b, radice ~ "libri/" ~ b.isbn ~ ".html", radice) }}
+  {% if b.foto %}<img class="libro__miniatura" src="{{ radice }}assets/{{ b.foto }}" alt="" loading="lazy" width="60" height="90">{% endif %}
   <p class="libro__titolo"><a href="{{ radice }}libri/{{ b.isbn }}.html">{{ b.titolo }}</a></p>
   {% if b.autori %}<p class="libro__autori">{{ b.autori }}</p>{% endif %}
   <p class="libro__collana">{{ b.collana.nome if b.collana }}</p>
@@ -47,5 +60,5 @@
 
 {# Foto del sito della casa editrice (src/data/foto-edizioni.json). Con una didascalia il testo alternativo resta. #}
 {% macro foto(nome, didascalia="", subito=False) %}
-<figure class="foto"><img src="{{ radice }}assets/edizioni/{{ nome }}-700.webp" srcset="{{ radice }}assets/edizioni/{{ nome }}-700.webp 700w, {{ radice }}assets/edizioni/{{ nome }}-1400.webp 1400w" sizes="(max-width: 760px) 100vw, 600px" width="1400" height="933" alt="{{ dati.foto_edizioni[nome].testo }}"{% if subito %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% if didascalia %}<figcaption>{{ didascalia }}</figcaption>{% endif %}</figure>
+<figure class="foto"><img src="{{ radice }}assets/edizioni/{{ nome }}-700.webp" srcset="{{ radice }}assets/edizioni/{{ nome }}-700.webp 700w, {{ radice }}assets/edizioni/{{ nome }}-1400.webp 1400w" sizes="(max-width: 760px) 100vw, 640px" width="1400" height="933" alt="{{ dati.foto_edizioni[nome].testo }}"{% if subito %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% if didascalia %}<figcaption>{{ didascalia }}</figcaption>{% endif %}</figure>
 {% endmacro %}

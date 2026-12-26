@@ -6,17 +6,35 @@
 {% block contenuto %}
 <div class="pagina pagina--media">
   <nav class="briciole" aria-label="Percorso"><a href="pubblica.html">Pubblica con noi</a> › Fondi di ricerca</nav>
-  <h1>Pubblicare con i fondi di ricerca</h1>
-  <p class="sezione__intro">Se il tuo progetto prevede spese di pubblicazione, il libro può pagarlo il dipartimento. Ti spieghiamo come si fa.</p>
-  {{ foto("scrittura") }}
-  <details class="domanda"><summary>1. Che cosa controllare nel bando</summary><ul><li>Le spese di pubblicazione sono ammesse?</li><li>Entro quale data la spesa va fatturata e pagata?</li><li>È richiesto l'accesso aperto, cioè la lettura gratuita online?</li><li>Quali diciture e loghi vanno stampati nel libro?</li></ul><p>Se hai un dubbio, chiedi all'ufficio ricerca.</p></details>
-  <details class="domanda"><summary>2. Come chiedere il preventivo</summary><p>Prepara titolo, numero di pagine, copie e data entro cui serve il libro. {% if vai(enti) %}<a class="collegamento" href="{{ vai(enti, 'preventivo.html') }}">Chiedi il preventivo sul sito per enti e aziende</a>{% endif %}</p></details>
-  <details class="domanda"><summary>3. Chi fa l'ordine</summary><p>Di solito l'ufficio acquisti del dipartimento, con le sue procedure. {% if vai(enti) %}Sul sito per enti trovi <a class="collegamento" href="{{ vai(enti) }}">le informazioni per la pubblica amministrazione</a>.{% endif %}</p></details>
-  <details class="domanda"><summary>4. Quanto tempo serve</summary><p>Dal tuo «visto, si stampi» il libro è pronto entro una settimana lavorativa. Prima bisogna sistemare il testo e correggere le bozze. Quanto ci vuole dipende dal libro: lo decidiamo insieme all'inizio.</p></details>
-  <details class="domanda"><summary>5. Fattura e chiusura</summary><p>La fattura deve arrivare prima che il progetto si chiuda. Dicci la data già nella proposta.</p></details>
+  <div class="con-foto">
+    <div>
+      <h1>Pubblicare con i fondi di ricerca</h1>
+      <p class="sezione__intro">Se il progetto prevede spese di pubblicazione, il libro può pagarlo il dipartimento.</p>
+    </div>
+    {{ foto("scrittura") }}
+  </div>
+  <h2>Che cosa fare, in ordine</h2>
+  <table class="tabella tabella--schede">
+    <thead><tr><th scope="col">Passaggio</th><th scope="col">Chi se ne occupa</th><th scope="col">Che cosa serve</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1. Leggere il bando</th><td data-voce="Chi">Tu, con l'ufficio ricerca se hai dubbi</td><td data-voce="Che cosa">Le quattro cose da controllare sono qui sotto</td></tr>
+      <tr><th scope="row">2. Chiedere il preventivo</th><td data-voce="Chi">Tu</td><td data-voce="Che cosa">Titolo, pagine, copie e data di consegna. {% if vai(enti) %}<a class="collegamento" href="{{ vai(enti, 'preventivo.html') }}">Chiedi il preventivo</a>{% endif %}</td></tr>
+      <tr><th scope="row">3. Fare l'ordine</th><td data-voce="Chi">Di solito l'ufficio acquisti del dipartimento</td><td data-voce="Che cosa">{% if vai(enti) %}<a class="collegamento" href="{{ vai(enti) }}">Le informazioni per la pubblica amministrazione</a>{% else %}Il nostro preventivo{% endif %}</td></tr>
+      <tr><th scope="row">4. Correggere le bozze</th><td data-voce="Chi">Tu</td><td data-voce="Che cosa">Il tempo dipende dal libro: lo decidiamo insieme all'inizio</td></tr>
+      <tr><th scope="row">5. Stampare</th><td data-voce="Chi">Noi</td><td data-voce="Che cosa">Una settimana lavorativa da quando approvi le bozze</td></tr>
+      <tr><th scope="row">6. Fattura</th><td data-voce="Chi">Noi</td><td data-voce="Che cosa">La data di chiusura del progetto: la fattura deve arrivare prima</td></tr>
+    </tbody>
+  </table>
+  <h2>Che cosa controllare nel bando</h2>
+  <ul>
+    <li>Le spese di pubblicazione sono ammesse?</li>
+    <li>Entro quale data la spesa va fatturata e pagata?</li>
+    <li>È richiesto l'accesso aperto, cioè la lettura gratuita online?</li>
+    <li>Quali diciture e loghi vanno stampati nel libro?</li>
+  </ul>
 
   <section class="richiesta" id="scadenza">
-    <h2 class="richiesta__h">Entro quando dare il «visto, si stampi»</h2>
+    <h2 class="richiesta__h">Entro quando approvare le bozze</h2>
     <p class="richiesta__aiuto">Indica quando ti serve il libro: calcoliamo l'ultimo giorno utile, contando cinque giorni lavorativi. Festività e chiusure non sono comprese: tieni un margine.</p>
     <div class="richiesta__campi"><label>Il libro mi serve entro<input type="date" id="serve"></label></div>
     <p id="visto" aria-live="polite"></p>
@@ -33,14 +51,14 @@ document.getElementById("serve").addEventListener("input", function () {
   var d = new Date(this.value + "T12:00"), n = 5, oggi = new Date();
   while (n) { d.setDate(d.getDate() - 1); if (d.getDay() % 6) n--; }
   p.textContent = d < oggi ? "I tempi sono molto stretti: scrivici, vediamo insieme che cosa si può fare."
-    : "Dai il «visto, si stampi» entro " + d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".";
+    : "Approva le bozze entro " + d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".";
   if (d < oggi) return;
   var giorno = function (x) { return x.getFullYear() + ("0" + (x.getMonth() + 1)).slice(-2) + ("0" + x.getDate()).slice(-2); };
   var dopo = new Date(d); dopo.setDate(dopo.getDate() + 1);
   var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Volta la carta edizioni//IT", "BEGIN:VEVENT",
     "UID:visto-" + giorno(d) + "@voltalacarta", "DTSTAMP:" + oggi.toISOString().replace(/[-:]|\.\d+/g, ""),
-    "DTSTART;VALUE=DATE:" + giorno(d), "DTEND;VALUE=DATE:" + giorno(dopo), "SUMMARY:Ultimo giorno per il «visto\\, si stampi» del libro",
-    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Visto\\, si stampi", "TRIGGER:-P7D", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+    "DTSTART;VALUE=DATE:" + giorno(d), "DTEND;VALUE=DATE:" + giorno(dopo), "SUMMARY:Ultimo giorno per approvare le bozze del libro",
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Approvare le bozze", "TRIGGER:-P7D", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
   promemoria.firstElementChild.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
   promemoria.hidden = false;
 });
