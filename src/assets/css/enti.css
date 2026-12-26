@@ -26,7 +26,7 @@ html[data-sito="istituzioni"] .marchio__nome { font-weight: 600; font-size: 1.35
 .marchio__firma { font-size: .88rem; letter-spacing: 0; margin-top: .2rem; }
 .menu { font-size: 1rem; gap: .2rem 1.6rem; }
 html[data-sito="istituzioni"] .menu a { color: var(--ink); font-weight: 500; padding-block: .45rem; border-bottom: 2px solid transparent; }
-.menu a:hover, .menu a[aria-current="page"] { text-decoration: none; border-color: var(--accent); }
+.menu a[aria-current="page"] { text-decoration: none; border-color: var(--accent); }
 .staging { font-size: .88rem; }
 
 /* Bottoni */
@@ -53,7 +53,7 @@ figure { margin: 0; }
 .via + .via { border-left: 1px solid var(--line); padding-left: 1.5rem; }
 .via strong { display: block; font-family: var(--body); font-size: 1.2rem; font-weight: 600; line-height: 1.3; color: var(--accent); }
 .via span { color: var(--muted); font-size: 1rem; }
-.via:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.via:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .2em; }
 
 /* Titolo a margine e contenuto accanto, come in una relazione */
 .voce { display: grid; grid-template-columns: var(--margine) minmax(0, 1fr); gap: 1rem clamp(1.5rem, 4vw, 4rem); border-top: 1px solid var(--line); padding-top: 1.5rem; margin-top: clamp(2.25rem, 4.5vw, 3.5rem); }
@@ -64,7 +64,7 @@ figure { margin: 0; }
 .percorsi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(1.25rem, 2.5vw, 2rem); }
 .percorso { text-decoration: none; display: block; }
 .percorso h2 { margin: 1rem 0 .3rem; } .percorso p { margin: 0; color: var(--muted); }
-.percorso:hover h2 { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
+.percorso:is(:hover, :focus-visible) h2 { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
 
 /* Schema a due corsie: chi fa che cosa, dalla richiesta alla consegna */
 .corsie { --alto: 6.6rem; --via: 2.4rem; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); font-size: 1rem; line-height: 1.35; }
@@ -153,7 +153,7 @@ figure { margin: 0; }
 .ramo > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
 .foglia { border: 1px solid var(--line); border-left: 0; padding: .8rem 1rem; text-decoration: none; }
 .foglia small { display: block; font-size: .95rem; color: var(--muted); } .foglia strong { font-size: 1.08rem; line-height: 1.3; color: var(--accent); }
-.foglia:hover { background: var(--grigio); } .foglia:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.foglia:hover { background: var(--grigio); } .foglia:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .2em; }
 
 /* Tavola: la fotografia di un volume con le parti numerate */
 .tavola { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(1.5rem, 3vw, 3rem); align-items: center; }
@@ -256,3 +256,6 @@ html[data-sito="istituzioni"] .piede__marchio, .piede__titolo { color: #fff; fon
 .lavori-testo li { margin: 0; border-top: 1px solid var(--line); padding-top: .75rem; }
 .lavori-testo strong, .lavori-testo span { display: block; }
 .lavori-testo span { color: var(--muted); }
+
+/* Ogni link si sottolinea al passaggio del mouse e da tastiera; nei riquadri si sottolinea solo il titolo */
+html[data-sito="istituzioni"] a:is(:hover, :focus-visible):not(.via, .percorso, .foglia) { text-decoration: underline; text-underline-offset: .2em; }

@@ -103,7 +103,7 @@ fieldset { border: 0; padding: 0; margin: 0 0 1rem; } legend { padding: 0; margi
 .tempi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .tempi > div { background: var(--fondo); border-radius: 3px; padding: .9rem .9rem 0; }
 
 .manca { list-style: none; padding: 0; margin: 0; } .manca li { border-top: 1px solid var(--riga); } .manca li:first-child { border-top: 0; }
-.manca a { display: flex; gap: .75rem; justify-content: space-between; align-items: center; padding: .7rem 0; min-height: 2.75rem; color: inherit; text-decoration: none; } .manca a:hover span:first-child { text-decoration: underline; }
+.manca a { display: flex; gap: .75rem; justify-content: space-between; align-items: center; padding: .7rem 0; min-height: 2.75rem; color: inherit; text-decoration: none; } .manca a:is(:hover, :focus-visible) span:first-child { text-decoration: underline; }
 .chiusa summary { font-weight: 650; font-size: 1.1rem; cursor: pointer; min-height: 1.75rem; } .chiusa[open] summary { margin-bottom: .8rem; } .chiusa.si { background: #FFFAEB; padding: 1.25rem; }
 .tre { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2rem; margin: .5rem 0 2rem; } .tre img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: .9rem; } .tre h2 { margin-bottom: .2rem; }
 .tre ul { list-style: none; margin: 0; padding: 0; } .tre li a { display: inline-flex; align-items: center; min-height: 2.4rem; }
@@ -172,3 +172,6 @@ fieldset { border: 0; padding: 0; margin: 0 0 1rem; } legend { padding: 0; margi
 .griglia--fitta { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 .schede + .scheda, .schede + .due .scheda:first-child, .schede + .elenco { border-top: 0; } .schede + .scheda, .schede + .due .scheda:first-child { padding-top: .25rem; }
 @media (min-width: 901px) { .nome { width: calc(11.75rem + clamp(1rem, 3vw, 2.5rem)); } }
+
+/* Ogni link si sottolinea al passaggio del mouse e da tastiera */
+body a:is(:hover, :focus-visible):not(.manca a) { text-decoration: underline; text-underline-offset: .2em; }
